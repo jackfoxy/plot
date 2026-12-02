@@ -1,0 +1,9 @@
+:~
+  title+'Plot'
+  info+'Plotting workbench for Urbit (skeleton)'
+  color+0x57.6b95
+  version+[0 1 0]
+  website+'https://github.com/jackfoxy/plot'
+  license+'MIT'
+  site+/apps/plot
+==
