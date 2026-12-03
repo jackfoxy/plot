@@ -1,44 +1,62 @@
 # Styling
 
-Styling data describes appearance. Transform arms return a changed chart.
-Neither is implemented yet.
+Trace, layout, and configuration style molds are implemented. Supply sparse
+attribute lists directly; convenience transform arms are pending.
 
 ## Contents
 
-- [Styling data](#styling-data)
-- [Transform arms](#transform-arms)
-- [Applying changes](#applying-changes)
+- [Titles and axes](#titles-and-axes)
+- [Trace styling](#trace-styling)
+- [Layout and interaction](#layout-and-interaction)
+- [Defaults and transforms](#defaults-and-transforms)
 
-## Styling data
+## Titles and axes
 
-| Field | Responsibility |
-|---|---|
-| `layout` in `chart:plot` | Axis labels, units, ranges, gridlines, title, and legend placement |
-| `traces` in `chart:plot` | Series name, markers, lines, and other data-specific styling |
+| Location | Attribute | Payload |
+|---|---|---|
+| Layout | `%title` | `title:plot` |
+| Layout | `%x-axis`, `%y-axis` | Axis number followed by `linear-axis:plot` |
+| Axis | `%title` | `title:plot` |
+| Title | `%text` | `@t` |
+| Layout | `%font` | `font:plot` |
 
-Use axis labels for quantities and units, trace names for series identity,
-and a title for context. A color change alone may not distinguish two series
-for every reader; marker shape or line pattern can provide another cue.
+For example, `[%title ~[[%text 'Temperature']]]` supplies a chart title.
+`[%x-axis 1 ~[[%title ~[[%text 'Minutes']]]]]` labels the first x axis.
+A title is an attribute list, not a bare text value.
 
-## Transform arms
+## Trace styling
 
-| Arm | Purpose |
-|---|---|
-| `with-title:plot` | Set the chart title |
-| `with-x-axis-style:plot` | Set x-axis presentation |
-| `with-y-axis-style:plot` | Set y-axis presentation |
-| `with-trace-info:plot` | Set trace identity and legend-related properties |
+Scatter `%mode` is a list of mode flags. `%name` identifies the series and
+`%show-legend` takes a boolean. `%visible` uses an enum that also allows
+`%legendonly`.
 
-Each arm takes a `chart:plot` and returns a `chart:plot`.
+`%marker` accepts `marker:plot`; `%line` accepts `line:plot`. Example marker
+attributes are `[%size %one .~8]` and `[%color %one %hex 0x3366cc]`.
+Per-point size uses `%all`; per-point colors can use `%all` or `%data`.
+See [Values and data](values-and-data.md).
 
-## Applying changes
+Shared style molds include attributes used by several trace families.
+A valid marker noun does not imply every marker setting applies to every
+trace. Runtime applicability checks are pending.
 
-In Hoon, a transform computes a new noun; it does not mutate an existing
-noun in place. Persisting a changed chart would require an agent action.
-A scry only reads the exposed value and cannot apply styling.
+## Layout and interaction
 
-No default axis ranges, palettes, fonts, or styling merge rules are defined
-for Plot yet. When comparing charts, choose consistent ranges and units so
-styling does not obscure differences in the data.
+Layout includes `%width`, `%height`, `%margin`, `%paper-bg-color`,
+`%plot-bg-color`, `%show-legend`, and numbered `%legend` entries. Size values
+use `@rd`. Axis ranges and scales belong to `linear-axis:plot`.
+
+`config:plot` covers renderer interaction. `%responsive` and `%static-plot`
+are boolean settings; `%scroll-zoom` takes a list of allowed flags.
+Configuration is represented but not yet consumed by a renderer.
+
+## Defaults and transforms
+
+Omitted attributes leave choices unspecified. Plot has no implemented theme
+or layout-merging engine. The intended duplicate rule is last entry wins
+when serialization is added.
+
+`with-title`, axis-style helpers, and other chart transforms are planned,
+not callable arms. Use the concrete title, axis, and trace attributes above.
+Choose matching scales and units when comparing series.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

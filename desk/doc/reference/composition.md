@@ -1,44 +1,69 @@
 # Composition
 
-Composition relates multiple traces or charts. A grid is an arrangement of
-charts; combining charts is computation. These arms are planned and not yet
-implemented.
+A `chart:plot` can hold multiple traces. Numbered axes, scenes, domains, and
+grid settings are implemented; automatic composition helpers are pending.
 
 ## Contents
 
-- [Composition arms](#composition-arms)
-- [Shared axes and separate panels](#shared-axes-and-separate-panels)
-- [Category composition](#category-composition)
+- [Multiple traces](#multiple-traces)
+- [Numbered subplots](#numbered-subplots)
+- [Grid settings](#grid-settings)
+- [Choosing an arrangement](#choosing-an-arrangement)
 
-## Composition arms
+## Multiple traces
 
-| Arm | Result |
+Put the series in the chart's `traces` list and give each a distinct `%name`.
+Traces with the same axis assignments share axes. Plot does not merge
+separately constructed charts for you yet.
+
+## Numbered subplots
+
+| Layout attribute | Payload after subplot number |
 |---|---|
-| `combine:plot` | A `chart:plot` containing the traces of its inputs and a combined layout |
-| `grid:plot` | A `chart:plot` whose charts are placed in rows and columns as separate panels |
-| `with-layout-grid-style:plot` | A chart with changed grid presentation |
-| `with-size:plot` | A chart with changed overall dimensions |
+| `%x-axis`, `%y-axis` | `linear-axis:plot` |
+| `%scene` | `scene:plot` |
+| `%geo` | `geo:plot` |
+| `%map` | `tile-map:plot` |
+| `%polar` | `polar:plot` |
+| `%ternary` | `ternary:plot` |
+| `%smith` | `smith:plot` |
+| `%color-axis` | `color-axis:plot` |
+| `%legend` | `legend:plot` |
 
-`grid:plot` takes its charts and the row and column counts. Its panel titles
-and coordinate-system assignments belong to the arrangement. Each panel must
-fit within the grid's rows and columns; empty-panel rules are not yet defined.
+Numbering starts at 1 for renderer references. For Cartesian traces,
+`[%x-axis 2]` selects the second x axis; layout `[%x-axis 2 attrs]` describes
+it. Domains and anchors determine the panel placement. Unsigned molds also
+admit zero, but do not use zero as a renderer subplot number.
 
-These arms are not poke actions. A poke that renders a combined chart uses
-the Gall API in [Gall API](gall-api.md).
+## Grid settings
 
-## Shared axes and separate panels
+Layout `[%grid attrs]` takes `layout-grid:plot`. Available tags include
+`%rows`, `%columns`, `%pattern`, `%sub-plots`, `%x-axes`, `%y-axes`, `%domain`,
+`%row-order`, `%x-gap`, and `%y-gap`.
 
-Combine traces when they should be compared directly on compatible axes.
-Use `grid:plot` when coordinate systems or units differ. A grid can also
-separate crowded series while retaining a consistent scale.
+A basic grid description is:
 
-Apply shared presentation choices to the combined chart. Conflicting titles,
-axis settings, or renderer options need explicit resolution; Plot has no
-layout merge policy yet.
+```hoon
+/-  plot
+^-  layout-grid:plot
+:~  [%rows 1]
+    [%columns 2]
+    [%pattern %independent]
+==
+```
 
-## Category composition
+Grid settings describe arrangement; they do not supply traces. Each trace
+still needs the appropriate subplot assignment. Grid construction,
+validation, and rendering are pending.
 
-For multiple category series, choose whether bars are grouped or stacked.
-Both require aligned categories. See [Bar and column charts](bar-and-column-charts.md).
+## Choosing an arrangement
+
+Share axes for direct comparison with compatible units. Separate panels are
+useful for different coordinate systems or crowded series. Keep scales
+consistent when values across panels should be compared.
+
+`combine` and `grid` convenience arms are not implemented. Layout conflict
+resolution and automatic axis assignment are likewise pending. For category
+series, see [Bar and column charts](bar-and-column-charts.md).
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

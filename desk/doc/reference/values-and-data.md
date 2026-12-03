@@ -1,0 +1,96 @@
+# Values and Data
+
+Plot supplies typed values for coordinates, labels, matrices, styling, and
+axis references. These molds are available from `sur/plot.hoon`.
+
+## Contents
+
+- [Data arrays](#data-arrays)
+- [Scalar and missing values](#scalar-and-missing-values)
+- [Single and per-point settings](#single-and-per-point-settings)
+- [Colors and scales](#colors-and-scales)
+- [Axis references](#axis-references)
+- [Enumerations and raw attributes](#enumerations-and-raw-attributes)
+
+## Data arrays
+
+| Form of `data:plot` | Payload | Use |
+|---|---|---|
+| `%rd` | `(list @rd)` | Decimal observations |
+| `%sd` | `(list @sd)` | Signed integer observations |
+| `%da` | `(list @da)` | Dates |
+| `%t` | `(list @t)` | Labels or text coordinates |
+| `%f` | `(list ?)` | Boolean observations |
+| `%val` | `(list val:plot)` | Mixed values and missing observations |
+| `%rd2` | `(list (list @rd))` | Numeric matrix |
+| `%val2` | `(list (list val:plot))` | Mixed matrix |
+| `%bdata` | `dtype=@t shape=(list @ud) p=@t` | Encoded typed-array description |
+| `%json` | `json` | Explicit JSON data |
+
+Numeric arrays are intended for compact encoded output. Encoding, decoding,
+and checks of `%bdata` contents are not implemented yet.
+
+## Scalar and missing values
+
+| Form of `val:plot` | Payload |
+|---|---|
+| `%n` | `@rd` |
+| `%t` | `@t` |
+| `%d` | `@da` |
+| `%f` | `?` |
+| `%null` | `~` |
+
+For example, `[%val ~[[%n .~18] [%null ~] [%n .~23]]]` retains a missing
+middle reading. Do not replace missing values with zero. Matrix dimensions
+and paired coordinate lengths must be checked by the caller for now.
+
+## Single and per-point settings
+
+`(many:plot item)` accepts `[%one value]` or `[%all values]`. For example,
+marker size is `[%size %one .~8]` for a shared size or
+`[%size %all ~[.~6 .~8 .~10]]` for per-point sizes.
+
+`(open:plot item)` accepts an enum value or `[%text text]`.
+`(open-num:plot item)` accepts an enum value or `[%num number]`.
+These alternatives are only available where the attribute mold uses them.
+
+## Colors and scales
+
+| Form of `color:plot` | Contents |
+|---|---|
+| `%hex` | Hexadecimal atom |
+| `%rgb` | Three unsigned channel values |
+| `%rgba` | Three unsigned channel values and decimal alpha |
+| `%name` | A keyword from `color-keyword:sp:plot` |
+| `%css` | CSS color text |
+| `%num` | Decimal value to map through a color scale |
+
+`colors:plot` accepts `%one` color, `%all` a list of colors, or `%data`
+coordinates for a color scale. `scale:plot` accepts `%named` with a palette
+from `colorscale:sp:plot`, or `%stops` with decimal-position/color pairs.
+Scale positions should run from 0 to 1; the mold does not enforce that range.
+
+## Axis references
+
+`x-ref:plot` is `[%x n dom]` and `y-ref:plot` is `[%y n dom]`.
+Number 1 selects the first axis; 2 selects the second. The `dom` flag selects
+the axis domain: `[%x 2 &]` denotes the second x-axis domain.
+`xy-ref:plot` pairs x and y axis numbers as `[%xy x y]`.
+
+Trace `%x-axis` and `%y-axis` attributes take the axis number directly.
+Layout axis entries also include that number and their settings. See
+[Composition](composition.md).
+
+## Enumerations and raw attributes
+
+Enumerations live in `sp:plot`. Scatter mode accepts a list of `%lines`,
+`%markers`, `%text`, or `%none`; orientation accepts `%v` or `%h`.
+An enum's `%true` and `%false` alternatives are distinct from the boolean
+payload used by attributes such as `%show-legend`.
+
+Trace and style attribute lists include `[%raw key=@t val=json]` for explicit
+JSON properties. Ordinary tags remain typed. Shared style molds collect
+attributes used by several trace families, so a structurally valid style
+still needs to be appropriate for its target trace.
+
+[Reference](../reference.md) · [Users Guide](../users-guide.md)

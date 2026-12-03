@@ -1,65 +1,77 @@
 # Chart Molds
 
-A chart separates its traces from layout, configuration, and document
-settings. The molds described here are planned and not yet implemented.
+`sur/plot.hoon` defines the chart and its components. These molds can be used
+now to construct chart values; producing a rendered chart remains pending.
 
 ## Contents
 
 - [Chart](#chart)
 - [Traces](#traces)
 - [Layout and configuration](#layout-and-configuration)
-- [Data preparation](#data-preparation)
+- [Templates](#templates)
+- [Frames](#frames)
 
 ## Chart
 
-`chart:plot` is the value a constructor returns and a transform arm changes.
-It has these faces:
+| Face | Mold | Contents |
+|---|---|---|
+| `traces` | `(list trace:plot)` | Ordered series or other trace objects |
+| `layout` | `layout:plot` | Axes, title, legend, and subplot arrangement |
+| `config` | `config:plot` | Renderer and interaction settings |
+| `frames` | `(list frame:plot)` | Animation frame descriptions |
+| `display` | `(list display-option:plot)` | Standalone-document settings |
 
-| Face | Contents |
-|---|---|
-| `traces` | List of `trace:plotly` values, one per series |
-| `layout` | `layout:plotly`: axes, titles, legend placement, subplot positions |
-| `config` | `config:plotly`: renderer behavior and interaction settings |
-| `display-options` | `display-options:plot`: HTML document settings and renderer reference |
-| `frames` | Animation frames; optional |
-
-A chart with several series holds several traces. Exact list fields, optional
-values, and union tags for each trace kind are defined by the generated
-`plotly` molds, not written by hand.
+All five fields are present. Empty lists omit settings or content. The empty
+chart has five empty lists; it contains no visible data.
 
 ## Traces
 
-`trace:plotly` is a union. Each variant is tagged with its plotly.js trace
-type, for example `[%scatter ...]`, `[%bar ...]`, or `[%histogram ...]`. The
-tag selects the variant; the remaining fields hold its data and style.
+Each `trace:plot` is a tag paired with its attribute list, for example
+`[%scatter attrs]`, `[%bar attrs]`, or `[%box-plot attrs]`. The corresponding
+payload molds are `scatter:plot`, `bar:plot`, and `box-plot:plot`.
 
-Constructor arms such as `point:plot` build one or more traces and return a
-`chart:plot`. A band around a line, for example, can need separate boundary
-traces, so the number of charts and traces need not match.
+A scatter trace can describe points, lines, or both through `%mode`. Several
+traces can share a chart; each retains its own data and styling. See
+[Data and chart types](data-and-chart-types.md) for all 47 trace tags.
 
-Coordinate sequences, labels, marker sizes, and per-point colors must refer
-to the same observations in the same order. A trace name identifies a series
-in a legend.
+A trace name identifies a series. Coordinate sequences, labels, sizes, and
+per-point colors must refer to the same observations in the same order.
 
 ## Layout and configuration
 
-`layout:plotly` describes shared presentation, including titles, axes, and
-panels. Changing a marker color changes a trace; changing an axis label
-changes the layout. See [Styling](styling.md).
+`layout:plot` is a list of `layout-attr:plot`. It includes titles, axes,
+legends, subplot containers, templates, and chart-wide presentation.
 
-`config:plotly` describes renderer behavior, such as interaction and toolbar
-settings. It does not contain observations. Document metadata belongs in
-`display-options:plot`. See [Display options](display-options.md).
+`config:plot` is a list of `config-attr:plot`. It includes `%responsive`,
+`%static-plot`, `%editable`, `%display-mode-bar`, `%scroll-zoom`, and
+`%to-image-button-options`. These settings describe future renderer behavior;
+they do not make the current page interactive.
 
-## Data preparation
+See [Styling](styling.md), [Composition](composition.md), and
+[Display options](display-options.md).
 
-Keep paired coordinates aligned. Choose units before combining series.
-Missing observations are not zero values. Plot has not defined a
-missing-value representation yet; plotly.js represents a missing value as
-`null` in JSON.
+## Templates
 
-A chart value describes the desired visualization. Constructing that value
-and rendering it are distinct steps. Rendering needs an implemented command
-and renderer; neither is currently available.
+`template:plot` contains `data=(list trace:plot)` and `layout=layout:plot`.
+Attach it with `[%template template-value]` in the layout. It describes
+default trace styles and layout settings. Template application and merging
+are not implemented yet.
+
+## Frames
+
+A `frame:plot` is an attribute list:
+
+| Tag | Value | Purpose |
+|---|---|---|
+| `%name` | `@t` | Frame identifier |
+| `%group` | `@t` | Frame group |
+| `%traces` | `(list @ud)` | Target trace indices |
+| `%baseframe` | `@t` | Base frame name |
+| `%data` | `(list trace:plot)` | Trace updates |
+| `%layout` | `layout:plot` | Layout updates |
+| `%raw` | `key=@t val=json` | Explicit JSON attribute |
+
+The chart holds frames in its `frames` list. Animation playback and frame
+validation are not implemented.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

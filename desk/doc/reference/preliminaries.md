@@ -1,81 +1,58 @@
 # Preliminaries
 
-Read this chapter for implementation status, Hoon naming, and the difference
-between molds, tagged nouns, arms, and Gall actions.
+The chart data model is implemented. The remaining chart workflow—encoding,
+evaluation, rendering, storage, and exports—is pending.
 
 ## Contents
 
 - [Availability](#availability)
-- [Naming](#naming)
-- [Molds, tags, and arms](#molds-tags-and-arms)
-- [Chart workflow](#chart-workflow)
+- [Chart definitions](#chart-definitions)
+- [Current limits](#current-limits)
 
 ## Availability
 
-| Capability | Plot status |
+| Capability | Current status |
 |---|---|
-| `%plot` Gall agent with versioned state | Implemented; state contains no chart data |
-| Chart command marks and poke payloads | Not implemented |
-| Chart scry paths and response types | Not implemented |
-| Chart molds, constructors, and styling arms | Not implemented |
-| Document compiler (Hoon chart documents) | Not implemented |
-| Chart rendering and interaction | Not implemented |
-| Browser download of PNG, SVG, JSON, and HTML | Not implemented |
-| CSV and `%obelisk` data sources | Not implemented |
-| plotly.js runtime | Not bundled; baseline 4.3.1 when added |
+| `chart`, 47 trace families, layout, config, frames, display options | Implemented in `sur/plot.hoon` |
+| Typed attributes, enums, colors, arrays, axis references | Implemented |
+| Attribute-to-renderer mapping table | Implemented in `lib/plot-table.hoon` |
+| Constructors and transform arms | Pending |
+| Chart JSON encoder and decoder | Pending |
+| Document evaluation, chart commands, scries, subscriptions | Pending |
+| Rendering, downloads, chart storage, data import | Pending |
+| Browser page and Help documentation integration | Implemented; chart panes remain empty |
 
-Plotly.NET 6.0.0 inspires the chart model. Plot does not vendor Plotly.NET
-code. The chart output will follow the plotly.js 4.3.1 schema.
+The schema baseline is plotly.js 4.3.1. The schema and source material used
+for translation are in `bin/schema/`; a browser chart runtime is not yet
+bundled. The mapping table does not itself encode or render charts.
 
-## Naming
+## Chart definitions
 
-- Identifiers use lowercase letters, digits, and hyphens, as Hoon terms do.
-  A dot never appears inside an identifier. Dots are not used in names.
-- Chart molds and arms are qualified by their core: `chart:plot`,
-  `with-title:plot`. The core is `sur/plot.hoon` for molds and `lib/plot.hoon`
-  for arms.
-- Generated plotly.js molds are qualified by `plotly`: `trace:plotly`,
-  `layout:plotly`, `config:plotly`.
-- Faces inside a mold are lowercase hyphenated: `display-options`.
-- A field of a chart is selected by its face: `layout` in `chart:plot`.
+All chart molds are in `sur/plot.hoon`: `chart:plot`, `trace:plot`,
+`layout:plot`, `config:plot`, and `display-option:plot`. There is no separate
+`sur/plotly.hoon` import. Enumerations are grouped in `sp:plot`.
 
-Plotly.NET names map to Plot names as follows:
+Each trace or style object is a sparse attribute list. Supply the settings
+you need; an omitted setting is not an explicit zero or false. The intended
+serialization rule is that the last duplicate attribute wins. Until the
+encoder exists, the noun simply retains all supplied entries.
 
-| Plotly.NET | Plot |
-|---|---|
-| `GenericChart` | `chart:plot` |
-| `Chart.Point` | `point:plot` |
-| `Chart.withTitle` | `with-title:plot` |
-| `Chart.combine` | `combine:plot` |
-| `Chart.Grid` | `grid:plot` |
-| `GenericChart.toChartHTML` | `to-chart-html:plot` |
+Chart fields have concrete names: `traces`, `layout`, `config`, `frames`, and
+`display`. Trace tags use Plot names, such as `%box-plot`, even when the
+renderer uses another spelling. See [Chart molds](chart-molds.md).
 
-## Molds, tags, and arms
+## Current limits
 
-A **mold** describes a noun's structure. A **tag** is the first element of a
-tagged noun, which selects one variant of a union mold. An **arm** computes a
-value from its inputs. A **Gall action** is a poke with a marked payload.
+Molds check data shape and allowed alternatives. They do not check coordinate
+lengths, numeric ranges, matrix dimensions, or whether a shared style option
+is supported by a particular trace. Chart validation is still pending.
 
-| Kind | Examples | Meaning |
-|---|---|---|
-| Chart mold | `chart:plot`, `display-options:plot` | Describes a chart or its document settings |
-| Union mold | `trace:plotly` | Lists tagged variants such as `[%scatter ...]` and `[%bar ...]` |
-| Constructor arm | `point:plot`, `column:plot` | Builds a `chart:plot` from data |
-| Transform arm | `with-title:plot`, `combine:plot`, `grid:plot` | Produces a changed or combined chart |
-| Output arm | `to-chart-html:plot`, `to-json:plot` | Converts a chart to a value |
+`[%raw key val]` admits an explicit JSON attribute on trace and style objects.
+It bypasses the typed attribute cases; it does not add renderer support.
 
-A constructor and the trace tag it creates can share a name in prose, but
-they are different things: `point:plot` is an arm, and the trace it builds is
-tagged `%scatter`. Arm and mold names do not establish poke marks.
-
-These names are documentation vocabulary until the corresponding code exists.
-They are not executable signatures.
-
-## Chart workflow
-
-Choose a constructor arm, supply its data, apply transform arms for layout and
-styling, then request rendering through a poke or open the chart in the
-workbench. A scry reads only exposed state or retained results and cannot
-start rendering. See [Gall API](gall-api.md) and [Documents](documents.md).
+The application is in development with unversioned, currently empty state.
+It has no chart migration or upgrade-compatibility contract. The intended
+separate `%plot-web` agent has not been installed; `%plot` still serves the
+browser page.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

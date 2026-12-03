@@ -2,6 +2,7 @@
 /reference      Plot Reference
   /preliminaries/md          Preliminaries
   /chart-molds/md            Chart Molds
+  /values-and-data/md        Values and Data
   /data-and-chart-types/md   Data and Chart Types
   /bar-and-column-charts/md  Bar and Column Charts
   /styling/md                Styling

@@ -1,7 +1,7 @@
 # Bar and Column Charts
 
-Category charts display associated category and value pairs. Both
-constructors are planned; Plot does not yet render them.
+Both orientations use `bar:plot`. The trace and grouping settings are
+implemented as data; constructors and rendering are pending.
 
 ## Contents
 
@@ -12,39 +12,46 @@ constructors are planned; Plot does not yet render them.
 
 ## Orientation
 
-| Constructor arm | Trace orientation | Use |
+| Mold | Data shape | Use |
 |---|---|---|
-| `column:plot` | Vertical | Categories along the x axis |
-| `bar:plot` | Horizontal | Categories along the y axis |
+| `bar:plot` with `%orientation %v` | `%x` categories, `%y` values | Vertical columns |
+| `bar:plot` with `%orientation %h` | `%y` categories, `%x` values | Horizontal bars |
 
-Horizontal bars can accommodate long category labels. The category axis
-identifies groups; the value axis shows the measured quantity. Include units
-on the value axis.
+For example, this is a vertical bar attribute list:
+
+```hoon
+/-  plot
+^-  bar:plot
+:~  [%x %t ~['Apples' 'Pears']]
+    [%y %rd ~[.~12 .~8]]
+    [%orientation %v]
+    [%name 'Orders']
+==
+```
+
+Wrap it with `%bar` to place it in a chart's `traces`. `column:plot` is not
+an implemented mold or constructor.
 
 ## Grouped series
 
-Grouped bars place series beside one another within each category. Align
-category labels across series and give each series a distinct trace name.
-For example, compare orders for two years across the same products.
-
-Combining traces and choosing a grouping layout are separate decisions; a
-combined chart alone does not specify how bars should be arranged. See
-[Composition](composition.md).
+Place one `%bar` trace per series in `traces`. Add `[%bar-mode %group]` to
+`layout` for grouped bars. `%offset-group` and `%alignment-group` are trace
+attributes for coordinating related series. Keep category labels aligned.
 
 ## Stacked series
 
-Stacked bars combine contributions within each category. Use them when the
-sum is meaningful and all contributions use compatible units. For a
-normalized stack, state whether the axis expresses fractions or percentages.
+Layout `%bar-mode` accepts `%stack`, `%relative`, `%group`, or `%overlay`.
+Use stacking when the sum is meaningful and values share units. For negative
+and positive contributions, choose a stacking mode appropriate to that data.
 
-The stack order should stay consistent across categories. Missing data does
-not imply a zero contribution. Negative contributions need a defined stacking
-policy; this reference does not assign one.
+`%bar-norm` selects normalization; `%bar-gap` and `%bar-group-gap` control
+spacing. These attributes are typed but are not applied until rendering is
+implemented. Missing observations remain distinct from zero contributions.
 
 ## Bars and histograms
 
-Use `column:plot` or `bar:plot` for values already associated with
-categories. Use `histogram:plot` for observations that need to be binned and
-aggregated. Neither choice performs a database query or a data import.
+Bar values are already associated with categories. `histogram:plot` describes
+samples to aggregate into bins. Neither trace imports data or runs a database
+query. See [Data and chart types](data-and-chart-types.md).
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

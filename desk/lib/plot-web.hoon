@@ -82,11 +82,11 @@
 ::
 ++  ace-config-js
   ^-  @t
-  (config-js:uace ace-spec.config)
+  (config-js:uace ace-spec:config)
 ::
 ++  app-js
   ^-  @t
-    '''
+  '''
   (() => {
     const runtime = window.urui.runtime({});
     runtime.start(() => {});

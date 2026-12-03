@@ -1,154 +1,146 @@
 # Plot Users Guide
 
-Plot is an Urbit plotting application. The `%plot` Gall agent holds chart
-state and runs chart documents. The `%plot-web` agent serves the workbench.
-Chart features are planned and not yet implemented; this guide describes the
-planned behavior and marks what exists now.
+Plot now provides typed chart data, all 47 trace families, layout and style
+settings, frames, and display options. You can build chart nouns using
+`sur/plot.hoon`. Rendering, document execution, and chart pokes and scries
+are not yet available.
 
 ## Contents
 
 - [Getting started](#getting-started)
-- [The workbench](#the-workbench)
-- [Pokes and scries](#pokes-and-scries)
 - [Your first chart](#your-first-chart)
 - [Choosing a chart](#choosing-a-chart)
-- [Comparing series](#comparing-series)
+- [Preparing data](#preparing-data)
+- [Styling and comparing series](#styling-and-comparing-series)
+- [Pokes and scries](#pokes-and-scries)
 - [Displaying and saving](#displaying-and-saving)
 - [Troubleshooting](#troubleshooting)
 - [Further reading](#further-reading)
 
 ## Getting started
 
-Sign in to your ship and open `/apps/plot`. The page requires an
-authenticated session. Today it shows the workbench shell with empty panes
-and a Help dialog.
+Import `sur/plot.hoon` to construct a `chart:plot` value. Start with the
+example below; it uses the implemented molds without a constructor library.
+The chart noun describes the plot but does not display it.
 
-Names use lowercase Hoon terms with hyphens; see
-[Naming](reference/preliminaries.md#naming). Constructors and transforms are
-arms such as `point:plot` and `with-title:plot`. Charts are values of the
-`chart:plot` mold.
-
-## The workbench
-
-The page has three panes, planned as:
-
-| Pane | Planned content |
-|---|---|
-| Documents | Chart documents in the `%plot` desk, with a starter document |
-| Chart | Hoon editor with Run, Cancel, and error markers |
-| Preview | Rendered chart, updated after each successful run |
-
-Help opens this guide and the reference. Panes are empty in the current
-version.
-
-## Pokes and scries
-
-A **poke** sends a marked payload to an agent to request an action. A
-**scry** reads information the agent exposes at a path without changing its
-state or starting work.
-
-| Interaction | Planned role | Current status |
-|---|---|---|
-| Poke | Run a document, store a named chart, or cancel a run | No chart commands |
-| Scry | Read a named chart or the list of charts | No chart paths |
-
-A poke acknowledgement reports success or failure; it does not carry a chart.
-Results arrive on a subscription that the caller opens. See the
-[Gall API reference](reference/gall-api.md).
+Sign in to your ship and open `/apps/plot` for the current browser interface.
+Documents, Chart, and Preview are empty panes. Help is configured to load
+this desk's documentation through `/docs/d/plot/` when the docs viewer is
+available; About content is provided as a fallback. Run, saving, and chart
+preview are not wired up yet.
 
 ## Your first chart
 
-Choose data, build a chart, apply styling, then display it. In the planned
-workbench, a chart document does all of this in one Hoon expression:
+These readings pair elapsed time with temperature:
 
-```hoon
-/-  plotly
-/+  plot
-%+  pipe:plot
-  (point:plot [%rd ~[.~0 .~5 .~10]] [%rd ~[.~18 .~21 .~23]] ~)
-:~  (with-title:plot 'Temperature')
-    (with-x-axis-style:plot 'Minutes')
-==
-```
-
-For example, imagine these measurements:
-
-| Elapsed time (minutes) | Temperature (°C) |
+| Minutes | Degrees C |
 |---|---|
 | 0 | 18 |
 | 5 | 21 |
 | 10 | 23 |
 | 15 | 22 |
 
-Use time for x and temperature for y. `point:plot` builds the observations.
-`with-title:plot` and `with-x-axis-style:plot` each take a chart and return a
-new one. Include units so a reader can interpret the numbers.
+The following document produces one named trace with lines and markers,
+plus a title and two axis labels:
 
-Transforms do not change the chart they receive; each returns a new value.
-See [Documents](reference/documents.md) and
-[Chart molds](reference/chart-molds.md).
+```hoon
+/-  plot
+^-  chart:plot
+=/  readings  ^-  scatter:plot
+  :~  [%x %rd ~[.~0 .~5 .~10 .~15]]
+      [%y %rd ~[.~18 .~21 .~23 .~22]]
+      [%mode ~[%lines %markers]]
+      [%name 'Room A']
+  ==
+=/  axes  ^-  layout:plot
+  :~  [%title ~[[%text 'Temperature']]]
+      [%x-axis 1 ~[[%title ~[[%text 'Minutes']]]]]
+      [%y-axis 1 ~[[%title ~[[%text 'Degrees C']]]]]
+  ==
+[~[[%scatter readings]] axes ~ ~ ~]
+```
+
+The five chart fields are traces, layout, configuration, frames, and display
+options. This example leaves the last three empty. It is chart source for
+normal Hoon tooling, not a command to paste into a working Plot Run editor.
+See [Documents](reference/documents.md).
 
 ## Choosing a chart
 
-Start with the question the data should answer:
-
-| Question | Constructor | Example |
+| Question | Mold | Settings or data |
 |---|---|---|
-| How do two measurements relate? | `point:plot` | Time against temperature |
-| How does a measurement change in order? | `line:plot` | A sequence of readings |
-| How do categories compare? | `column:plot` or `bar:plot` | Orders by product |
-| How are observations distributed? | `histogram:plot` | Delivery times |
-| How do groups' distributions compare? | `box-plot:plot` | Delivery times by carrier |
-| How does a value vary over a matrix? | `heatmap:plot` | Counts by day and hour |
+| How do two measurements relate? | `scatter:plot` | `%mode ~[%markers]` |
+| How does a measurement change in order? | `scatter:plot` | `%mode ~[%lines]`, ordered coordinates |
+| How do categories compare? | `bar:plot` | `%orientation %v` or `%h` |
+| How are observations distributed? | `histogram:plot` | Samples and bin settings |
+| How do group distributions compare? | `box-plot:plot` or `violin:plot` | Sample values and group labels |
+| How does a value vary over a matrix? | `heatmap:plot` | `%z` with `%rd2` data |
 
-See [Data and chart types](reference/data-and-chart-types.md) and
-[Bar and column charts](reference/bar-and-column-charts.md).
+For a bubble chart, use `scatter:plot` with marker sizes. There is no
+separate point, line-chart, column, or bubble mold. `line:plot` contains line
+styling. Convenience constructor arms are still pending.
 
-Keep paired coordinates aligned. For a time series, prepare observations
-in time order; for categories, choose an order that makes comparisons easy.
-Do not substitute zero for a missing measurement unless zero is its actual
-meaning.
+See [Data and chart types](reference/data-and-chart-types.md) for all trace
+families and [Bar and column charts](reference/bar-and-column-charts.md).
 
-## Comparing series
+## Preparing data
 
-Give each series a distinct name, such as “Room A” and “Room B”. A series is
-represented by a trace. Use compatible units when comparing traces on the
-same axes.
+Coordinates use `data:plot`: `%rd` for decimal values, `%t` for labels,
+`%da` for dates, and `%rd2` for numeric matrices. Mixed values use `%val`;
+`[%null ~]` represents a missing observation. Keep paired coordinates,
+labels, sizes, and colors aligned. Missing values are not zero readings.
 
-`combine:plot` puts the traces of several charts into one chart with a
-combined layout. `grid:plot` places charts in rows and columns as separate
-panels. Choose a combined chart for direct comparison, or a grid when panels
-need separate coordinate systems. Apply shared layout styling after
-combining. See [Composition](reference/composition.md).
+For example, `[%val ~[[%n .~18] [%null ~] [%n .~23]]]` describes three
+positions with the middle reading absent. See [Values and data](reference/values-and-data.md).
+
+## Styling and comparing series
+
+Use `%name` on a trace, `%title` in the layout, and numbered `%x-axis` and
+`%y-axis` entries for labels and units. Trace `%marker` and `%line` attributes
+control point and line appearance. See [Styling](reference/styling.md).
+
+Put multiple traces in the chart's `traces` list to compare series. Use the
+same axis numbers for shared axes; use separate numbered axes or scenes for
+separate panels. `%grid` describes a subplot arrangement. See
+[Composition](reference/composition.md).
+
+## Pokes and scries
+
+There is no chart command mark, result subscription, or chart scry path yet.
+A valid chart noun cannot currently be submitted to `%plot` for rendering
+or storage. The agent's current state is empty.
+
+The planned API will run chart documents and manage named charts. Its
+commands and result-delivery contract are separate from the implemented
+chart molds. See [Gall API](reference/gall-api.md).
 
 ## Displaying and saving
 
-The preview shows the chart rendered by the plotly.js 4.3.1 runtime served by
-the desk. The runtime and the preview work offline.
+The chart's `display` field accepts document titles, descriptions, and runtime
+reference choices. These settings are implemented as data; HTML generation
+is pending. See [Display options](reference/display-options.md).
 
-The workbench offers downloads of PNG, SVG, figure JSON, and a standalone
-HTML document. The browser produces them from the current preview. An image
-does not keep hover, zoom, or trace selection; keep the JSON if you want to
-edit later. See [Output](reference/output.md),
-[Image export](reference/image-export.md), and
-[Display options](reference/display-options.md).
-
-Plot does not save charts in the first release. Chart documents are saved in
-the `%plot` desk as Clay files, through the Documents pane.
+The intended downloads are figure JSON and HTML prepared on the ship, and
+PNG and SVG produced from the rendered preview in the browser. None is
+available yet. Plot has no bundled chart renderer or verified offline chart
+workflow. See [Output](reference/output.md) and
+[Image export](reference/image-export.md).
 
 ## Troubleshooting
 
-| Symptom | Explanation or action |
+| Symptom | Action or explanation |
 |---|---|
-| A chart poke is rejected | No chart commands are implemented yet. |
-| A chart scry fails | No public chart paths are implemented yet. |
-| A document reports `syntax` or `type` | Fix the source or the product; see [Documents](reference/documents.md). |
-| A document reports `limit` | The document is too large or too slow. Simplify it. |
-| A run was replaced or cancelled | A newer run or a cancel command stopped it. Run it again. |
-| Help does not show the reference | The reference loads when the docs viewer is installed. |
+| Empty panes or no Run control | Expected; chart editing and rendering are pending. |
+| Help cannot load the reference | The docs viewer must serve `/docs/d/plot/`. |
+| `%linez` or another unknown enum fails to type-check | Use a supported value, such as `%lines` in a scatter `%mode`. |
+| `point:plot` or `with-title:plot` cannot be found | Constructor and transform arms are not implemented. Use trace and layout attributes. |
+| `%box` does not fit `trace:plot` | The Plot tag is `%box-plot`; renderer type names can differ. |
+| Chart poke or scry fails | Chart API marks and paths are not implemented. |
+| A large type error is slow to print | Check the smaller trace or style object first; full chart/layout type reports can be very large. |
 
 ## Further reading
 
-- [Plot reference](reference.md): molds, arms, documents, and the Gall API.
-- [Chart molds](reference/chart-molds.md): chart structure and data preparation.
+- [Reference](reference.md): implemented molds and pending chart features.
+- [Chart molds](reference/chart-molds.md): exact chart fields and trace wrappers.
+- [Values and data](reference/values-and-data.md): arrays, missing values, colors, and references.
 - [About Plot](about.md): credits and licensing.

@@ -1,6 +1,6 @@
 ::  Plot: authenticated urui shell; chart operations are not implemented.
 ::
-/-  urui, *plot
+/-  urui, plot
 /+  default-agent, dbug, server
 /+  web=plot-web
 /+  uhttp=urui-http
@@ -53,7 +53,7 @@
   [suffix content-type (as-octs:mimes:html body)]
 --
 %-  agent:dbug
-=|  state-0
+=|  state:plot
 =*  state  -
 ^-  agent:gall
 |_  =bowl:gall
@@ -71,14 +71,13 @@
   !>(state)
 ::
 ++  on-load
+  ::  Unversioned: keep the old state when it still fits, else start empty.
+  ::
   |=  old-vase=vase
   ^-  (quip card _this)
-  =/  old  !<(versioned-state old-vase)
-  ?-  -.old
-      %0
-    :_  this(state old)
-    :~  [%pass /eyre/connect %arvo %e %connect `/apps/plot dap.bowl]
-    ==
+  =/  old=(unit state:plot)  (mole |.(!<(state:plot old-vase)))
+  :_  this(state (fall old *state:plot))
+  :~  [%pass /eyre/connect %arvo %e %connect `/apps/plot dap.bowl]
   ==
 ::
 ++  on-poke

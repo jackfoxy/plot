@@ -1,67 +1,64 @@
 # Gall API
 
-The `%plot` agent is the entry point for chart commands and read-only queries.
-The `%plot-web` agent serves the workbench at `/apps/plot`. Chart pokes, scry
-paths, and result contracts below are planned and not yet implemented.
+The chart molds are available, but the `%plot` agent has no chart commands,
+chart scries, or chart result subscriptions yet.
 
 ## Contents
 
-- [Contract](#contract)
-- [Pokes](#pokes)
-- [Scries](#scries)
-- [Results and errors](#results-and-errors)
+- [Current interface](#current-interface)
+- [Planned commands](#planned-commands)
+- [Planned reads and subscriptions](#planned-reads-and-subscriptions)
+- [Errors](#errors)
 
-## Contract
+## Current interface
 
-| API element | Meaning | Current Plot contract |
-|---|---|---|
-| Poke mark | Identifies the submitted payload's type | None; planned as `plot-command` |
-| Poke payload | Describes a requested action and its inputs | None |
-| Poke acknowledgement | Indicates whether the poke succeeded or failed | Success or failure only; no chart |
-| Scry path | Selects information for a read-only query | None |
-| Scry response | Returns the value exposed at that path | None |
-| Result delivery | Makes computed output available to callers | None; planned as `/result/[uid]` |
+`%plot` currently serves the authenticated page and assets at `/apps/plot`.
+Its handled poke is `%handle-http-request` for Eyre. The
+`/http-response/...` watch belongs to that HTTP integration, not to chart
+result delivery. `on-peek` defines no chart paths.
 
-## Pokes
+The agent state is currently `~` and unversioned. Loading keeps a saved value
+when it fits the current state mold, otherwise starts empty. There is no
+named-chart store. A separate `%plot-web` agent remains planned; the existing
+`lib/plot-web.hoon` builds the page and is not an agent.
 
-Gall delivers pokes to `on-poke`. A caller needs an agent, a supported mark,
-and a payload matching that mark. Plot currently handles
-`%handle-http-request` for its Eyre integration; this is not a chart command.
-Other marks are delegated to the default handler.
+## Planned commands
 
-Planned chart commands, in the `plot-command` mark:
+The intended chart command mark is `%plot-command`. It does not exist yet;
+these action names are not executable payloads:
 
-| Action | Effect |
+| Action | Intended effect |
 |---|---|
-| `%run` | Evaluate a chart document and produce a chart |
-| `%cancel` | Stop a queued or running evaluation |
+| `%run` | Evaluate chart source |
+| `%cancel` | Cancel an evaluation request |
 | `%put` | Store a named chart |
-| `%patch` | Merge fields into a named chart |
+| `%patch` | Change a named chart |
 | `%add-traces` | Append traces to a named chart |
 | `%delete` | Remove a named chart |
+| `%settings` | Change evaluation or network settings |
 
-## Scries
+Chart access is intended to be local to the ship. Payload molds, validation,
+and error response types are not implemented.
 
-Gall routes read-only queries through `on-peek`. Plot delegates that arm to
-the default handler and defines no public chart paths yet.
+## Planned reads and subscriptions
 
-Planned paths:
-
-| Path | Returns |
+| Path | Intended use |
 |---|---|
-| `/x/charts` | List of named charts |
-| `/x/chart/[name]` | One named chart, as a noun or JSON |
+| `/x/charts` | Scry the named-chart list |
+| `/x/chart/[name]` | Scry one named chart |
+| `/charts` | Watch chart-list changes |
+| `/chart/[name]` | Watch changes to one chart |
+| `/result/[uid]` | Receive a request result |
 
-A scry cannot create a chart, update its styling, or initiate rendering.
+The planned request flow is to watch the result path before submitting its
+matching command, then receive a `%plot-update` fact and a kick. No update
+mark or request protocol is implemented yet. A poke acknowledgement would
+only report acceptance or failure, not carry the chart result.
 
-## Results and errors
+## Errors
 
-A successful poke acknowledgement is not a rendered chart. Planned results
-arrive as one `plot-update` fact on `/result/[uid]`, followed by a kick. The
-caller chooses the `uid`.
-
-Planned error classes: `syntax`, `type`, `scry`, `limit` (CPU or size),
-`cancelled`, and `interrupted`. Each carries the document path and the line
-and column of the failure. See [Documents](documents.md).
+There are no stable chart error tags. Normal Hoon type-checking can reject
+invalid chart nouns today; it does not provide document-runner diagnostics.
+See [Documents](documents.md) for the current type-error reporting limitation.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

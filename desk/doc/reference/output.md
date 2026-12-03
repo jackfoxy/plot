@@ -1,50 +1,48 @@
 # Output
 
-Output arms convert a chart to a value. The workbench performs the export
-actions in the browser. These arms are planned and not yet implemented.
+Chart serialization, HTML generation, and downloads are not implemented.
+The available chart and display molds describe the input to that work.
 
 ## Contents
 
-- [Output arms](#output-arms)
-- [HTML documents](#html-documents)
-- [Browser exports](#browser-exports)
-- [Gall delivery](#gall-delivery)
+- [Current data](#current-data)
+- [Planned downloads](#planned-downloads)
+- [Keeping editable input](#keeping-editable-input)
+- [Related chapters](#related-chapters)
 
-## Output arms
+## Current data
 
-| Arm | Purpose |
+A `chart:plot` contains traces, layout, config, frames, and display options.
+`lib/plot-table.hoon` supplies mappings from typed tags to renderer names and
+value kinds. It is a lookup table, not an encoder or a rendering library.
+
+No `to-json` or `to-chart-html` output arm exists yet. Constructing a valid
+chart noun does not create downloadable JSON or HTML.
+
+## Planned downloads
+
+| Download | Preparation |
 |---|---|
-| `to-chart-html:plot` | Convert a chart to a standalone HTML document, as a cord |
-| `to-json:plot` | Convert a chart to plotly.js figure JSON, as a cord |
+| Figure JSON | Encode the chart on the ship |
+| Standalone HTML | Build the document on the ship using display options |
+| PNG | Export a rendered preview in the browser |
+| SVG | Export a rendered preview in the browser |
 
-Neither arm writes a file or opens a browser. A Gall agent returns the cord
-to a caller; a client decides what to do with it.
+The browser will receive completed chart data for rendering. Data shaping,
+validation, and HTML generation belong on the ship. These are planned
+capabilities, not controls available in the current page.
 
-## HTML documents
+## Keeping editable input
 
-`to-chart-html:plot` combines chart data with `display-options` and a runtime
-reference. See [Display options](display-options.md). Retaining HTML is not
-the same as retaining the editable chart definition.
+An image does not preserve chart data or interaction. Keep chart source for
+future edits; figure JSON will be a separate interchange output. Document
+storage and named-chart storage are both pending.
 
-## Browser exports
+## Related chapters
 
-The workbench offers these downloads. They run in the browser, not on the ship:
-
-| Export | Source |
-|---|---|
-| PNG | Rendered preview |
-| SVG | Rendered preview |
-| Figure JSON | `to-json:plot` |
-| Standalone HTML | `to-chart-html:plot` |
-
-An image does not preserve interactive hover, zoom, or trace selection. See
-[Image export](image-export.md).
-
-## Gall delivery
-
-Rendering is work requested through a poke, not a side effect of a scry.
-The poke acknowledgement contains no rendered chart. Reading output through
-a scry requires the agent to retain it and expose a path and response type.
-Plot currently defines none of these. See [Gall API](gall-api.md).
+See [Display options](display-options.md) for the implemented document tags,
+[Image export](image-export.md) for planned image downloads, and
+[Gall API](gall-api.md) for the current absence of chart submission and
+retrieval endpoints.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

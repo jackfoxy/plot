@@ -1,73 +1,60 @@
 # Chart Documents
 
-A chart document is a Hoon file in the `%plot` desk that produces a chart.
-The workbench edits and runs it. This chapter describes the planned document
-format; the compiler is not implemented.
+Chart source can now produce a `chart:plot` using the implemented molds.
+The workbench document editor, compiler, and Run action are still pending.
 
 ## Contents
 
-- [Shape](#shape)
-- [Imports](#imports)
-- [Evaluation](#evaluation)
-- [Limits](#limits)
-- [Errors](#errors)
+- [Chart source](#chart-source)
+- [Planned workbench behavior](#planned-workbench-behavior)
+- [Checking chart input](#checking-chart-input)
 
-## Shape
+## Chart source
 
-A document is a Hoon expression with a normal Ford prelude. Its product must
-nest under `chart:plot`:
+This example uses only `sur/plot.hoon`; it does not depend on pending
+constructor or transform arms:
 
 ```hoon
-/-  plotly
-/+  plot
-%+  pipe:plot
-  (point:plot [%rd ~[.~0 .~5 .~10]] [%rd ~[.~18 .~21 .~23]] ~)
-:~  (with-title:plot 'Temperature')
-    (with-x-axis-style:plot 'Minutes')
-==
+/-  plot
+^-  chart:plot
+=/  readings  ^-  scatter:plot
+  :~  [%x %rd ~[.~0 .~5 .~10 .~15]]
+      [%y %rd ~[.~18 .~21 .~23 .~22]]
+      [%mode ~[%lines %markers]]
+      [%name 'Room A']
+  ==
+=/  axes  ^-  layout:plot
+  :~  [%title ~[[%text 'Temperature']]]
+      [%x-axis 1 ~[[%title ~[[%text 'Minutes']]]]]
+      [%y-axis 1 ~[[%title ~[[%text 'Degrees C']]]]]
+  ==
+[~[[%scatter readings]] axes ~ ~ ~]
 ```
 
-The first line imports the generated plotly molds. The second imports the
-Plot library. The expression builds a chart, then applies two transform arms.
+Its product is a chart noun, not HTML, JSON, or an image. Use normal desk build
+tooling to evaluate chart source until Plot's document runner is implemented.
+There is no `sur/plotly.hoon` or `lib/plot.hoon` to import in this checkout.
 
-## Imports
+## Planned workbench behavior
 
-Only the `%plot` desk is available. A document may import molds from
-`sur/plotly` and `sur/plot`, and arms from `lib/plot`. The compiler pins the
-desk revision, so a document builds against one revision. A document cannot
-import from other desks in the first release.
+Documents will be Clay files in the `%plot` desk. The planned runner will
+read imports at a pinned desk revision, evaluate the document on the ship,
+check its chart product, and serialize it for the browser.
 
-## Evaluation
+Run and Cancel, queued jobs, automatic runs, source-size checks, and CPU limits
+are not implemented yet. Neither the editor nor an agent command currently
+executes chart source. No document error mark or stable error taxonomy exists.
 
-The compiler checks the source, reads its imports at the pinned revision,
-compiles it, and checks that the product nests under `chart:plot`. Evaluation
-then serializes the chart to plotly.js JSON.
+## Checking chart input
 
-A document receives no ship data, no entropy, no clock, and no scry. Its
-result depends only on its source and its imports.
+Check individual traces and style objects before assembling a large chart.
+A misspelled scatter mode such as `%linez` fails the mold check. A mismatched
+coordinate count or an out-of-range style value can still fit the mold.
 
-Evaluation runs when a `%run` command is poked or when the workbench's Run
-button is pressed. Auto-run is a setting, off by default. Only one evaluation
-runs at a time; a newer run from the same client replaces its queued one.
-
-## Limits
-
-- Source size is bounded. The bound is planned as a configuration value.
-- Compilation and evaluation share a CPU limit. Exceeding it aborts the run.
-- The ship is blocked while a run is evaluated. Keep documents small.
-- An aborted run is not retried. Its error explains the limit.
-
-## Errors
-
-| Error | Cause |
-|---|---|
-| `syntax` | The source does not parse |
-| `type` | The product does not nest under `chart:plot` |
-| `scry` | The document reads ship state, which it may not do |
-| `limit` | The CPU or size limit was reached |
-| `cancelled` | A `%cancel` command or a newer run stopped it |
-| `interrupted` | The runtime aborted the run |
-
-Each error carries the document path and a line and column where available.
+Full `layout` or `chart` type errors can be expensive to print because the
+recursive types are large. The unit-0 development checks reported this
+behavior; the planned runner's compact diagnostics are not available yet.
+Avoid repeatedly printing the entire expected chart type while investigating
+a small attribute error.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)
