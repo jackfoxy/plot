@@ -31,7 +31,7 @@ Scatter `%mode` is a list of mode flags. `%name` identifies the series and
 `%legendonly`.
 
 `%marker` accepts `marker:plot`; `%line` accepts `line:plot`. Example marker
-attributes are `[%size %one .~8]` and `[%color %one %hex 0x3366cc]`.
+attributes are `[%size %one .~8]` and `[%color %one %hex 0x33.66cc]`.
 Per-point size uses `%all`; per-point colors can use `%all` or `%data`.
 See [Values and data](values-and-data.md).
 

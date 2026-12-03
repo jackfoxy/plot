@@ -7,7 +7,13 @@
   existing source notices are retained.
 - Standard Urbit libraries and marks: copied from the local graph-viz desk;
   source notices are retained. These are dependencies, not Plot implementation.
-- Plotly.NET: credited as API inspiration. No implementation is vendored.
+- Plotly.NET 6.0.0: F# sources vendored in `bin/schema/plotly-net/` as
+  translator input, with their MIT license beside them. The translated part
+  of `desk/sur/plot.hoon` and `desk/lib/plot-table.hoon` derive from them.
+- plotly.js 4.3.1: `dist/plot-schema.json` vendored as
+  `bin/schema/plot-schema.json`; the translated molds also derive from it.
+  MIT license in `LICENSES/plotly-js.txt`. The plotly.js runtime itself is
+  not yet bundled.
 
 The root MIT license applies to original Plot code, not a relicensing of
 these third-party components.

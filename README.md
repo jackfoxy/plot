@@ -1,19 +1,23 @@
 # Plot
 
-Urbit plotting workbench skeleton using the source-vendored urui shell.
-The chart API is planned around ideas from Plotly.NET. No chart renderer,
-chart persistence, or Plotly runtime is implemented yet.
+Urbit plotting workbench using the source-vendored urui shell. The chart
+molds in `desk/sur/plot.hoon` are translated from Plotly.NET 6.0.0 and
+cover the plotly.js 4.3.1 schema: 47 trace families, layout, config,
+frames and display options. No chart encoder, renderer, document runner,
+chart persistence, or plotly.js runtime is implemented yet.
 
 The authenticated `/apps/plot` page provides three empty panes and a Help
-modal containing About Plot and Plotly.NET credits. The Gall agent saves a
-version-tagged empty state and serves the shell and bundled Ace assets.
+modal containing About Plot and Plotly.NET credits. The Gall agent keeps an
+empty, unversioned state and serves the shell and bundled Ace assets.
 
 ## Layout
 
 ```text
 desk/
   app/plot.hoon          Gall agent and authenticated HTTP routes
-  sur/plot.hoon          Versioned application state
+  sur/plot.hoon          Every mold: hand-written above the marker line,
+                         translated chart molds and +sp enums below it
+  lib/plot-table.hoon    Translated encoding table (tag, JSON key, kind)
   lib/plot-web.hoon      App shell configuration and browser bootstrap
   lib/urui-*.hoon        Synced framework (edit upstream)
   mar/                  Clay marks
@@ -21,13 +25,15 @@ desk/
   ted/                  Future threads
   tests/                Hoon tests, including synced urui suites
   web/ace/              Vendored editor assets
-  doc/users-guide.md    Intentionally empty
+  doc/users-guide.md    Users guide
+  doc/reference/        Reference chapters
   doc/about.md          Credits
   doc.toc               Documentation navigation
   desk.bill             Agent installation list
   desk.docket-0         Grid metadata
   sys.kelvin            Supported kernel versions
 bin/assets.txt          Offline asset compilation manifest
+bin/schema/             Mold translator, coverage check and their inputs
 LICENSES/               Preserved third-party license notices
 ```
 
@@ -56,6 +62,21 @@ Open `/apps/plot` on the authenticated ship origin. Help opens the About
 content. `doc.toc` and `doc/` are ready for a separate docs viewer; this
 skeleton does not install a docs application.
 
+## Chart molds
+
+The part of `desk/sur/plot.hoon` below its `::  ---- translated:` line,
+and all of `desk/lib/plot-table.hoon`, are written by the translator from
+the vendored Plotly.NET sources (`bin/schema/plotly-net/`), the pinned
+schema (`bin/schema/plot-schema.json`) and `bin/schema/names.json`. Edit
+those inputs, or the hand-written part above the marker, then run:
+
+```sh
+node bin/schema/translate.mjs
+node bin/schema/coverage.mjs
+```
+
+Both are deterministic and need no network. Coverage must report no gaps.
+
 ## Framework updates and checks
 
 With the urui checkout beside this repository:
@@ -77,6 +98,6 @@ confirm metadata before release; no remote or published desk is created.
 
 ## License and credits
 
-Original Plot code: [MIT](LICENSE). [Plotly.NET](https://plotly.net/) is
-credited as inspiration for the planned chart API. See
+Original Plot code: [MIT](LICENSE). The chart molds are translated from
+[Plotly.NET](https://plotly.net/) and the plotly.js schema, both MIT. See
 [THIRD_PARTY.md](THIRD_PARTY.md) for bundled dependencies and their licenses.
