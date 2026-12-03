@@ -10,6 +10,7 @@
   %*  .  *app-config:urui
     app-id  [%plot 'Plot' '/apps/plot' 'plot.session.v1' 1]
     limits  [350 150 180 10 25 70 262.144]
+    docs-root  `'/docs/d/plot/'
     ace-spec
       :*  '/apps/plot/ace'  'plotAceAssets'  '1.44.0'
           'ace/mode/text'  'ace/theme/github'  'ace/theme/monokai'

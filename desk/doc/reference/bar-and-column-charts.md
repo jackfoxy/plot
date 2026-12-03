@@ -1,7 +1,7 @@
 # Bar and Column Charts
 
-Category charts display already associated category/value pairs. Both molds
-are conceptual; Plot does not yet render them.
+Category charts display associated category and value pairs. Both
+constructors are planned; Plot does not yet render them.
 
 ## Contents
 
@@ -12,10 +12,10 @@ are conceptual; Plot does not yet render them.
 
 ## Orientation
 
-| Mold | Data shape | Use |
+| Constructor arm | Trace orientation | Use |
 |---|---|---|
-| `column.chart` | Categories and values | Vertical bars |
-| `bar.chart` | Categories and values | Horizontal bars |
+| `column:plot` | Vertical | Categories along the x axis |
+| `bar:plot` | Horizontal | Categories along the y axis |
 
 Horizontal bars can accommodate long category labels. The category axis
 identifies groups; the value axis shows the measured quantity. Include units
@@ -43,8 +43,8 @@ policy; this reference does not assign one.
 
 ## Bars and histograms
 
-Use a bar or column mold for values already associated with categories. Use
-`histogram.chart` for observations that need to be binned and aggregated.
-Neither choice specifies an automatic database query or data-import action.
+Use `column:plot` or `bar:plot` for values already associated with
+categories. Use `histogram:plot` for observations that need to be binned and
+aggregated. Neither choice performs a database query or a data import.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

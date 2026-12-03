@@ -1,57 +1,62 @@
 # Chart Molds
 
-A chart separates its observations from presentation and output settings.
-The molds described here are conceptual and not yet implemented.
+A chart separates its traces from layout, configuration, and document
+settings. The molds described here are planned and not yet implemented.
 
 ## Contents
 
-- [Generic chart](#generic-chart)
-- [Trace](#trace)
+- [Chart](#chart)
+- [Traces](#traces)
 - [Layout and configuration](#layout-and-configuration)
 - [Data preparation](#data-preparation)
 
-## Generic chart
+## Chart
 
-`generic-chart` describes a chart containing one or more traces and shared
-presentation settings. `chart` groups the specific chart kinds documented
-under [Data and chart types](data-and-chart-types.md).
+`chart:plot` is the value a constructor returns and a transform arm changes.
+It has these faces:
 
-| Component path | Contents |
+| Face | Contents |
 |---|---|
-| `trace.generic-chart` | Data and visual encoding for a trace |
-| `layout.generic-chart` | Axes, titles, legend placement, and subplot positioning |
-| `config.generic-chart` | Renderer behavior and interaction settings |
-| `display-options.generic-chart` | HTML document settings and renderer references |
+| `traces` | List of `trace:plotly` values, one per series |
+| `layout` | `layout:plotly`: axes, titles, legend placement, subplot positions |
+| `config` | `config:plotly`: renderer behavior and interaction settings |
+| `display-options` | `display-options:plot`: HTML document settings and renderer reference |
+| `frames` | Animation frames; optional |
 
-A multi-trace chart needs a collection of traces. Exact list fields, optional
-values, and union tags remain undefined; the component names above are
-structural vocabulary, not a complete noun layout.
+A chart with several series holds several traces. Exact list fields, optional
+values, and union tags for each trace kind are defined by the generated
+`plotly` molds, not written by hand.
 
-## Trace
+## Traces
 
-A trace holds related observations and their visual treatment. Coordinate
-sequences, labels, marker sizes, and per-point colors must refer to the same
-observations in the same order. A trace name identifies a series in a legend.
+`trace:plotly` is a union. Each variant is tagged with its plotly.js trace
+type, for example `[%scatter ...]`, `[%bar ...]`, or `[%histogram ...]`. The
+tag selects the variant; the remaining fields hold its data and style.
 
-One chart kind may require several traces. A band around a line, for example,
-can require separate boundary traces. Chart count and trace count therefore
-need not match.
+Constructor arms such as `point:plot` build one or more traces and return a
+`chart:plot`. A band around a line, for example, can need separate boundary
+traces, so the number of charts and traces need not match.
+
+Coordinate sequences, labels, marker sizes, and per-point colors must refer
+to the same observations in the same order. A trace name identifies a series
+in a legend.
 
 ## Layout and configuration
 
-`layout` describes shared presentation, including titles, axes, and panels.
-Changing a trace's marker color is a trace-level choice; changing an axis
-label is a layout choice. See [Styling](styling.md).
+`layout:plotly` describes shared presentation, including titles, axes, and
+panels. Changing a marker color changes a trace; changing an axis label
+changes the layout. See [Styling](styling.md).
 
-`config` describes renderer behavior, such as interaction and toolbar
+`config:plotly` describes renderer behavior, such as interaction and toolbar
 settings. It does not contain observations. Document metadata belongs in
-[Display options](display-options.md), rather than in `config`.
+`display-options:plot`. See [Display options](display-options.md).
 
 ## Data preparation
 
 Keep paired coordinates aligned. Choose units before combining series.
-Missing observations are not zero values. Preserve the distinction when
-preparing input; Plot has not defined a missing-value representation yet.
+Missing observations are not zero values. Plot has not defined a
+missing-value representation yet; plotly.js represents a missing value as
+`null` in JSON.
 
 A chart value describes the desired visualization. Constructing that value
 and rendering it are distinct steps. Rendering needs an implemented command

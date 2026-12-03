@@ -9,5 +9,6 @@
   /display-options/md        Display Options
   /output/md                 Output
   /image-export/md           Image Export
+  /documents/md              Chart Documents
   /gall-api/md               Gall API
 /about/md        About Plot

@@ -1,13 +1,13 @@
 # Preliminaries
 
-Read this chapter for implementation status, Hoon naming, and the distinction
-between molds, arms, and Gall actions.
+Read this chapter for implementation status, Hoon naming, and the difference
+between molds, tagged nouns, arms, and Gall actions.
 
 ## Contents
 
 - [Availability](#availability)
 - [Naming](#naming)
-- [Molds and arms](#molds-and-arms)
+- [Molds, tags, and arms](#molds-tags-and-arms)
 - [Chart workflow](#chart-workflow)
 
 ## Availability
@@ -15,60 +15,67 @@ between molds, arms, and Gall actions.
 | Capability | Plot status |
 |---|---|
 | `%plot` Gall agent with versioned state | Implemented; state contains no chart data |
-| Chart command marks and poke payloads | Not defined |
-| Chart scry paths and response types | Not defined |
-| Chart constructors and styling | Not implemented |
-| Chart language or parser | Not implemented |
-| Chart rendering or interaction | Not implemented |
-| File operations, data import, and chart persistence | Not implemented |
-| HTML and image export | Not implemented |
-| Chart pokes, subscriptions, scries, and generators | Not implemented |
+| Chart command marks and poke payloads | Not implemented |
+| Chart scry paths and response types | Not implemented |
+| Chart molds, constructors, and styling arms | Not implemented |
+| Document compiler (Hoon chart documents) | Not implemented |
+| Chart rendering and interaction | Not implemented |
+| Browser download of PNG, SVG, JSON, and HTML | Not implemented |
+| CSV and `%obelisk` data sources | Not implemented |
+| plotly.js runtime | Not bundled; baseline 4.3.1 when added |
 
-Neither Plotly.NET nor a Plotly.js runtime is bundled. The existing browser
-interface does not expose a chart API.
-The names below do not define an executable API or promise full parity.
+Plotly.NET 6.0.0 inspires the chart model. Plot does not vendor Plotly.NET
+code. The chart output will follow the plotly.js 4.3.1 schema.
 
 ## Naming
 
-Use lowercase terms with hyphens: `generic-chart`, `box-plot`,
-`with-x-axis-style`, and `save-png`. Acronyms become lowercase words.
+- Identifiers use lowercase letters, digits, and hyphens, as Hoon terms do.
+  A dot never appears inside an identifier. Dots are not used in names.
+- Chart molds and arms are qualified by their core: `chart:plot`,
+  `with-title:plot`. The core is `sur/plot.hoon` for molds and `lib/plot.hoon`
+  for arms.
+- Generated plotly.js molds are qualified by `plotly`: `trace:plotly`,
+  `layout:plotly`, `config:plotly`.
+- Faces inside a mold are lowercase hyphenated: `display-options`.
+- A field of a chart is selected by its face: `layout` in `chart:plot`.
 
-Shared molds belong in `sur/plot.hoon`. An imported mold can be qualified
-through its core with a colon, for example `generic-chart:plot`. Dotted
-paths put the selected member first and the containing noun or core last:
-`layout.generic-chart`, then `title.layout.generic-chart` for a nested field.
-A dot selects a member; it does not itself declare a mold.
+Plotly.NET names map to Plot names as follows:
 
-This reference uses dotted names for conceptual sub-molds, such as
-`point.chart` and `grid.chart`. Their definitions are not yet present in
-`sur/plot.hoon`. Component paths such as `layout.generic-chart` describe
-parts of a chart value; they are not actions.
+| Plotly.NET | Plot |
+|---|---|
+| `GenericChart` | `chart:plot` |
+| `Chart.Point` | `point:plot` |
+| `Chart.withTitle` | `with-title:plot` |
+| `Chart.combine` | `combine:plot` |
+| `Chart.Grid` | `grid:plot` |
+| `GenericChart.toChartHTML` | `to-chart-html:plot` |
 
-## Molds and arms
+## Molds, tags, and arms
 
-A **mold** describes a noun's structure. A chart kind, layout, or output
-specification belongs in the data model. An **arm** computes a result or
-transforms a value. A poke requests an agent action using a marked payload;
-neither an arm name nor a mold name automatically defines a poke mark.
+A **mold** describes a noun's structure. A **tag** is the first element of a
+tagged noun, which selects one variant of a union mold. An **arm** computes a
+value from its inputs. A **Gall action** is a poke with a marked payload.
 
 | Kind | Examples | Meaning |
 |---|---|---|
-| Chart mold | `point.chart`, `bar.chart`, `grid.chart` | Describes chart data or an arrangement |
-| Component mold | `layout`, `config`, `display-options` | Describes presentation or renderer settings |
-| Transform arm | `with-title.chart`, `combine.chart` | Produces a changed or combined chart |
-| Output arm | `to-chart-html.generic-chart`, `save-svg.chart` | Converts or exports a chart |
+| Chart mold | `chart:plot`, `display-options:plot` | Describes a chart or its document settings |
+| Union mold | `trace:plotly` | Lists tagged variants such as `[%scatter ...]` and `[%bar ...]` |
+| Constructor arm | `point:plot`, `column:plot` | Builds a `chart:plot` from data |
+| Transform arm | `with-title:plot`, `combine:plot`, `grid:plot` | Produces a changed or combined chart |
+| Output arm | `to-chart-html:plot`, `to-json:plot` | Converts a chart to a value |
 
-These names distinguish concepts for documentation. They are not executable
-signatures, declared payload molds, or an implemented wire protocol.
+A constructor and the trace tag it creates can share a name in prose, but
+they are different things: `point:plot` is an arm, and the trace it builds is
+tagged `%scatter`. Arm and mold names do not establish poke marks.
+
+These names are documentation vocabulary until the corresponding code exists.
+They are not executable signatures.
 
 ## Chart workflow
 
-Choose a chart mold, supply its data, describe layout and styling, then
-request rendering through a poke. A scry reads only exposed state or retained
-results. It cannot initiate rendering. See [Gall API](gall-api.md).
-
-Plotly.NET inspired the chart model. The local chapters adapt chart data,
-layout, composition, and output concepts to Hoon terminology. They do not
-claim runtime compatibility or complete feature parity.
+Choose a constructor arm, supply its data, apply transform arms for layout and
+styling, then request rendering through a poke or open the chart in the
+workbench. A scry reads only exposed state or retained results and cannot
+start rendering. See [Gall API](gall-api.md) and [Documents](documents.md).
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

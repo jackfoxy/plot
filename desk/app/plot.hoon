@@ -13,6 +13,7 @@
 /*  ace-sets    %js   /web/ace/ext-settings-menu/js
 /*  ace-vim     %js   /web/ace/keybinding-vim/js
 /*  ace-lic     %txt  /web/ace/license/txt
+/*  docs-toc    %toc  /doc/toc
 |%
 +$  card  card:agent:gall
 ::
@@ -36,6 +37,7 @@
         ['/' 'text/html; charset=utf-8' page]
         ['/app.js' js javascript:web]
         ['/app.css' 'text/css; charset=utf-8' css:web]
+        ['/doc.toc' text docs-toc]
         ['/ace/ace.js' js ace-core]
         ['/ace/config.js' js ace-config-js:web]
         ['/ace/theme-github.js' js ace-light]
