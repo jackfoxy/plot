@@ -1,2 +1,13 @@
 /users-guide/md  Users Guide
+/reference      Plot Reference
+  /preliminaries/md          Preliminaries
+  /chart-molds/md            Chart Molds
+  /data-and-chart-types/md   Data and Chart Types
+  /bar-and-column-charts/md  Bar and Column Charts
+  /styling/md                Styling
+  /composition/md            Composition
+  /display-options/md        Display Options
+  /output/md                 Output
+  /image-export/md           Image Export
+  /gall-api/md               Gall API
 /about/md        About Plot
