@@ -2,10 +2,11 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 6, the workbench opens, edits, runs, saves, and previews Hoon
-chart documents, with diagnostics, cancellation, auto-run, and CPU limits.
-Convenience chart constructors, dedicated chart downloads, named-chart
-storage, and chart scries remain pending.
+Through Unit 7, 19 constructors cover basic 2D charts. The workbench opens,
+edits, runs, saves, and previews Hoon documents; the runner computes
+supported histogram, box, violin, and category-order statistics on the ship.
+Further constructors, dedicated chart downloads, named-chart storage, and
+chart scries remain pending.
 
 ## Contents
 
@@ -23,13 +24,15 @@ storage, and chart scries remain pending.
 ## Getting started
 
 Import `sur/plot.hoon` with `/-  plot` for the molds and `lib/plot.hoon`
-with `/+  lib=plot` for transforms. Build traces from attribute lists, then
-apply transforms to the chart. The chart noun does not display itself.
+with `/+  lib=plot` for constructors and transforms. Build a chart with a
+constructor or trace attribute lists, then apply transforms. The chart noun
+does not display itself.
 
 Sign in to your ship and open `/apps/plot`.
 
 1. Create a new chart from the Chart pane or open a saved document from
-   Documents. New charts start with a temperature example.
+   the **Charts** tab of the **Plot explorer**. New charts start with a
+   temperature example.
 2. Edit the Hoon source, then select **Run** or press **Ctrl-Enter**.
    The figure appears in Preview; errors show text and an editor diagnostic.
 3. Use **Save** (**Ctrl-S**) or **Save As** (**Ctrl-Shift-S**) to keep the
@@ -62,14 +65,11 @@ plus a title and two axis labels:
 /-  plot
 /+  lib=plot
 ^-  chart:plot
-=/  readings  ^-  scatter:plot
-  :~  [%x %rd ~[.~0 .~5 .~10 .~15]]
-      [%y %rd ~[.~18 .~21 .~23 .~22]]
-      [%mode ~[%lines %markers]]
-      [%name 'Room A']
-  ==
-=/  chart  ^-  chart:plot
-  [~[[%scatter readings]] ~ ~ ~ ~]
+=/  chart
+  %^  line:lib
+    [%rd ~[.~0 .~5 .~10 .~15]]
+    [%rd ~[.~18 .~21 .~23 .~22]]
+  ~[[%mode ~[%lines %markers]] [%name 'Room A']]
 %+  pipe:lib  chart
 :~  (with-title:lib 'Temperature')
     (with-x-axis:lib 1 ~[[%title ~[[%text 'Minutes']]]])
@@ -86,18 +86,20 @@ See [Documents](reference/documents.md).
 
 ## Choosing a chart
 
-| Question | Mold | Settings or data |
+| Question | Constructor or mold | Data |
 |---|---|---|
-| How do two measurements relate? | `scatter:plot` | `%mode ~[%markers]` |
-| How does a measurement change in order? | `scatter:plot` | `%mode ~[%lines]`, ordered coordinates |
-| How do categories compare? | `bar:plot` | `%orientation %v` or `%h` |
-| How are observations distributed? | `histogram:plot` | Samples and bin settings |
-| How do group distributions compare? | `box-plot:plot` or `violin:plot` | Sample values and group labels |
-| How does a value vary over a matrix? | `heatmap:plot` | `%z` with `%rd2` data |
+| How do two measurements relate? | `point:lib` | x and y coordinates |
+| How does a measurement change in order? | `line:lib` or `spline:lib` | Ordered x and y coordinates |
+| How do categories compare? | `column:lib` or `bar:lib` | Values, with category labels in options |
+| How are observations distributed? | `histogram:lib` | Samples, orientation, and bin options |
+| How do group distributions compare? | `box-plot:lib` or `violin:lib` | Samples, orientation, and group options |
+| How does a value vary over a matrix? | `heatmap:plot` mold | `%z` with `%rd2` data; constructor still pending |
 
-For a bubble chart, use `scatter:plot` with marker sizes. There is no
-separate point, line-chart, column, or bubble mold. `line:plot` contains line
-styling. Convenience constructor arms are still pending.
+Constructors take data first and an attribute list last; `~` means no extra
+options. Use `bubble:lib` for sized markers, `range:lib` for bounds around
+a middle series, or the area and stacked constructors for filled charts.
+`line:lib` builds a chart; `line:plot` is the line-style mold. Similarly,
+`column:lib` builds a vertical `%bar` trace; there is no `column:plot` mold.
 
 See [Data and chart types](reference/data-and-chart-types.md) for all trace
 families and [Bar and column charts](reference/bar-and-column-charts.md).
@@ -111,6 +113,12 @@ labels, sizes, and colors aligned. Missing values are not zero readings.
 
 For example, `[%val ~[[%n .~18] [%null ~] [%n .~23]]]` describes three
 positions with the middle reading absent. See [Values and data](reference/values-and-data.md).
+
+Running a document completes supported statistics before encoding: histograms
+become bars or binned matrices, boxes receive summary statistics, and violins
+receive bandwidth and span. Cases outside the supported precomputations
+remain renderer calculations; missing values are not silently made zero.
+See [Statistics](reference/statistics.md) for coverage and fallbacks.
 
 ## Styling and comparing series
 
@@ -134,9 +142,11 @@ numeric arrays; `(en-chart-decimal:pj chart)` uses plain numeric arrays.
 script element. `(de-chart:pj figure)` returns either `[%& chart]` or
 `[%| error-tang]`.
 
-The figure contains data, layout, config, and optional frames. Document
-display options are excluded. This is a library interface; the app has no
-JSON download control yet. See [Output](reference/output.md).
+Direct encoders serialize the chart as supplied; they do not compute
+statistics. To match the runner, import `/+  stats=plot-stats` and encode
+`(complete:stats chart)`. The figure contains data, layout, config, and
+optional frames. Document display options are excluded. This is a library
+interface; the app has no JSON download control yet. See [Output](reference/output.md).
 
 ## Pokes and scries
 
@@ -187,7 +197,7 @@ and [Image export](reference/image-export.md).
 | Changing theme does not change the chart | A template explicitly set by the document takes precedence. |
 | Help cannot load the reference | The docs viewer must serve `/docs/d/plot/`. |
 | `%linez` or another unknown enum fails to type-check | Use a supported value, such as `%lines` in a scatter `%mode`. |
-| `point:lib` cannot be found | Constructors are pending; use a `%scatter` trace with `%mode ~[%markers]`. |
+| `point:plot` or `column:plot` cannot be found | Import `/+  lib=plot` and use `point:lib` or `column:lib`; `/-  plot` supplies molds. |
 | `with-title:plot` cannot be found | Import `/+  lib=plot` and call `with-title:lib`; `/-  plot` supplies molds. |
 | Earlier style settings disappear | A `set-` arm replaces its target; `with-` merges nested objects, but replaces arrays. |
 | Decoded chart differs from its input noun | Attributes are sorted, data forms are normalized, and display options are excluded from figure JSON. |
@@ -195,7 +205,8 @@ and [Image export](reference/image-export.md).
 | Run poke acknowledged, but no figure arrives | Watch `/result/[uid]` before poking; results arrive as facts, not poke acknowledgements. |
 | Document fails to compile or evaluate | Read the returned path, row, column, and text; row 1, column 1 can be a fallback. |
 | Document cannot read ship data | Scries are blocked; supply data in the source. |
-| Run stops at its CPU limit | Reduce the work or set an appropriate limit within 1–60 seconds. |
+| Run stops at its CPU limit | Reduce the work or set an appropriate limit within 1–60 seconds; statistics also run under this limit. |
+| Histogram result contains bar traces | The runner precomputes supported bins and sends bars for rendering. |
 | Named-chart poke or scry fails | Named-chart commands and scry paths remain pending. |
 | A large type error is slow to print outside the runner | Check smaller trace or style objects; the runner suppresses full expected/actual type renderings. |
 

@@ -1,7 +1,8 @@
 # Output
 
 `lib/plot-json.hoon` encodes and decodes plotly.js figure JSON. The document
-runner also returns encoded figures through `%plot` result subscriptions.
+runner completes supported statistics before returning encoded figures
+through `%plot` result subscriptions.
 HTML builders, download routes, and browser image exports remain pending.
 
 ## Contents
@@ -20,6 +21,12 @@ Import `/+  pj=plot-json`. These arms take a `chart:plot` and return `json`:
 |---|---|
 | `(en-chart:pj chart)` | Compact base64 typed arrays where supported |
 | `(en-chart-decimal:pj chart)` | Plain decimal arrays |
+
+These encoders serialize the chart as supplied; they do not invoke the
+statistics pass. To match document-runner output, import
+`/+  stats=plot-stats` and call `(en-chart:pj (complete:stats chart))`.
+This can change trace types, such as histogram to bar, while preserving
+the supported renderer calculation. See [Statistics](statistics.md).
 
 Both produce `data`, `layout`, and `config`, plus `frames` when nonempty.
 The chart's `display` field is excluded. The table-driven encoder maps

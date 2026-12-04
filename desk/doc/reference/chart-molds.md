@@ -24,7 +24,9 @@ in Preview.
 | `display` | `(list display-option:plot)` | Standalone-document settings |
 
 All five fields are present. Empty lists omit settings or content. The empty
-chart has five empty lists; it contains no visible data.
+chart has five empty lists; it contains no visible data. Constructors from
+`/+  lib=plot` return this same mold; their final argument is a trace
+attribute list. See [Data and chart types](data-and-chart-types.md).
 
 ## Traces
 

@@ -1,13 +1,14 @@
 # Data and Chart Types
 
-Plot defines 47 trace variants. The tables below describe available molds,
-the molds used to build charts. The serializer can encode them for
-plotly.js, and the workbench previews evaluated documents. Convenience
-constructors remain pending.
+Plot defines 47 trace variants and 19 basic 2D constructors. Import
+`/-  plot` for molds and `/+  lib=plot` for constructors. The workbench
+previews their chart products; trace attributes remain available directly
+for every family.
 
 ## Contents
 
 - [Common chart choices](#common-chart-choices)
+- [Constructors](#constructors)
 - [Trace families](#trace-families)
 - [Distributions](#distributions)
 - [Matrices](#matrices)
@@ -27,8 +28,63 @@ constructors remain pending.
 
 A point plot uses `%scatter` with `[%mode ~[%markers]]`; a line plot uses
 `[%mode ~[%lines]]`. Bubble sizes belong in the scatter `%marker` settings.
-`line:plot` is a style object, not a line-chart trace. Convenience constructors
-such as `point` and `column` have not been implemented.
+`point:lib`, `line:lib`, and `bubble:lib` construct these scatter charts.
+`line:plot` is a style object, while `line:lib` returns a chart. Likewise,
+`bar:plot` is the trace mold for both `bar:lib` and `column:lib`.
+
+## Constructors
+
+Every call below returns `chart:plot`. Qualify arms with `:lib`; `x`, `y`,
+`values`, `samples`, `upper`, and `lower` are `data:plot`. The final `opts`
+argument is the indicated trace attribute list, or `~` for no extra options.
+
+| Call | `opts` mold | Initial behavior |
+|---|---|---|
+| `(scatter x y mode opts)` | `scatter:plot` | Supplied mode flags, such as `~[%lines %markers]` |
+| `(point x y opts)` | `scatter:plot` | Markers |
+| `(line x y opts)` | `scatter:plot` | Lines |
+| `(spline x y opts)` | `scatter:plot` | Lines with spline shape |
+| `(bubble x y sizes opts)` | `scatter:plot` | Markers with `(list @rd)` sizes |
+| `(range x y upper lower mode opts)` | `scatter:plot` | Lower/upper bounds with fill between them, then the middle series |
+| `(area x y opts)` | `scatter:plot` | Line filled to zero |
+| `(spline-area x y opts)` | `scatter:plot` | Spline filled to zero |
+| `(stacked-area x y opts)` | `scatter:plot` | Line in stack group `'stackedarea'`, filled to the preceding series |
+| `(bar values opts)` | `bar:plot` | Horizontal bars; `%y` in options supplies category labels |
+| `(column values opts)` | `bar:plot` | Vertical bars; `%x` in options supplies category labels |
+| `(stacked-bar values opts)` | `bar:plot` | Horizontal bars with layout `%bar-mode %stack` |
+| `(stacked-column values opts)` | `bar:plot` | Vertical bars with layout `%bar-mode %stack` |
+| `(histogram samples orientation opts)` | `histogram:plot` | Samples on x for `%v`, y for `%h` |
+| `(histogram-2d x y opts)` | `histogram-2d:plot` | 2D histogram samples |
+| `(histogram-2d-contour x y opts)` | `histogram-2d-contour:plot` | 2D histogram contours, with contour line width initially zero |
+| `(box-plot samples orientation opts)` | `box-plot:plot` | Samples on y for `%v`, x for `%h` |
+| `(violin samples orientation opts)` | `violin:plot` | Samples on y for `%v`, x for `%h` |
+| `(splom dimensions opts)` | `splom:plot` | Scatterplot matrix from `(list dimension:plot)` |
+
+`orientation` is `%v` or `%h`; `mode` is `(list mode:sp:plot)`. A scatterplot
+matrix dimension supplies its `%values` and optionally a `%label`.
+
+Options merge into the constructor's attributes: nested objects merge;
+scalars and arrays replace. For example, a `%line` color retains a spline's
+shape, while a supplied `%mode` replaces the initial mode. Use
+`[%mode ~[%lines %markers]]` to add markers to a line. Optional marker and
+line settings use their nested trace attributes, not flattened F# parameter
+names.
+
+Point, bubble, line, spline, and area helpers add `%text` to their initial
+mode when `%text-position` is supplied. Range also does this for `%text-font`.
+A later explicit `%mode` still takes precedence. Range returns three traces
+in lower, upper, middle order, initially in legend group `'Range'`; its
+options style the middle trace. Restyle bounds with trace transforms.
+
+Stacked constructors create one series per call. Combine their charts with
+`combine:lib` to form a stack. Apply `with-webgl:lib` for supported GL trace
+conversions; use templates or the workbench theme for defaults.
+
+Constructors only build chart nouns. Statistical completion happens when
+running a document, or through an explicit `complete:plot-stats` call.
+See [Statistics](statistics.md). The remaining 67 convenience constructors,
+including heatmap and domain-chart helpers, are pending; their trace molds
+are already usable.
 
 ## Trace families
 
@@ -63,8 +119,11 @@ Histogram samples use `%x` or `%y`. `%x-bins` and `%y-bins` accept `bins:plot`;
 and `%hist-norm` selects normalization. Choose consistent settings when
 comparing groups, and label counts, proportions, or densities accurately.
 
-`box-plot:plot` and `violin:plot` describe distribution traces. Rendering and
-statistical computation are not provided by the molds themselves.
+`box-plot:lib` and `violin:lib` construct distribution charts from samples.
+The runner completes supported numeric histogram, box, and violin
+calculations before encoding. Unsupported cases are left to plotly.js;
+see [Statistics](statistics.md) for exact boundaries. Molds and constructors
+do not perform those calculations by themselves.
 
 ## Matrices
 

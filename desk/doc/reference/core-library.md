@@ -1,8 +1,11 @@
 # Core Library
 
 Import molds with `/-  plot` and the core library with `/+  lib=plot`.
-The public library currently exposes `lib/plot-core.hoon` and its templates.
-Import `/+  pj=plot-json` separately for [serialization](output.md).
+The public library exposes `lib/plot-2d.hoon`, built on `lib/plot-core.hoon`,
+including the core transforms and templates. See [Data and chart types](data-and-chart-types.md)
+for constructor signatures. Import `/+  pj=plot-json` separately for
+[serialization](output.md), and `/+  stats=plot-stats` for explicit
+[statistical completion](statistics.md) outside the document runner.
 
 ## Contents
 
@@ -181,8 +184,9 @@ are exposed through `templates:lib`; see [Styling](styling.md).
 lists serve as styles, so corresponding `*Style` members share the same
 Hoon arm. `saveHtml` awaits the export work; `show` is omitted because the
 Preview pane renders charts; `withMathTex` is omitted because MathJax is not
-vendored. The 86 convenience constructors remain
-pending. Trace molds such as `scatter:plot` are available now, but
-`point:lib`, `line:lib`, and `column:lib` constructors are not.
+vendored. Of the 86 convenience constructors, 19 basic 2D constructors
+are implemented, including `point:lib`, `line:lib`, and `column:lib`;
+67 remain pending. Molds such as `scatter:plot` describe trace attributes,
+while constructors return complete `chart:plot` values.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

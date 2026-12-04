@@ -5,6 +5,7 @@
   /core-library/md           Core Library
   /values-and-data/md        Values and Data
   /data-and-chart-types/md   Data and Chart Types
+  /statistics/md            Statistics
   /bar-and-column-charts/md  Bar and Column Charts
   /styling/md                Styling
   /composition/md            Composition

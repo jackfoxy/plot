@@ -75,7 +75,9 @@ A poke acknowledgement is not the evaluation result. Queue refusal,
 replacement, and cancellation are also delivered as failure results.
 Results are not retained for replay: subscribe before submitting, and do
 not automatically resubscribe after the terminal kick. A successful run
-returns a figure without storing a named chart. When called through the
+returns a figure after ship-side statistical completion, without storing
+a named chart. Histogram and other supported statistical traces can have
+precomputed forms in that figure; see [Statistics](statistics.md). When called through the
 workbench, `%plot-web` prepares that figure for Preview.
 
 ## Settings
@@ -97,8 +99,8 @@ For example, `[%settings [| ~s10 | |]]` sets a ten-second limit and leaves
 all flags off. The command replaces the whole settings value. Invalid
 limits fail the poke. Settings changes use the poke acknowledgement and
 have no result subscription. The limit applies to the runner's parse step
-and its compile/evaluate/encode step; it is not a total wall-clock deadline
-for queueing and import reads.
+and its compile/evaluate/encode step, including statistical completion.
+It is not a total wall-clock deadline for queueing and import reads.
 
 ## Workbench HTTP API
 

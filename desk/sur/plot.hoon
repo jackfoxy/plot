@@ -292,6 +292,20 @@
       legend-group-title=(unit title)
   ==
 ::
++|  %statistics
+::
++$  bin-spec
+  ::  histogram bins on a linear axis, as plotly's autoBin gives them:
+  ::  edges from start by size, past end; span is the data's
+  ::
+  [start=@rd end=@rd size=@rd span=@rd]
+::
++$  box-stat
+  ::  one box's statistics, as plotly's box calc gives them: quartiles,
+  ::  median, fences, mean, standard deviation and the notch half-span
+  ::
+  [q1=@rd med=@rd q3=@rd lf=@rd uf=@rd mean=@rd sd=@rd ns=@rd]
+::
 +|  %web
 ::
 +$  theme

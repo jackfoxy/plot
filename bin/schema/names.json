@@ -141,7 +141,9 @@
     "jobs",
     "theme",
     "run-request",
-    "workbench"
+    "workbench",
+    "bin-spec",
+    "box-stat"
   ],
   "keyTags": {
     "uid": "uid"

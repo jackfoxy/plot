@@ -9,6 +9,9 @@
 ::    scries: documents get no ship data, entropy or clock. The caller
 ::    applies the %jinx CPU limit around +prepare and +run.
 ::
+::    The figure is completed on the ship (lib/plot-stats.hoon):
+::    histograms binned, box and violin statistics, category orders.
+::
 ::    Errors come back located at a row and column. The body is compiled
 ::    without source-location hints, so loops run in constant memory and
 ::    an abort's trace stays short; when compilation fails it is redone
@@ -18,7 +21,7 @@
 ::    named from lib/plot-table.hoon instead.
 ::
 /-  plot
-/+  pj=plot-json
+/+  pj=plot-json, stats=plot-stats
 |%
 +|  %limits
 ::
@@ -129,7 +132,8 @@
     =/  why  (diagnose q.product)
     =/  at  ?~(term.why [1 1] (find-term text.source.doc u.term.why))
     [%| (fail path at text.why)]
-  =/  fig  (en-chart:pj u.chart)
+  ::  what plotly would compute from the figure, computed here
+  =/  fig  (en-chart:pj (complete:stats u.chart))
   ?:  (gth (met 3 (en:json:html fig)) figure-max)
     [%| (fail path [1 1] 'the figure is larger than 8 MiB')]
   [%& fig]

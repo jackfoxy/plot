@@ -125,11 +125,11 @@
     },
     "Area": {
       "unit": "7",
-      "arm": null
+      "arm": "area"
     },
     "Bar": {
       "unit": "7",
-      "arm": null
+      "arm": "bar"
     },
     "BarPolar": {
       "unit": "13",
@@ -137,11 +137,11 @@
     },
     "BoxPlot": {
       "unit": "7",
-      "arm": null
+      "arm": "box-plot"
     },
     "Bubble": {
       "unit": "7",
-      "arm": null
+      "arm": "bubble"
     },
     "Bubble3D": {
       "unit": "12",
@@ -189,7 +189,7 @@
     },
     "Column": {
       "unit": "7",
-      "arm": null
+      "arm": "column"
     },
     "Cone": {
       "unit": "12",
@@ -225,15 +225,15 @@
     },
     "Histogram": {
       "unit": "7",
-      "arm": null
+      "arm": "histogram"
     },
     "Histogram2D": {
       "unit": "7",
-      "arm": null
+      "arm": "histogram-2d"
     },
     "Histogram2DContour": {
       "unit": "7",
-      "arm": null
+      "arm": "histogram-2d-contour"
     },
     "Icicle": {
       "unit": "9",
@@ -253,7 +253,7 @@
     },
     "Line": {
       "unit": "7",
-      "arm": null
+      "arm": "line"
     },
     "Line3D": {
       "unit": "12",
@@ -309,7 +309,7 @@
     },
     "Point": {
       "unit": "7",
-      "arm": null
+      "arm": "point"
     },
     "Point3D": {
       "unit": "12",
@@ -345,7 +345,7 @@
     },
     "Range": {
       "unit": "7",
-      "arm": null
+      "arm": "range"
     },
     "Residual": {
       "unit": "8",
@@ -357,7 +357,7 @@
     },
     "Scatter": {
       "unit": "7",
-      "arm": null
+      "arm": "scatter"
     },
     "Scatter3D": {
       "unit": "12",
@@ -389,11 +389,11 @@
     },
     "Spline": {
       "unit": "7",
-      "arm": null
+      "arm": "spline"
     },
     "SplineArea": {
       "unit": "7",
-      "arm": null
+      "arm": "spline-area"
     },
     "SplineCarpet": {
       "unit": "13",
@@ -405,19 +405,19 @@
     },
     "Splom": {
       "unit": "7",
-      "arm": null
+      "arm": "splom"
     },
     "StackedArea": {
       "unit": "7",
-      "arm": null
+      "arm": "stacked-area"
     },
     "StackedBar": {
       "unit": "7",
-      "arm": null
+      "arm": "stacked-bar"
     },
     "StackedColumn": {
       "unit": "7",
-      "arm": null
+      "arm": "stacked-column"
     },
     "StackedFunnel": {
       "unit": "8",
@@ -453,7 +453,7 @@
     },
     "Violin": {
       "unit": "7",
-      "arm": null
+      "arm": "violin"
     },
     "Volume": {
       "unit": "12",

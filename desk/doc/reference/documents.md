@@ -15,21 +15,18 @@ and editor diagnostics.
 
 ## Chart source
 
-This example builds trace attributes directly and uses the core library
-for layout and template transforms:
+This example uses the line constructor with trace options, then applies
+layout and template transforms:
 
 ```hoon
 /-  plot
 /+  lib=plot
 ^-  chart:plot
-=/  readings  ^-  scatter:plot
-  :~  [%x %rd ~[.~0 .~5 .~10 .~15]]
-      [%y %rd ~[.~18 .~21 .~23 .~22]]
-      [%mode ~[%lines %markers]]
-      [%name 'Room A']
-  ==
-=/  chart  ^-  chart:plot
-  [~[[%scatter readings]] ~ ~ ~ ~]
+=/  chart
+  %^  line:lib
+    [%rd ~[.~0 .~5 .~10 .~15]]
+    [%rd ~[.~18 .~21 .~23 .~22]]
+  ~[[%mode ~[%lines %markers]] [%name 'Room A']]
 %+  pipe:lib  chart
 :~  (with-title:lib 'Temperature')
     (with-x-axis:lib 1 ~[[%title ~[[%text 'Minutes']]]])
@@ -38,9 +35,9 @@ for layout and template transforms:
 ==
 ```
 
-The source produces a chart noun. The runner checks that product and
-encodes it as figure JSON before returning the result.
-Use `/+  lib=plot` for transforms and `/+  pj=plot-json` for encoding and
+The source produces a chart noun. The runner checks that product, completes
+supported statistics on the ship, and encodes the result as figure JSON.
+Use `/+  lib=plot` for constructors and transforms and `/+  pj=plot-json` for encoding and
 decoding. Molds remain in `/-  plot`; there is no `sur/plotly.hoon`. See
 [Core library](core-library.md) and [Output](output.md).
 
@@ -62,8 +59,10 @@ revision for the run, so they cannot mix revisions during evaluation.
 Documents cannot scry ship data. There is no supplied ship clock, entropy,
 or arbitrary data-source access; put data in the source for now. A document
 must produce a value that fits `chart:plot`, not an HTML page, figure JSON,
-or a gate waiting for arguments. Constructors such as `point:lib` remain
-pending; the attribute-list example above works with the current library.
+or a gate waiting for arguments. The 19 basic 2D constructors return charts
+and accept trace attribute lists for optional settings; see
+[Data and chart types](data-and-chart-types.md). Raw trace construction
+remains available for all 47 families.
 
 ## Limits and jobs
 
@@ -75,17 +74,19 @@ pending; the attribute-list example above works with the current library.
 | Queue | At most 16 waiting jobs, with one active job |
 
 The CPU limit bounds the parse step and the compile/evaluate/encode step,
-not total queue and import-read time. A newer run replaces queued runs with
-the same source path; an active run continues unless cancelled or stopped.
+including the statistics pass, not total queue and import-read time.
+See [Statistics](statistics.md) for which computations run on the ship.
+A newer run replaces queued runs with the same source path; an active run
+continues unless cancelled or stopped.
 Cancellation takes effect when the agent can process the poke. An aborted
 job is reported and removed, never retried automatically. Jobs are transient
 and do not resume after an agent reload.
 
 ## Workbench
 
-Open `/apps/plot`. Documents lists `.hoon` files under `/charts` in the
-`%plot` desk. The Chart pane uses urui's `chart` document store and Hoon
-editor; new documents contain a starter temperature chart. Open, Save,
+Open `/apps/plot`. The **Charts** tab of the **Plot explorer** lists `.hoon`
+files under `/charts` in the `%plot` desk. The Chart pane uses urui's
+`chart` document store and Hoon editor; new documents contain a starter temperature chart. Open, Save,
 Save As, and Copy operate on source documents. Saving writes to Clay;
 running uses current editor text without saving it. File conflicts are
 reported through urui's dialogs.
