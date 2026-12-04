@@ -2,8 +2,8 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 8, 31 Plotly.NET constructors plus `quiver` cover basic 2D,
-matrix, image, financial, and derived charts. The workbench opens, edits,
+Through Unit 9, 42 Plotly.NET constructors plus `quiver` cover 2D, matrix,
+image, financial, derived, and domain charts. The workbench opens, edits,
 runs, saves, and previews Hoon documents; the runner computes supported
 histogram, contour, box, violin, and category-order calculations on the ship.
 Further constructors, dedicated chart downloads, named-chart storage, and
@@ -99,6 +99,11 @@ See [Documents](reference/documents.md).
 | Which categories contribute most? | `pareto:lib` | Label/value pairs |
 | How do observations compare with a reference? | `residual:lib` | x, observed y, and reference y |
 | How does a vector field vary? | `quiver:lib` | x/y positions and u/v components |
+| How do parts contribute to a whole? | `pie:lib`, `doughnut:lib`, or `funnel-area:lib` | Values with labels in options |
+| How is a hierarchy divided? | `sunburst:lib`, `treemap:lib`, or `icicle:lib` | Labels, parents, and optional values |
+| How do several dimensions relate? | `parallel-coord:lib` or `parallel-categories:lib` | Dimension attribute lists |
+| How do quantities flow between nodes? | `sankey:lib` | Nodes and indexed links |
+| How can I show exact values or a headline metric? | `table:lib` or `indicator:lib` | Header/cell columns, or a number and display modes |
 
 Constructors take data first and an attribute list last; `~` means no extra
 options. Use `bubble:lib` for sized markers, `range:lib` for bounds around
@@ -109,8 +114,9 @@ a middle series, or the area and stacked constructors for filled charts.
 Use `image:lib` for pixel rows, `funnel:lib` or `stacked-funnel:lib` for
 stages, `waterfall:lib` for changes, and `point-density:lib` to overlay
 points on a density contour. See [Data and chart types](reference/data-and-chart-types.md)
-for all constructor signatures and examples, and
-[Bar and column charts](reference/bar-and-column-charts.md).
+for all constructor signatures and examples,
+[Domain charts](reference/domain-charts.md) for hierarchy, flow, table, and
+indicator data, and [Bar and column charts](reference/bar-and-column-charts.md).
 
 ## Preparing data
 

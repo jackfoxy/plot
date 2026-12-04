@@ -209,7 +209,7 @@
     },
     "Doughnut": {
       "unit": "9",
-      "arm": null
+      "arm": "doughnut"
     },
     "Funnel": {
       "unit": "8",
@@ -217,7 +217,7 @@
     },
     "FunnelArea": {
       "unit": "9",
-      "arm": null
+      "arm": "funnel-area"
     },
     "Heatmap": {
       "unit": "8",
@@ -237,7 +237,7 @@
     },
     "Icicle": {
       "unit": "9",
-      "arm": null
+      "arm": "icicle"
     },
     "Image": {
       "unit": "8",
@@ -245,7 +245,7 @@
     },
     "Indicator": {
       "unit": "9",
-      "arm": null
+      "arm": "indicator"
     },
     "IsoSurface": {
       "unit": "12",
@@ -293,11 +293,11 @@
     },
     "ParallelCategories": {
       "unit": "9",
-      "arm": null
+      "arm": "parallel-categories"
     },
     "ParallelCoord": {
       "unit": "9",
-      "arm": null
+      "arm": "parallel-coord"
     },
     "Pareto": {
       "unit": "8",
@@ -305,7 +305,7 @@
     },
     "Pie": {
       "unit": "9",
-      "arm": null
+      "arm": "pie"
     },
     "Point": {
       "unit": "7",
@@ -353,7 +353,7 @@
     },
     "Sankey": {
       "unit": "9",
-      "arm": null
+      "arm": "sankey"
     },
     "Scatter": {
       "unit": "7",
@@ -429,7 +429,7 @@
     },
     "Sunburst": {
       "unit": "9",
-      "arm": null
+      "arm": "sunburst"
     },
     "Surface": {
       "unit": "12",
@@ -437,11 +437,11 @@
     },
     "Table": {
       "unit": "9",
-      "arm": null
+      "arm": "table"
     },
     "Treemap": {
       "unit": "9",
-      "arm": null
+      "arm": "treemap"
     },
     "UpSet": {
       "unit": "15",

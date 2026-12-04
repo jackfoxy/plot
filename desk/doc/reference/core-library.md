@@ -1,9 +1,10 @@
 # Core Library
 
 Import molds with `/-  plot` and the core library with `/+  lib=plot`.
-The public library exposes `lib/plot-2d.hoon`, built on `lib/plot-core.hoon`,
-including the core transforms and templates. See [Data and chart types](data-and-chart-types.md)
-for constructor signatures. Import `/+  pj=plot-json` separately for
+The public library exposes `lib/plot-domain.hoon`, built on `lib/plot-2d.hoon`,
+which is built on `lib/plot-core.hoon`. Domain and 2D constructors, core
+transforms, and templates remain available through the same `lib` import.
+See [Data and chart types](data-and-chart-types.md) for constructor signatures. Import `/+  pj=plot-json` separately for
 [serialization](output.md), and `/+  stats=plot-stats` for explicit
 [statistical completion](statistics.md) outside the document runner.
 
@@ -184,8 +185,8 @@ are exposed through `templates:lib`; see [Styling](styling.md).
 lists serve as styles, so corresponding `*Style` members share the same
 Hoon arm. `saveHtml` awaits the export work; `show` is omitted because the
 Preview pane renders charts; `withMathTex` is omitted because MathJax is not
-vendored. Of the 86 Plotly.NET convenience constructors, 31 are
-implemented and 55 remain pending. `quiver:lib` is an additional constructor
+vendored. Of the 86 Plotly.NET convenience constructors, 42 are
+implemented and 44 remain pending. `quiver:lib` is an additional constructor
 for the plotly.js quiver trace, outside that parity count. Molds such as
 `scatter:plot` describe trace attributes, while constructors return complete `chart:plot` values.
 

@@ -1,6 +1,6 @@
 # Data and Chart Types
 
-Plot defines 47 trace variants and 32 constructors: 31 from Plotly.NET plus
+Plot defines 47 trace variants and 43 constructors: 42 from Plotly.NET plus
 `quiver`. Import
 `/-  plot` for molds and `/+  lib=plot` for constructors. The workbench
 previews their chart products; trace attributes remain available directly
@@ -78,9 +78,23 @@ argument is the indicated trace attribute list, or `~` for no extra options.
 | `(pareto pairs opts)` | `bar:plot` | Descending columns from `(list [key=@t value=@rd])`, with cumulative percentage on y2 |
 | `(residual x y reference opts)` | `scatter:plot` | Observations joined to reference values, plus a reference line; options style the observation trace |
 | `(quiver x y u v opts)` | `quiver:plot` | Vector arrows with components u/v at x/y positions |
+| `(pie values opts)` | `pie:plot` | Pie sections; `%labels` in options supplies labels |
+| `(doughnut values opts)` | `pie:plot` | Pie with `%hole .~0.4`, overridable in options |
+| `(funnel-area values opts)` | `funnel-area:plot` | Funnel-area sections; labels in options |
+| `(sunburst labels parents opts)` | `sunburst:plot` | Hierarchical sectors |
+| `(treemap labels parents opts)` | `treemap:plot` | Hierarchical rectangles |
+| `(icicle labels parents opts)` | `icicle:plot` | Hierarchical bands |
+| `(parallel-coord dimensions opts)` | `parallel-coord:plot` | Parallel numeric axes from `(list dimension:plot)` |
+| `(parallel-categories dimensions opts)` | `parallel-categories:plot` | Parallel categorical dimensions from `(list dimension:plot)` |
+| `(sankey nodes links opts)` | `sankey:plot` | Flow diagram from `sankey-nodes:plot` and `sankey-links:plot` |
+| `(table header cells opts)` | `table:plot` | Table from `header:plot` and `table-cells:plot` |
+| `(indicator value mode opts)` | `indicator:plot` | `@rd` value with `(list indicator-mode:sp:plot)` display flags |
 
 `orientation` is `%v` or `%h`; `mode` is `(list mode:sp:plot)`. A scatterplot
 matrix dimension supplies its `%values` and optionally a `%label`.
+Hierarchy `labels` and `parents` are `data:plot`, normally `%t` lists.
+See [Domain charts](domain-charts.md) for examples, nested style options,
+and the data relationships required by the eleven domain constructors.
 
 Options merge into the constructor's attributes: nested objects merge;
 scalars and arrays replace. For example, a `%line` color retains a spline's
@@ -103,9 +117,10 @@ Constructors return chart nouns; derived constructors also prepare their
 series and layout. The separate histogram, contour-level, box, violin, and
 category-order completion pass happens when running a document or through
 an explicit `complete:plot-stats` call. See [Statistics](statistics.md).
-The remaining 55 Plotly.NET constructors, including domain-chart helpers,
-are pending; their trace molds are already usable. `quiver` is additional
-to the 31 implemented Plotly.NET constructors.
+The remaining 44 Plotly.NET constructors cover 3D, polar/Smith/ternary/carpet,
+geo/map, and composite helpers; their trace molds are already usable where
+present. `quiver` is additional to the 42 implemented Plotly.NET constructors.
+Domain constructors add no new statistical completion step.
 
 ## Trace families
 

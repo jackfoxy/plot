@@ -32,6 +32,11 @@ Those operations already occur before the separate completion pass.
 `point-density:lib` builds density and point traces, then relies on the
 completion pass for supported binning and contour levels.
 
+The Unit 9 domain constructors add no new precomputation pass. Pie,
+hierarchy, parallel-dimension, Sankey, table, and indicator charts supply
+renderer data and options directly. The existing completion pass still
+applies to supported statistical traces elsewhere in a combined chart.
+
 ## Completed forms
 
 | Source | Completed figure |
