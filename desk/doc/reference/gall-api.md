@@ -1,7 +1,8 @@
 # Gall API
 
-The chart molds are available, but the `%plot` agent has no chart commands,
-chart scries, or chart result subscriptions yet.
+The chart molds, core transforms, and JSON serializer are available as
+libraries, but the `%plot` agent has no chart commands, chart scries, or
+chart result subscriptions yet. Library calls do not submit or store charts.
 
 ## Contents
 

@@ -1,7 +1,8 @@
 # Display Options
 
 The `display` field of `chart:plot` is a list of `display-option:plot` values.
-These options are implemented; standalone HTML generation is pending.
+These options and their core transforms are implemented; standalone HTML
+generation is pending. Figure JSON excludes the display field.
 
 ## Contents
 
@@ -24,7 +25,12 @@ These options are implemented; standalone HTML generation is pending.
 
 For example, `~[[%document-title 'Room temperatures']]` supplies one display
 option. There is no `display-options:plot` record; use the chart's `display`
-list and the tags above.
+list and the tags above. After importing `/+  lib=plot`, apply
+`(with-display-options:lib options)` to replace options by tag, or
+`(set-display-options:lib options)` to replace the entire display list.
+`with-description:lib` accepts chart-description markup; `with-head-tags:lib`
+replaces additional head markup, while `with-additional-head-tags:lib`
+appends to it. These markup helpers take `marl`.
 
 ## Renderer reference
 

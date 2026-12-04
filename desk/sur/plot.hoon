@@ -230,6 +230,37 @@
   ::
   [uid=@ta =source queued=@da]
 ::
++|  %library
+::
++$  transform
+  ::  a Chart member applied to a chart: Plotly.NET's GenericChart ->
+  ::  GenericChart functions
+  ::
+  $-(chart chart)
+::
++$  grid-options
+  ::  Chart.Grid's optional parameters: subplot titles, their font and
+  ::  vertical offset, and layout.grid attributes (pattern, row order,
+  ::  gaps, sides, domain, axis lists)
+  ::
+  $:  titles=(list @t)
+      title-font=font
+      title-offset=@rd
+      grid=layout-grid
+  ==
+::
++$  trace-info
+  ::  Chart.withTraceInfo; ~ leaves an attribute as it is. A name gets
+  ::  _1, _2 … after the first trace, as in Plotly.NET.
+  ::
+  $:  name=(unit @t)
+      visible=(unit visible:sp)
+      show-legend=(unit ?)
+      legend-rank=(unit @rd)
+      legend-group=(unit @t)
+      legend-group-title=(unit title)
+  ==
+::
 ::  ---- translated: everything below is written by bin/schema/translate.mjs
 ::  from the vendored F# sources, the pinned schema and names.json. Edit
 ::  those and re-run it; do not edit below this line.

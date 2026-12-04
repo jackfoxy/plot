@@ -1,7 +1,8 @@
 # Data and Chart Types
 
 Plot defines 47 trace variants. The tables below describe available molds,
-not constructor arms or currently renderable charts.
+the molds used to build charts. The serializer can encode them for
+plotly.js; convenience constructors and the app preview remain pending.
 
 ## Contents
 
@@ -80,6 +81,7 @@ should be compared. See [Values and data](values-and-data.md).
 `lib/plot-table.hoon` maps Plot tags and attributes to renderer names. For
 example, `%box-plot` maps to the renderer's `box`, `%scatter-3d` to
 `scatter3d`, and `%parallel-coord` to `parcoords`. Use the Plot tags when
-constructing a `trace:plot`. JSON serialization is still pending.
+constructing a `trace:plot`. The serializer applies these mappings; see
+[Output](output.md).
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

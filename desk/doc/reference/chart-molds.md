@@ -1,7 +1,8 @@
 # Chart Molds
 
 `sur/plot.hoon` defines the chart and its components. These molds can be used
-now to construct chart values; producing a rendered chart remains pending.
+to construct chart values, apply core transforms, and encode figure JSON.
+The app preview remains pending.
 
 ## Contents
 
@@ -44,8 +45,8 @@ legends, subplot containers, templates, and chart-wide presentation.
 
 `config:plot` is a list of `config-attr:plot`. It includes `%responsive`,
 `%static-plot`, `%editable`, `%display-mode-bar`, `%scroll-zoom`, and
-`%to-image-button-options`. These settings describe future renderer behavior;
-they do not make the current page interactive.
+`%to-image-button-options`. The serializer includes these in figure JSON;
+they do not make the current app page interactive.
 
 See [Styling](styling.md), [Composition](composition.md), and
 [Display options](display-options.md).
@@ -53,9 +54,12 @@ See [Styling](styling.md), [Composition](composition.md), and
 ## Templates
 
 `template:plot` contains `data=(list trace:plot)` and `layout=layout:plot`.
-Attach it with `[%template template-value]` in the layout. It describes
-default trace styles and layout settings. Template application and merging
-are not implemented yet.
+Attach it with `[%template template-value]` in the layout or
+`((with-template:lib template-value) chart)` after importing `/+  lib=plot`.
+It supplies default trace styles and layout settings to the renderer through
+figure JSON; it does not rewrite the chart's traces or flatten those defaults
+into its layout. `with-template` replaces an earlier template value.
+Eight supplied templates are described in [Styling](styling.md).
 
 ## Frames
 
@@ -71,7 +75,8 @@ A `frame:plot` is an attribute list:
 | `%layout` | `layout:plot` | Layout updates |
 | `%raw` | `key=@t val=json` | Explicit JSON attribute |
 
-The chart holds frames in its `frames` list. Animation playback and frame
-validation are not implemented.
+The chart holds frames in its `frames` list. The serializer encodes and
+decodes them, and `combine:lib` concatenates them in chart order. Frame
+constructors, playback controls, and frame validation remain pending.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

@@ -1,9 +1,10 @@
 # Plot Users Guide
 
-Plot now provides typed chart data, all 47 trace families, layout and style
-settings, frames, and display options. You can build chart nouns using
-`sur/plot.hoon`. Rendering, document execution, and chart pokes and scries
-are not yet available.
+Plot provides typed chart data for all 47 trace families, chart transforms,
+subplot composition, templates, and figure JSON encoding and decoding.
+These are available as Hoon libraries through Unit 4. Chart constructors,
+the workbench editor and preview, document execution, downloads, and chart
+pokes and scries are not yet available.
 
 ## Contents
 
@@ -12,6 +13,7 @@ are not yet available.
 - [Choosing a chart](#choosing-a-chart)
 - [Preparing data](#preparing-data)
 - [Styling and comparing series](#styling-and-comparing-series)
+- [Encoding a figure](#encoding-a-figure)
 - [Pokes and scries](#pokes-and-scries)
 - [Displaying and saving](#displaying-and-saving)
 - [Troubleshooting](#troubleshooting)
@@ -19,9 +21,9 @@ are not yet available.
 
 ## Getting started
 
-Import `sur/plot.hoon` to construct a `chart:plot` value. Start with the
-example below; it uses the implemented molds without a constructor library.
-The chart noun describes the plot but does not display it.
+Import `sur/plot.hoon` with `/-  plot` for the molds and `lib/plot.hoon`
+with `/+  lib=plot` for transforms. Build traces from attribute lists, then
+apply transforms to the chart. The chart noun does not display itself.
 
 Sign in to your ship and open `/apps/plot` for the current browser interface.
 Documents, Chart, and Preview are empty panes. Help is configured to load
@@ -45,6 +47,7 @@ plus a title and two axis labels:
 
 ```hoon
 /-  plot
+/+  lib=plot
 ^-  chart:plot
 =/  readings  ^-  scatter:plot
   :~  [%x %rd ~[.~0 .~5 .~10 .~15]]
@@ -52,17 +55,20 @@ plus a title and two axis labels:
       [%mode ~[%lines %markers]]
       [%name 'Room A']
   ==
-=/  axes  ^-  layout:plot
-  :~  [%title ~[[%text 'Temperature']]]
-      [%x-axis 1 ~[[%title ~[[%text 'Minutes']]]]]
-      [%y-axis 1 ~[[%title ~[[%text 'Degrees C']]]]]
-  ==
-[~[[%scatter readings]] axes ~ ~ ~]
+=/  chart  ^-  chart:plot
+  [~[[%scatter readings]] ~ ~ ~ ~]
+%+  pipe:lib  chart
+:~  (with-title:lib 'Temperature')
+    (with-x-axis:lib 1 ~[[%title ~[[%text 'Minutes']]]])
+    (with-y-axis:lib 1 ~[[%title ~[[%text 'Degrees C']]]])
+    (with-template:lib plotly:templates:lib)
+==
 ```
 
 The five chart fields are traces, layout, configuration, frames, and display
-options. This example leaves the last three empty. It is chart source for
-normal Hoon tooling, not a command to paste into a working Plot Run editor.
+options. This example leaves the last three empty. `pipe:lib` applies its
+transforms in order. Evaluate this source with normal Hoon tooling until
+Plot's document runner is available.
 See [Documents](reference/documents.md).
 
 ## Choosing a chart
@@ -95,20 +101,35 @@ positions with the middle reading absent. See [Values and data](reference/values
 
 ## Styling and comparing series
 
-Use `%name` on a trace, `%title` in the layout, and numbered `%x-axis` and
-`%y-axis` entries for labels and units. Trace `%marker` and `%line` attributes
-control point and line appearance. See [Styling](reference/styling.md).
+Use `%name` on a trace and `with-title:lib`, `with-x-axis:lib`, and
+`with-y-axis:lib` for labels and units. `with-marker:lib` and `with-line:lib`
+style applicable traces. These transforms merge nested objects; arrays and
+scalar settings replace earlier values. Available `set-` arms replace the
+target object entirely. See [Styling](reference/styling.md).
 
-Put multiple traces in the chart's `traces` list to compare series. Use the
-same axis numbers for shared axes; use separate numbered axes or scenes for
-separate panels. `%grid` describes a subplot arrangement. See
-[Composition](reference/composition.md).
+Use `combine:lib` to combine charts on shared axes, or `grid:lib` and
+`single-stack:lib` to arrange charts in panels. Eight templates are available
+through `templates:lib`, including `light`, `dark`, and `plotly`. See
+[Composition](reference/composition.md) and [Core library](reference/core-library.md).
+
+## Encoding a figure
+
+Import `/+  pj=plot-json` alongside the chart library. Given a `chart:plot`
+value named `chart`, `(en-chart:pj chart)` returns figure JSON with compact
+numeric arrays; `(en-chart-decimal:pj chart)` uses plain numeric arrays.
+`(script-safe:pj (en-chart:pj chart))` returns JSON text suitable for a
+script element. `(de-chart:pj figure)` returns either `[%& chart]` or
+`[%| error-tang]`.
+
+The figure contains data, layout, config, and optional frames. Document
+display options are excluded. This is a library interface; the app has no
+JSON download control yet. See [Output](reference/output.md).
 
 ## Pokes and scries
 
 There is no chart command mark, result subscription, or chart scry path yet.
 A valid chart noun cannot currently be submitted to `%plot` for rendering
-or storage. The agent's current state is empty.
+or storage. Its state holds an empty chart map and default settings.
 
 The planned API will run chart documents and manage named charts. Its
 commands and result-delivery contract are separate from the implemented
@@ -120,11 +141,10 @@ The chart's `display` field accepts document titles, descriptions, and runtime
 reference choices. These settings are implemented as data; HTML generation
 is pending. See [Display options](reference/display-options.md).
 
-The intended downloads are figure JSON and HTML prepared on the ship, and
-PNG and SVG produced from the rendered preview in the browser. None is
-available yet. The plotly.js runtime is served from the desk but is not yet
-connected to the Preview pane. See [Output](reference/output.md) and
-[Image export](reference/image-export.md).
+Figure JSON can be produced by the library now. Download controls for JSON,
+standalone HTML, PNG, and SVG are pending. The plotly.js runtime is served
+from the desk but is not yet connected to the Preview pane. See
+[Output](reference/output.md) and [Image export](reference/image-export.md).
 
 ## Troubleshooting
 
@@ -133,14 +153,17 @@ connected to the Preview pane. See [Output](reference/output.md) and
 | Empty panes or no Run control | Expected; chart editing and rendering are pending. |
 | Help cannot load the reference | The docs viewer must serve `/docs/d/plot/`. |
 | `%linez` or another unknown enum fails to type-check | Use a supported value, such as `%lines` in a scatter `%mode`. |
-| `point:plot` or `with-title:plot` cannot be found | Constructor and transform arms are not implemented. Use trace and layout attributes. |
+| `point:lib` cannot be found | Constructors are pending; use a `%scatter` trace with `%mode ~[%markers]`. |
+| `with-title:plot` cannot be found | Import `/+  lib=plot` and call `with-title:lib`; `/-  plot` supplies molds. |
+| Earlier style settings disappear | A `set-` arm replaces its target; `with-` merges nested objects, but replaces arrays. |
+| Decoded chart differs from its input noun | Attributes are sorted, data forms are normalized, and display options are excluded from figure JSON. |
 | `%box` does not fit `trace:plot` | The Plot tag is `%box-plot`; renderer type names can differ. |
 | Chart poke or scry fails | Chart API marks and paths are not implemented. |
 | A large type error is slow to print | Check the smaller trace or style object first; full chart/layout type reports can be very large. |
 
 ## Further reading
 
-- [Reference](reference.md): implemented molds and pending chart features.
+- [Reference](reference.md): molds, core transforms, serialization, and pending features.
 - [Chart molds](reference/chart-molds.md): exact chart fields and trace wrappers.
 - [Values and data](reference/values-and-data.md): arrays, missing values, colors, and references.
 - [About Plot](about.md): credits and licensing.

@@ -1,28 +1,38 @@
 # Styling
 
-Trace, layout, and configuration style molds are implemented. Supply sparse
-attribute lists directly; convenience transform arms are pending.
+Supply sparse attribute lists directly, or apply core transforms after
+importing `/+  lib=plot`. The core merges styles on the ship before the
+serializer prepares figure JSON. The app preview remains pending.
 
 ## Contents
 
 - [Titles and axes](#titles-and-axes)
 - [Trace styling](#trace-styling)
 - [Layout and interaction](#layout-and-interaction)
-- [Defaults and transforms](#defaults-and-transforms)
+- [Merging and replacing](#merging-and-replacing)
+- [Templates](#templates)
 
 ## Titles and axes
 
-| Location | Attribute | Payload |
+| Setting | Attribute form | Transform |
 |---|---|---|
-| Layout | `%title` | `title:plot` |
-| Layout | `%x-axis`, `%y-axis` | Axis number followed by `linear-axis:plot` |
-| Axis | `%title` | `title:plot` |
-| Title | `%text` | `@t` |
-| Layout | `%font` | `font:plot` |
+| Title text | `[%title ~[[%text text]]]` | `(with-title:lib text)` |
+| Title style | `[%title attrs]` | `(with-title-object:lib attrs)` |
+| X axis | `[%x-axis n attrs]` | `(with-x-axis:lib n attrs)` |
+| Y axis | `[%y-axis n attrs]` | `(with-y-axis:lib n attrs)` |
+| Font | `[%font attrs]` | `(with-layout:lib ~[[%font attrs]])` |
 
-For example, `[%title ~[[%text 'Temperature']]]` supplies a chart title.
-`[%x-axis 1 ~[[%title ~[[%text 'Minutes']]]]]` labels the first x axis.
-A title is an attribute list, not a bare text value.
+Title attributes use `title:plot`; Cartesian axes use `linear-axis:plot`.
+Numbering begins at 1. A title attribute takes an attribute list;
+`with-title:lib` is the shortcut taking bare `@t` text.
+
+For example, this transform labels the first x axis:
+
+```hoon
+(with-x-axis:lib 1 ~[[%title ~[[%text 'Minutes']]]])
+```
+
+Apply the returned gate to a chart, or include it in `pipe:lib`.
 
 ## Trace styling
 
@@ -30,33 +40,79 @@ Scatter `%mode` is a list of mode flags. `%name` identifies the series and
 `%show-legend` takes a boolean. `%visible` uses an enum that also allows
 `%legendonly`.
 
-`%marker` accepts `marker:plot`; `%line` accepts `line:plot`. Example marker
-attributes are `[%size %one .~8]` and `[%color %one %hex 0x33.66cc]`.
-Per-point size uses `%all`; per-point colors can use `%all` or `%data`.
-See [Values and data](values-and-data.md).
+`with-marker:lib` takes `marker:plot`; `with-line:lib` takes `line:plot`.
+Example marker attributes are `[%size %one .~8]` and
+`[%color %one %hex 0x33.66cc]`. Per-point size uses `%all`; per-point colors
+can use `%all` or `%data`. See [Values and data](values-and-data.md).
 
-Shared style molds include attributes used by several trace families.
-A valid marker noun does not imply every marker setting applies to every
-trace. Runtime applicability checks are pending.
+Trace transforms apply to all traces whose mold supports the target
+attribute. To style only one series, style its chart before combining it
+with others. Shared style molds include attributes used by several trace
+families; a valid marker noun does not imply every setting applies to every
+trace. General runtime applicability checks remain pending.
+
+`with-trace-info:lib` sets optional names, visibility, and legend metadata.
+`with-webgl:lib` converts scatter and scatter-polar traces to their GL
+variants, retaining supported attributes. See [Core library](core-library.md)
+for signatures, error-bar transforms, and colorbar transforms.
 
 ## Layout and interaction
 
-Layout includes `%width`, `%height`, `%margin`, `%paper-bg-color`,
-`%plot-bg-color`, `%show-legend`, and numbered `%legend` entries. Size values
-use `@rd`. Axis ranges and scales belong to `linear-axis:plot`.
+`with-size:lib` takes two `@rd` values for width and height; `with-margin:lib`
+takes `margin:plot`. Background colors and other layout settings can be
+supplied through `with-layout:lib`. Axis ranges and scales belong to
+`linear-axis:plot`.
 
-`config:plot` covers renderer interaction. `%responsive` and `%static-plot`
-are boolean settings; `%scroll-zoom` takes a list of allowed flags.
-Configuration is represented but not yet consumed by a renderer.
+`with-config:lib` merges `config:plot` settings; `set-config:lib` replaces
+all of them. `%responsive` and `%static-plot` take booleans; `%scroll-zoom`
+takes a list of allowed flags. Configuration is included in figure JSON,
+though it is not yet consumed by the app preview.
 
-## Defaults and transforms
+## Merging and replacing
 
-Omitted attributes leave choices unspecified. Plot has no implemented theme
-or layout-merging engine. The intended duplicate rule is last entry wins
-when serialization is added.
+Omitted attributes leave choices unspecified. `with-` transforms merge
+nested objects and replace scalars and arrays. A corresponding `set-` arm
+replaces the target object entirely. For a chart named `chart`:
 
-`with-title`, axis-style helpers, and other chart transforms are planned,
-not callable arms. Use the concrete title, axis, and trace attributes above.
-Choose matching scales and units when comparing series.
+```hoon
+%+  pipe:lib  chart
+:~  (with-marker:lib ~[[%color %one %hex 0x33.66cc]])
+    (with-marker:lib ~[[%size %one .~8]])
+==
+```
+
+The marker has both color and size. Using `set-marker:lib` for the second
+transform removes the earlier color. Directly encoding two duplicate
+`%marker` attributes instead keeps only the last object.
+
+List helpers such as `with-annotations:lib` accept an `append` flag:
+`&` keeps existing items with new items first, while `|` replaces the list.
+See [Core library](core-library.md) for the complete list of transforms.
+
+## Templates
+
+`templates:lib` exposes eight typed templates from `lib/plot-theme.hoon`:
+
+| Template arm | Appearance |
+|---|---|
+| `light` | White background and visible axis lines |
+| `light-mirrored` | Light with mirrored axes |
+| `dark` | Dark background |
+| `dark-mirrored` | Dark with mirrored axes |
+| `fslab` | FsLab colors and styling |
+| `transparent` | Transparent background |
+| `transparent-mirrored` | Transparent with mirrored axes |
+| `plotly` | Plotly.NET's Plotly defaults |
+
+For example, apply `(with-template:lib plotly:templates:lib)` in a pipeline.
+The template is serialized under `layout.template`; the renderer resolves
+its defaults. `with-template` replaces the existing template rather than
+merging its contents. No template is attached automatically to a manually
+constructed chart.
+
+`plotly:colorways:templates:lib` and `fslab:colorways:templates:lib` return
+`(list color:plot)` palettes. Use one in a layout `%colorway` attribute.
+Named colorscales and color constructors are described in
+[Values and data](values-and-data.md) and [Core library](core-library.md).
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

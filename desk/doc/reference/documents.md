@@ -11,11 +11,12 @@ The workbench document editor, compiler, and Run action are still pending.
 
 ## Chart source
 
-This example uses only `sur/plot.hoon`; it does not depend on pending
-constructor or transform arms:
+This example builds trace attributes directly and uses the core library
+for layout and template transforms:
 
 ```hoon
 /-  plot
+/+  lib=plot
 ^-  chart:plot
 =/  readings  ^-  scatter:plot
   :~  [%x %rd ~[.~0 .~5 .~10 .~15]]
@@ -23,17 +24,21 @@ constructor or transform arms:
       [%mode ~[%lines %markers]]
       [%name 'Room A']
   ==
-=/  axes  ^-  layout:plot
-  :~  [%title ~[[%text 'Temperature']]]
-      [%x-axis 1 ~[[%title ~[[%text 'Minutes']]]]]
-      [%y-axis 1 ~[[%title ~[[%text 'Degrees C']]]]]
-  ==
-[~[[%scatter readings]] axes ~ ~ ~]
+=/  chart  ^-  chart:plot
+  [~[[%scatter readings]] ~ ~ ~ ~]
+%+  pipe:lib  chart
+:~  (with-title:lib 'Temperature')
+    (with-x-axis:lib 1 ~[[%title ~[[%text 'Minutes']]]])
+    (with-y-axis:lib 1 ~[[%title ~[[%text 'Degrees C']]]])
+    (with-template:lib plotly:templates:lib)
+==
 ```
 
 Its product is a chart noun, not HTML, JSON, or an image. Use normal desk build
 tooling to evaluate chart source until Plot's document runner is implemented.
-There is no `sur/plotly.hoon` or `lib/plot.hoon` to import in this checkout.
+Use `/+  lib=plot` for transforms and `/+  pj=plot-json` for encoding and
+decoding. Molds remain in `/-  plot`; there is no `sur/plotly.hoon`. See
+[Core library](core-library.md) and [Output](output.md).
 
 ## Planned workbench behavior
 

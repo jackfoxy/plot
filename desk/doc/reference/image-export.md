@@ -1,7 +1,9 @@
 # Image Export
 
 PNG and SVG downloads are planned from the browser preview. There is no
-renderer, preview export control, or image-producing agent action yet.
+connected preview, export control, or image-producing agent action yet.
+The vendored renderer is served, and figure JSON encoding is available
+as a library operation.
 
 ## Contents
 
@@ -22,8 +24,9 @@ source chart separately for editing and future rendering.
 ## Image settings
 
 `config:plot` accepts `%to-image-button-options` with a
-`to-image-button-options:plot` payload. This mold describes renderer image
-settings; it does not establish which download controls Plot exposes.
+`to-image-button-options:plot` payload. These settings can be attached with
+`with-config:lib` and are serialized into figure JSON; they do not establish
+which download controls Plot exposes.
 
 Its format enum includes `%png`, `%jpeg`, `%webp`, `%svg`, and `%full-json`.
 Those alternatives are schema coverage, not implemented Plot export features.

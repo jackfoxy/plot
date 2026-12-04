@@ -131,7 +131,10 @@
     "source",
     "update",
     "located",
-    "job"
+    "job",
+    "transform",
+    "grid-options",
+    "trace-info"
   ],
   "keyTags": {
     "uid": "uid"

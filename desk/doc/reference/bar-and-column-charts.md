@@ -1,7 +1,8 @@
 # Bar and Column Charts
 
-Both orientations use `bar:plot`. The trace and grouping settings are
-implemented as data; constructors and rendering are pending.
+Both orientations use `bar:plot`. Trace and grouping settings can be
+composed and encoded now; convenience constructors and the app preview
+remain pending.
 
 ## Contents
 
@@ -30,12 +31,13 @@ For example, this is a vertical bar attribute list:
 ```
 
 Wrap it with `%bar` to place it in a chart's `traces`. `column:plot` is not
-an implemented mold or constructor.
+a mold; a `column:lib` constructor is not implemented either.
 
 ## Grouped series
 
-Place one `%bar` trace per series in `traces`. Add `[%bar-mode %group]` to
-`layout` for grouped bars. `%offset-group` and `%alignment-group` are trace
+Place one `%bar` trace per series in `traces`, or combine single-series
+charts with `combine:lib`. Add `[%bar-mode %group]` to `layout`, or apply
+`(with-layout:lib ~[[%bar-mode %group]])`, for grouped bars. `%offset-group` and `%alignment-group` are trace
 attributes for coordinating related series. Keep category labels aligned.
 
 ## Stacked series
@@ -45,8 +47,9 @@ Use stacking when the sum is meaningful and values share units. For negative
 and positive contributions, choose a stacking mode appropriate to that data.
 
 `%bar-norm` selects normalization; `%bar-gap` and `%bar-group-gap` control
-spacing. These attributes are typed but are not applied until rendering is
-implemented. Missing observations remain distinct from zero contributions.
+spacing. The serializer passes these attributes to the renderer in figure JSON.
+The app preview is not yet connected. Missing observations remain distinct
+from zero contributions.
 
 ## Bars and histograms
 

@@ -1,0 +1,467 @@
+{
+  "source": "Plotly.NET 6.0.0, bin/schema/plotly-net/ChartAPI",
+  "note": "chart: Chart.fs members, each an arm (or arms) of lib/plot-core.hoon or an omission with its reason. constructors: arm null until its unit lands.",
+  "chart": {
+    "Grid": "grid",
+    "Invisible": "invisible",
+    "SingleStack": "single-stack",
+    "combine": "combine",
+    "saveHtml": {
+      "omit": "unit 11: standalone HTML is built on the ship and downloaded"
+    },
+    "setAAxis": "set-a-axis",
+    "setAngularAxis": "set-angular-axis",
+    "setAxis": "set-axis",
+    "setBAxis": "set-b-axis",
+    "setCAxis": "set-c-axis",
+    "setColorBar": "set-color-bar",
+    "setConfig": "set-config",
+    "setDisplayOptions": "set-display-options",
+    "setGeo": "set-geo",
+    "setImaginaryAxis": "set-imaginary-axis",
+    "setLayout": "set-layout",
+    "setLayoutGrid": "set-layout-grid",
+    "setLegend": "set-legend",
+    "setLine": "set-line",
+    "setMapbox": "set-map",
+    "setMarker": "set-marker",
+    "setPolar": "set-polar",
+    "setRadialAxis": "set-radial-axis",
+    "setRealAxis": "set-real-axis",
+    "setScene": "set-scene",
+    "setSmith": "set-smith",
+    "setTernary": "set-ternary",
+    "setXError": "set-x-error",
+    "setYError": "set-y-error",
+    "setZError": "set-z-error",
+    "show": {
+      "omit": "the Preview pane renders charts; there is no desktop browser to open"
+    },
+    "withAAxis": "with-a-axis",
+    "withAdditionalHeadTags": "with-additional-head-tags",
+    "withAngularAxis": "with-angular-axis",
+    "withAnnotation": "with-annotation",
+    "withAnnotations": "with-annotations",
+    "withAxisAnchor": "with-axis-anchor",
+    "withBAxis": "with-b-axis",
+    "withCAxis": "with-c-axis",
+    "withColorAxis": "with-color-axis",
+    "withColorAxisAnchor": "with-color-axis-anchor",
+    "withColorBar": "with-color-bar",
+    "withColorBarStyle": "with-color-bar",
+    "withConfig": "with-config",
+    "withConfigStyle": "with-config",
+    "withDescription": "with-description",
+    "withDisplayOptions": "with-display-options",
+    "withDisplayOptionsStyle": "with-display-options",
+    "withGeo": "with-geo",
+    "withGeoProjection": "with-geo-projection",
+    "withGeoStyle": "with-geo",
+    "withHeadTags": "with-head-tags",
+    "withImaginaryAxis": "with-imaginary-axis",
+    "withLayout": "with-layout",
+    "withLayoutGrid": "with-layout-grid",
+    "withLayoutGridStyle": "with-layout-grid",
+    "withLayoutImage": "with-layout-image",
+    "withLayoutImages": "with-layout-images",
+    "withLayoutStyle": "with-layout",
+    "withLegend": "with-legend",
+    "withLegendAnchor": "with-legend-anchor",
+    "withLegendStyle": "with-legend",
+    "withLine": "with-line",
+    "withLineStyle": "with-line",
+    "withMapbox": "with-map",
+    "withMapboxStyle": "with-map",
+    "withMargin": "with-margin",
+    "withMarginSize": "with-margin",
+    "withMarker": "with-marker",
+    "withMarkerStyle": "with-marker",
+    "withMathTex": {
+      "omit": "needs MathJax, which Plot does not vendor; charts are offline by default (decision 15)"
+    },
+    "withPolar": "with-polar",
+    "withPolarStyle": "with-polar",
+    "withRadialAxis": "with-radial-axis",
+    "withRealAxis": "with-real-axis",
+    "withScene": "with-scene",
+    "withSceneStyle": "with-scene",
+    "withSelection": "with-selection",
+    "withSelections": "with-selections",
+    "withShape": "with-shape",
+    "withShapes": "with-shapes",
+    "withSize": "with-size",
+    "withSlider": "with-slider",
+    "withSliders": "with-sliders",
+    "withSmith": "with-smith",
+    "withSmithStyle": "with-smith",
+    "withTemplate": "with-template",
+    "withTernary": "with-ternary",
+    "withTernaryStyle": "with-ternary",
+    "withTitle": [
+      "with-title",
+      "with-title-object"
+    ],
+    "withTraceInfo": "with-trace-info",
+    "withUpdateMenu": "with-update-menu",
+    "withUpdateMenus": "with-update-menus",
+    "withXAxis": "with-x-axis",
+    "withXAxisRangeSlider": "with-x-axis-range-slider",
+    "withXAxisStyle": "with-x-axis",
+    "withXError": "with-x-error",
+    "withXErrorStyle": "with-x-error",
+    "withYAxis": "with-y-axis",
+    "withYAxisStyle": "with-y-axis",
+    "withYError": "with-y-error",
+    "withYErrorStyle": "with-y-error",
+    "withZAxis": "with-z-axis",
+    "withZAxisStyle": "with-z-axis",
+    "withZError": "with-z-error",
+    "withZErrorStyle": "with-z-error"
+  },
+  "constructors": {
+    "AnnotatedHeatmap": {
+      "unit": "8",
+      "arm": null
+    },
+    "Area": {
+      "unit": "7",
+      "arm": null
+    },
+    "Bar": {
+      "unit": "7",
+      "arm": null
+    },
+    "BarPolar": {
+      "unit": "13",
+      "arm": null
+    },
+    "BoxPlot": {
+      "unit": "7",
+      "arm": null
+    },
+    "Bubble": {
+      "unit": "7",
+      "arm": null
+    },
+    "Bubble3D": {
+      "unit": "12",
+      "arm": null
+    },
+    "BubbleCarpet": {
+      "unit": "13",
+      "arm": null
+    },
+    "BubbleGeo": {
+      "unit": "14",
+      "arm": null
+    },
+    "BubbleMapbox": {
+      "unit": "14",
+      "arm": null
+    },
+    "BubblePolar": {
+      "unit": "13",
+      "arm": null
+    },
+    "BubbleSmith": {
+      "unit": "13",
+      "arm": null
+    },
+    "BubbleTernary": {
+      "unit": "13",
+      "arm": null
+    },
+    "Candlestick": {
+      "unit": "8",
+      "arm": null
+    },
+    "Carpet": {
+      "unit": "13",
+      "arm": null
+    },
+    "ChoroplethMap": {
+      "unit": "14",
+      "arm": null
+    },
+    "ChoroplethMapbox": {
+      "unit": "14",
+      "arm": null
+    },
+    "Column": {
+      "unit": "7",
+      "arm": null
+    },
+    "Cone": {
+      "unit": "12",
+      "arm": null
+    },
+    "Contour": {
+      "unit": "8",
+      "arm": null
+    },
+    "ContourCarpet": {
+      "unit": "13",
+      "arm": null
+    },
+    "DensityMapbox": {
+      "unit": "14",
+      "arm": null
+    },
+    "Doughnut": {
+      "unit": "9",
+      "arm": null
+    },
+    "Funnel": {
+      "unit": "8",
+      "arm": null
+    },
+    "FunnelArea": {
+      "unit": "9",
+      "arm": null
+    },
+    "Heatmap": {
+      "unit": "8",
+      "arm": null
+    },
+    "Histogram": {
+      "unit": "7",
+      "arm": null
+    },
+    "Histogram2D": {
+      "unit": "7",
+      "arm": null
+    },
+    "Histogram2DContour": {
+      "unit": "7",
+      "arm": null
+    },
+    "Icicle": {
+      "unit": "9",
+      "arm": null
+    },
+    "Image": {
+      "unit": "8",
+      "arm": null
+    },
+    "Indicator": {
+      "unit": "9",
+      "arm": null
+    },
+    "IsoSurface": {
+      "unit": "12",
+      "arm": null
+    },
+    "Line": {
+      "unit": "7",
+      "arm": null
+    },
+    "Line3D": {
+      "unit": "12",
+      "arm": null
+    },
+    "LineCarpet": {
+      "unit": "13",
+      "arm": null
+    },
+    "LineGeo": {
+      "unit": "14",
+      "arm": null
+    },
+    "LineMapbox": {
+      "unit": "14",
+      "arm": null
+    },
+    "LinePolar": {
+      "unit": "13",
+      "arm": null
+    },
+    "LineSmith": {
+      "unit": "13",
+      "arm": null
+    },
+    "LineTernary": {
+      "unit": "13",
+      "arm": null
+    },
+    "Mesh3D": {
+      "unit": "12",
+      "arm": null
+    },
+    "OHLC": {
+      "unit": "8",
+      "arm": null
+    },
+    "ParallelCategories": {
+      "unit": "9",
+      "arm": null
+    },
+    "ParallelCoord": {
+      "unit": "9",
+      "arm": null
+    },
+    "Pareto": {
+      "unit": "8",
+      "arm": null
+    },
+    "Pie": {
+      "unit": "9",
+      "arm": null
+    },
+    "Point": {
+      "unit": "7",
+      "arm": null
+    },
+    "Point3D": {
+      "unit": "12",
+      "arm": null
+    },
+    "PointCarpet": {
+      "unit": "13",
+      "arm": null
+    },
+    "PointDensity": {
+      "unit": "8",
+      "arm": null
+    },
+    "PointGeo": {
+      "unit": "14",
+      "arm": null
+    },
+    "PointMapbox": {
+      "unit": "14",
+      "arm": null
+    },
+    "PointPolar": {
+      "unit": "13",
+      "arm": null
+    },
+    "PointSmith": {
+      "unit": "13",
+      "arm": null
+    },
+    "PointTernary": {
+      "unit": "13",
+      "arm": null
+    },
+    "Range": {
+      "unit": "7",
+      "arm": null
+    },
+    "Residual": {
+      "unit": "8",
+      "arm": null
+    },
+    "Sankey": {
+      "unit": "9",
+      "arm": null
+    },
+    "Scatter": {
+      "unit": "7",
+      "arm": null
+    },
+    "Scatter3D": {
+      "unit": "12",
+      "arm": null
+    },
+    "ScatterCarpet": {
+      "unit": "13",
+      "arm": null
+    },
+    "ScatterGeo": {
+      "unit": "14",
+      "arm": null
+    },
+    "ScatterMapbox": {
+      "unit": "14",
+      "arm": null
+    },
+    "ScatterPolar": {
+      "unit": "13",
+      "arm": null
+    },
+    "ScatterSmith": {
+      "unit": "13",
+      "arm": null
+    },
+    "ScatterTernary": {
+      "unit": "13",
+      "arm": null
+    },
+    "Spline": {
+      "unit": "7",
+      "arm": null
+    },
+    "SplineArea": {
+      "unit": "7",
+      "arm": null
+    },
+    "SplineCarpet": {
+      "unit": "13",
+      "arm": null
+    },
+    "SplinePolar": {
+      "unit": "13",
+      "arm": null
+    },
+    "Splom": {
+      "unit": "7",
+      "arm": null
+    },
+    "StackedArea": {
+      "unit": "7",
+      "arm": null
+    },
+    "StackedBar": {
+      "unit": "7",
+      "arm": null
+    },
+    "StackedColumn": {
+      "unit": "7",
+      "arm": null
+    },
+    "StackedFunnel": {
+      "unit": "8",
+      "arm": null
+    },
+    "StreamTube": {
+      "unit": "12",
+      "arm": null
+    },
+    "Sunburst": {
+      "unit": "9",
+      "arm": null
+    },
+    "Surface": {
+      "unit": "12",
+      "arm": null
+    },
+    "Table": {
+      "unit": "9",
+      "arm": null
+    },
+    "Treemap": {
+      "unit": "9",
+      "arm": null
+    },
+    "UpSet": {
+      "unit": "15",
+      "arm": null
+    },
+    "Venn": {
+      "unit": "15",
+      "arm": null
+    },
+    "Violin": {
+      "unit": "7",
+      "arm": null
+    },
+    "Volume": {
+      "unit": "12",
+      "arm": null
+    },
+    "Waterfall": {
+      "unit": "8",
+      "arm": null
+    }
+  }
+}

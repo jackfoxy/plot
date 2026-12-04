@@ -1,0 +1,187 @@
+# Core Library
+
+Import molds with `/-  plot` and the core library with `/+  lib=plot`.
+The public library currently exposes `lib/plot-core.hoon` and its templates.
+Import `/+  pj=plot-json` separately for [serialization](output.md).
+
+## Contents
+
+- [Transforms and merging](#transforms-and-merging)
+- [Chart operations](#chart-operations)
+- [Layout transforms](#layout-transforms)
+- [Subplot transforms](#subplot-transforms)
+- [Trace transforms](#trace-transforms)
+- [Configuration and display](#configuration-and-display)
+- [Colors and templates](#colors-and-templates)
+- [Plotly.NET correspondence](#plotlynet-correspondence)
+
+## Transforms and merging
+
+`transform:plot` is `$-(chart:plot chart:plot)`: a gate taking a chart and
+returning a chart. Most style arms take settings and return this gate.
+Apply it directly as `((with-title:lib 'Orders') chart)` or pass transforms
+to `(pipe:lib chart transforms)`, which applies them in list order.
+
+`with-` transforms merge nested typed objects. Scalars, arrays, and template
+values replace earlier values; numbered subplot objects merge by tag and number. `%raw`
+attributes replace by JSON key. Available `set-` counterparts replace the
+whole target object. For example, setting marker size with `with-marker`
+retains its earlier color; `set-marker` discards the earlier marker object.
+Supplying an empty list to a merging arm does not clear an existing object.
+
+Direct serialization has a separate rule: duplicate JSON keys in an
+attribute list use the last entry, without recursively merging those
+entries. Use transforms when you want nested merging.
+
+Below, molds are from `sur/plot.hoon`, arms are addressed as `arm:lib`, and
+`n` is a subplot number starting at 1. Style arms return a transform unless
+stated otherwise.
+
+## Chart operations
+
+| Call | Result |
+|---|---|
+| `(pipe chart transforms)` | Chart after applying `(list transform:plot)` in order |
+| `(combine charts)` | Chart with traces and frames concatenated; layout, config, and display merged left to right |
+| `(add-trace trace)` | Transform appending one trace |
+| `(map-traces gate)` | Transform applying a `trace:plot` → `trace:plot` gate to every trace |
+| `(map-layout gate)` | Transform applying a `layout:plot` → `layout:plot` gate |
+| `((grid rows cols options) charts)` | Chart arranged in a grid |
+| `((single-stack options) charts)` | Chart arranged in one column |
+| `invisible` | Chart with an empty scatter trace and hidden axes, for grid gaps |
+
+See [Composition](composition.md) for grid options, examples, and limits.
+
+## Layout transforms
+
+| Call | Settings |
+|---|---|
+| `(with-layout attrs)`, `(set-layout attrs)` | `layout:plot` |
+| `(with-title text)` | `@t` title text |
+| `(with-title-object attrs)` | `title:plot` |
+| `(with-size width height)` | Two `@rd` dimensions |
+| `(with-margin attrs)` | `margin:plot` |
+| `(with-x-axis n attrs)`, `(with-y-axis n attrs)` | `linear-axis:plot` |
+| `(with-z-axis n attrs)` | `linear-axis:plot` for scene `n` |
+| `(set-axis tag n attrs)` | Replace `%x-axis` or `%y-axis` with `linear-axis:plot` |
+| `(with-x-axis-range-slider n attrs)` | `range-slider:plot` |
+| `(with-legend n attrs)`, `(set-legend n attrs)` | `legend:plot` |
+| `(with-layout-grid attrs)`, `(set-layout-grid attrs)` | `layout-grid:plot` |
+| `(with-template template)` | `template:plot` |
+| `(with-color-axis n attrs)` | `color-axis:plot` |
+
+Array helpers take an explicit `append` boolean:
+
+| Plural arm | Item mold | Single-item arm |
+|---|---|---|
+| `with-annotations` | `annotation:plot` | `with-annotation` |
+| `with-shapes` | `shape:plot` | `with-shape` |
+| `with-selections` | `selection:plot` | `with-selection` |
+| `with-layout-images` | `layout-image:plot` | `with-layout-image` |
+| `with-sliders` | `slider:plot` | `with-slider` |
+| `with-update-menus` | `update-menu:plot` | `with-update-menu` |
+
+Call a plural arm as `(with-annotations:lib append items)`. `&` keeps
+existing items with the **new items first**; `|` replaces the list. The
+single-item arms take one item and keep existing items, also new first.
+
+## Subplot transforms
+
+Each listed `with-` arm has a corresponding `set-` arm. Calls take
+`n=@ud` followed by the attribute list, for example
+`(with-scene:lib 1 attrs)`.
+
+| Merging arm | Attribute mold | Target |
+|---|---|---|
+| `with-scene` | `scene:plot` | 3D scene |
+| `with-polar` | `polar:plot` | Polar subplot |
+| `with-angular-axis` | `angular-axis:plot` | Axis within polar subplot |
+| `with-radial-axis` | `radial-axis:plot` | Axis within polar subplot |
+| `with-ternary` | `ternary:plot` | Ternary subplot |
+| `with-a-axis`, `with-b-axis`, `with-c-axis` | `linear-axis:plot` | Axis within ternary subplot |
+| `with-smith` | `smith:plot` | Smith subplot |
+| `with-real-axis` | `real-axis:plot` | Axis within Smith subplot |
+| `with-imaginary-axis` | `imaginary-axis:plot` | Axis within Smith subplot |
+| `with-geo` | `geo:plot` | Geographic subplot |
+| `with-map` | `tile-map:plot` | Tile-map subplot |
+
+`(with-geo-projection:lib n attrs)` merges a `geo-projection:plot` into
+geographic subplot `n`. Subplot transforms change layout settings; use
+trace attributes or `grid` to assign traces to those subplots.
+
+## Trace transforms
+
+These apply to every trace whose mold supports the target attribute.
+Unsupported trace families are left unchanged. Shared style molds still
+require choosing settings appropriate to the trace.
+
+| Merging arm | Payload | Replacing arm |
+|---|---|---|
+| `with-marker` | `marker:plot` | `set-marker` |
+| `with-line` | `line:plot` | `set-line` |
+| `with-x-error`, `with-y-error`, `with-z-error` | `error:plot` | `set-x-error`, `set-y-error`, `set-z-error` |
+| `with-color-bar` | `color-bar:plot` | `set-color-bar` |
+
+`with-color-bar` targets a trace's own colorbar, not one nested in its marker.
+
+`(with-trace-info:lib info)` takes `trace-info:plot`. Each field is a unit:
+`~` leaves it unchanged, `[~ value]` supplies a value.
+
+| Field | Value mold |
+|---|---|
+| `name` | `@t` |
+| `visible` | `visible:sp:plot` |
+| `show-legend` | `?` |
+| `legend-rank` | `@rd` |
+| `legend-group` | `@t` |
+| `legend-group-title` | `title:plot` |
+
+A supplied name becomes `name`, `name_1`, `name_2`, and so on across traces.
+The legend group title merges with its existing object.
+
+`(with-axis-anchor:lib x y)` takes two `(unit @ud)` values for Cartesian
+axis assignments; `~` leaves that assignment unchanged.
+`(with-color-axis-anchor:lib n)` and `(with-legend-anchor:lib n)` select
+numbered references on traces that support them.
+
+`with-webgl:lib` is already a transform: `(with-webgl:lib chart)` converts
+scatter and scatter-polar traces to their GL variants, retaining attributes
+accepted by the target trace mold. Other trace types are unchanged.
+
+## Configuration and display
+
+`with-config` and `set-config` take `config:plot`. `with-display-options`
+and `set-display-options` take `(list display-option:plot)`; merging display
+options replaces an earlier option of the same tag.
+
+`with-description` takes `marl` for the chart description. `with-head-tags`
+replaces the additional head markup; `with-additional-head-tags` appends
+new markup after existing markup. Both take `marl`. These store display
+settings; HTML generation is pending. See [Display options](display-options.md).
+
+## Colors and templates
+
+| Call | Product |
+|---|---|
+| `(from-keyword keyword)` | `color:plot` from `color-keyword:sp:plot` |
+| `(from-hex text)` | Hex color; accepts `#rrggbb`, `rrggbb`, or `0xrrggbb` text |
+| `(from-rgb r g b)` | RGB color from unsigned channels |
+| `(from-argb a r g b)` | RGBA color; unsigned alpha 0–255 is converted to a decimal |
+| `(from-string text)` | CSS color |
+| `(from-colors colors)` | `colors:plot` with one color per point |
+| `(from-color-scale-values values)` | `colors:plot` from `(list @rd)` |
+
+Named colorscales and custom stops use `scale:plot`; see
+[Values and data](values-and-data.md). The eight templates and two colorways
+are exposed through `templates:lib`; see [Styling](styling.md).
+
+## Plotly.NET correspondence
+
+`bin/schema/parity.json` accounts for all 106 `Chart` members. Attribute
+lists serve as styles, so corresponding `*Style` members share the same
+Hoon arm. `show` and `saveHtml` await export work; `withMathTex` is omitted
+because MathJax is not vendored. The 86 convenience constructors remain
+pending. Trace molds such as `scatter:plot` are available now, but
+`point:lib`, `line:lib`, and `column:lib` constructors are not.
+
+[Reference](../reference.md) · [Users Guide](../users-guide.md)

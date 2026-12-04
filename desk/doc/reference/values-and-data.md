@@ -27,8 +27,16 @@ axis references. These molds are available from `sur/plot.hoon`.
 | `%bdata` | `dtype=@t shape=(list @ud) p=@t` | Encoded typed-array description |
 | `%json` | `json` | Explicit JSON data |
 
-Numeric arrays are intended for compact encoded output. Encoding, decoding,
-and checks of `%bdata` contents are not implemented yet.
+The default encoder writes `%rd` as base64 `f8` typed arrays and `%sd` as
+`i4` when every value fits a signed 32-bit integer. Rectangular `%rd2`
+matrices use `f8` with a shape; ragged matrices use nested arrays. Per-point
+`@rd` settings, such as marker sizes, also use typed arrays. Decimal mode
+writes numeric lists as ordinary JSON arrays. Explicit `%bdata` values
+remain encoded in either mode.
+
+The decoder reads supported `f8` and `i4` forms back into lists; other
+dtypes remain `%bdata`. It does not provide general validation of arbitrary
+typed-array payloads. See [Output](output.md).
 
 ## Scalar and missing values
 
@@ -69,6 +77,8 @@ These alternatives are only available where the attribute mold uses them.
 coordinates for a color scale. `scale:plot` accepts `%named` with a palette
 from `colorscale:sp:plot`, or `%stops` with decimal-position/color pairs.
 Scale positions should run from 0 to 1; the mold does not enforce that range.
+Color helper arms such as `from-keyword:lib`, `from-hex:lib`, and
+`from-rgb:lib` are listed in [Core library](core-library.md).
 
 ## Axis references
 
