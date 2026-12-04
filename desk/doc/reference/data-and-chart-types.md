@@ -1,6 +1,7 @@
 # Data and Chart Types
 
-Plot defines 47 trace variants and 19 basic 2D constructors. Import
+Plot defines 47 trace variants and 32 constructors: 31 from Plotly.NET plus
+`quiver`. Import
 `/-  plot` for molds and `/+  lib=plot` for constructors. The workbench
 previews their chart products; trace attributes remain available directly
 for every family.
@@ -12,6 +13,9 @@ for every family.
 - [Trace families](#trace-families)
 - [Distributions](#distributions)
 - [Matrices](#matrices)
+- [Images](#images)
+- [Finance and changes](#finance-and-changes)
+- [Derived charts and vectors](#derived-charts-and-vectors)
 - [Trace names and renderer types](#trace-names-and-renderer-types)
 
 ## Common chart choices
@@ -35,7 +39,9 @@ A point plot uses `%scatter` with `[%mode ~[%markers]]`; a line plot uses
 ## Constructors
 
 Every call below returns `chart:plot`. Qualify arms with `:lib`; `x`, `y`,
-`values`, `samples`, `upper`, and `lower` are `data:plot`. The final `opts`
+`values`, `samples`, `upper`, `lower`, `z`, `open`, `high`, `low`, `close`,
+`reference`, `u`, and `v` are `data:plot` (some constructors require narrower
+forms, described below). The final `opts`
 argument is the indicated trace attribute list, or `~` for no extra options.
 
 | Call | `opts` mold | Initial behavior |
@@ -59,6 +65,19 @@ argument is the indicated trace attribute list, or `~` for no extra options.
 | `(box-plot samples orientation opts)` | `box-plot:plot` | Samples on y for `%v`, x for `%h` |
 | `(violin samples orientation opts)` | `violin:plot` | Samples on y for `%v`, x for `%h` |
 | `(splom dimensions opts)` | `splom:plot` | Scatterplot matrix from `(list dimension:plot)` |
+| `(heatmap z opts)` | `heatmap:plot` | Standard heatmap trace; no GL variant |
+| `(annotated-heatmap z texts opts)` | `heatmap:plot` | Heatmap with `(list (list @t))` cell annotations at row/column indices |
+| `(contour z opts)` | `contour:plot` | Contour matrix; line width initially zero |
+| `(image pixels opts)` | `image:plot` | Image from `(list (list argb:plot))` pixel rows |
+| `(ohlc open high low close opts)` | `ohlc:plot` | OHLC series; x coordinates supplied by `%x` in options |
+| `(candlestick open high low close x opts)` | `candlestick:plot` | Candlestick series with explicit x coordinates |
+| `(funnel x y opts)` | `funnel:plot` | Funnel stages |
+| `(stacked-funnel x y opts)` | `funnel:plot` | Funnel with layout `%funnel-mode %stack` |
+| `(waterfall x y opts)` | `waterfall:plot` | Changes; supply `%measure` in options as needed |
+| `(point-density x y opts)` | `histogram-2d-contour:plot` | Filled density contour beneath scatter points at opacity 0.3; options style the density |
+| `(pareto pairs opts)` | `bar:plot` | Descending columns from `(list [key=@t value=@rd])`, with cumulative percentage on y2 |
+| `(residual x y reference opts)` | `scatter:plot` | Observations joined to reference values, plus a reference line; options style the observation trace |
+| `(quiver x y u v opts)` | `quiver:plot` | Vector arrows with components u/v at x/y positions |
 
 `orientation` is `%v` or `%h`; `mode` is `(list mode:sp:plot)`. A scatterplot
 matrix dimension supplies its `%values` and optionally a `%label`.
@@ -80,11 +99,13 @@ Stacked constructors create one series per call. Combine their charts with
 `combine:lib` to form a stack. Apply `with-webgl:lib` for supported GL trace
 conversions; use templates or the workbench theme for defaults.
 
-Constructors only build chart nouns. Statistical completion happens when
-running a document, or through an explicit `complete:plot-stats` call.
-See [Statistics](statistics.md). The remaining 67 convenience constructors,
-including heatmap and domain-chart helpers, are pending; their trace molds
-are already usable.
+Constructors return chart nouns; derived constructors also prepare their
+series and layout. The separate histogram, contour-level, box, violin, and
+category-order completion pass happens when running a document or through
+an explicit `complete:plot-stats` call. See [Statistics](statistics.md).
+The remaining 55 Plotly.NET constructors, including domain-chart helpers,
+are pending; their trace molds are already usable. `quiver` is additional
+to the 31 implemented Plotly.NET constructors.
 
 ## Trace families
 
@@ -135,6 +156,78 @@ check their relationship.
 Heatmap scale settings include `%color-scale`, `%z-min`, `%z-max`,
 `%reverse-scale`, and `%show-scale`. Keep the same scale across panels that
 should be compared. See [Values and data](values-and-data.md).
+
+`heatmap:lib` and `contour:lib` take z data followed by their trace options.
+`annotated-heatmap:lib` also takes a matrix of text:
+
+```hoon
+/-  plot
+/+  lib=plot
+^-  chart:plot
+%^  annotated-heatmap:lib
+  [%rd2 ~[~[.~1 .~2] ~[.~3 .~4]]]
+  ~[~['one' 'two'] ~['three' 'four']]
+~
+```
+
+Annotated heatmaps require `%rd2` or `%val2` z data. Supply one text per
+cell. The current constructor checks the number of rows; callers must
+ensure each text row matches its data row. Annotations use zero-based
+column/row indices rather than supplied x/y coordinate values.
+
+Contour lines start with width zero, matching Plotly.NET's default.
+To show them, supply `[%line ~[[%width %one .~1]]]`. The runner computes
+supported automatic contour levels, including contours produced by 2D
+histograms; see [Statistics](statistics.md). For reversed matrix y axes,
+apply `(with-y-axis:lib 1 ~[[%auto-range %reversed]])`.
+
+## Images
+
+`image:lib` takes rows of `argb:plot` pixels and `image:plot` options.
+Each pixel is `[a r g b]` with unsigned channels intended to be 0–255.
+For example, `[255 255 0 0]` is opaque red. The constructor writes RGBA
+arrays into `%z` and sets `%color-model %rgba`.
+
+Alpha is passed through as 0–255 to match Plotly.NET; it is not divided by
+255. The renderer clips RGBA alpha above 1, so intermediate byte alpha
+values do not produce proportional transparency. See
+[Values and data](values-and-data.md#image-pixels) for the mold and alternatives.
+
+## Finance and changes
+
+Keep open, high, low, close, and x series aligned. `ohlc:lib` takes four
+price series and gets x from its options; `candlestick:lib` takes x as the
+fifth data argument. Both accept typed trace options for styling.
+
+`funnel:lib` and `stacked-funnel:lib` take x, y, then options. Combine one
+stacked funnel chart per series with `combine:lib`; its layout sets
+`%funnel-mode %stack`. `waterfall:lib` takes x, y, then options, including
+`%measure` when you need relative, absolute, or total steps.
+
+## Derived charts and vectors
+
+`point-density:lib` returns a filled 2D contour histogram followed by scatter
+points at opacity 0.3. Its options apply to the density trace; the runner
+bins supported data and completes contour levels before encoding.
+
+`pareto:lib` sorts label/value pairs by descending value, creates columns,
+and calculates a running percentage line on y2 overlaying y. Its options
+style the columns. The first y range is 0 to 1.05 times the total, and y2
+is 0 to 105. Use positive contributions with a nonzero total for a meaningful
+cumulative percentage; the constructor does not validate that condition.
+Axis titles and grids can be changed with `with-y-axis:lib`.
+
+`residual:lib` requires `%rd` for y and reference data. Its x data must be
+a one-dimensional `%rd`, `%sd`, `%da`, `%t`, `%f`, or `%val` list. It constructs
+reference/observed/reference triplets with marker sizes 0/10/0, followed by
+a separate reference-line trace. Options style the first trace. Supply
+matching lengths: construction uses the shorter y/reference length and
+does not validate x alignment. This is a plot of observations connected to
+their reference values, not a scatter of pre-subtracted residuals around zero.
+
+`quiver:lib` creates the native `%quiver` trace with x/y positions and u/v
+components. Keep all four series aligned. It is a Plot addition rather than
+a Plotly.NET constructor.
 
 ## Trace names and renderer types
 

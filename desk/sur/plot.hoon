@@ -292,6 +292,11 @@
       legend-group-title=(unit title)
   ==
 ::
++$  argb
+  ::  F# ARGB: one pixel's alpha, red, green and blue, 0 to 255
+  ::
+  [a=@ud r=@ud g=@ud b=@ud]
+::
 +|  %statistics
 ::
 +$  bin-spec

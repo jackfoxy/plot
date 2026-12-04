@@ -9,6 +9,7 @@ axis references. These molds are available from `sur/plot.hoon`.
 - [Scalar and missing values](#scalar-and-missing-values)
 - [Single and per-point settings](#single-and-per-point-settings)
 - [Colors and scales](#colors-and-scales)
+- [Image pixels](#image-pixels)
 - [Axis references](#axis-references)
 - [Enumerations and raw attributes](#enumerations-and-raw-attributes)
 
@@ -79,6 +80,21 @@ from `colorscale:sp:plot`, or `%stops` with decimal-position/color pairs.
 Scale positions should run from 0 to 1; the mold does not enforce that range.
 Color helper arms such as `from-keyword:lib`, `from-hex:lib`, and
 `from-rgb:lib` are listed in [Core library](core-library.md).
+
+## Image pixels
+
+`argb:plot` is `[a=@ud r=@ud g=@ud b=@ud]`: alpha, red, green, and blue
+channels intended to be 0–255. The mold does not enforce that range.
+`image:lib` takes `(list (list argb:plot))` and an `image:plot` options list;
+it rearranges each pixel to `[r g b a]` in JSON z data and defaults to
+`%color-model %rgba`.
+
+For example, `[255 255 0 0]` is opaque red. Alpha is passed through without
+normalization, matching Plotly.NET. The default RGBA alpha range is 0–1,
+so values above 1 are clipped. To use proportional byte alpha, pass
+`[%color-model %rgba256]` in the image options; its alpha range is 0–255.
+This pixel record is separate from `color:plot` and its decimal-alpha
+`%rgba` variant.
 
 ## Axis references
 

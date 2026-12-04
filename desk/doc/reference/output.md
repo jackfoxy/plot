@@ -25,8 +25,8 @@ Import `/+  pj=plot-json`. These arms take a `chart:plot` and return `json`:
 These encoders serialize the chart as supplied; they do not invoke the
 statistics pass. To match document-runner output, import
 `/+  stats=plot-stats` and call `(en-chart:pj (complete:stats chart))`.
-This can change trace types, such as histogram to bar, while preserving
-the supported renderer calculation. See [Statistics](statistics.md).
+This can change trace types, such as histogram to bar, and supply explicit
+contour levels while preserving the supported renderer calculation. See [Statistics](statistics.md).
 
 Both produce `data`, `layout`, and `config`, plus `frames` when nonempty.
 The chart's `display` field is excluded. The table-driven encoder maps

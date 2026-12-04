@@ -2,7 +2,8 @@
 ::
 ::    +complete rewrites a chart into the precomputed forms plotly.js
 ::    draws the same (plan section 3.6): a histogram as bars, a 2D
-::    histogram as a heatmap or contour of its bins, a box plot as its
+::    histogram as a heatmap or contour of its bins, a contour with its
+::    automatic levels as start, end and size, a box plot as its
 ::    statistics with only the points it shows, a violin with its
 ::    bandwidth and span set, and an axis ordered by value as an
 ::    explicit category array. Each is a port of the plotly.js 4.3.1
@@ -11,7 +12,8 @@
 ::    A case the port does not cover exactly is left to plotly.js, as
 ::    is any trace whose port crashes: data that is not numbers, date,
 ::    log and category bin axes, bin groups, several histograms that
-::    share bins with explicit bounds, boxes without points, violins
+::    share bins with explicit bounds, contours colored as a heatmap or
+::    whose z is not a matrix of numbers, boxes without points, violins
 ::    with several positions, and order by value over traces other than
 ::    scatter and bar.
 ::
@@ -33,6 +35,7 @@
   =/  lay  layout.c
   =.  c  (histograms tab c)
   =.  c  (each-trace c |=([@ud t=trace:plot] (histogram-2d [tab lay] t)))
+  =.  c  (each-trace c |=([@ud t=trace:plot] (contour-levels t)))
   =.  c  (each-trace c |=([i=@ud t=trace:plot] (box lay i t)))
   =.  c  (each-trace c |=([@ud t=trace:plot] (violin lay t)))
   (category-orders c)
@@ -1064,6 +1067,57 @@
   =?  auto  &(contour ?=(~ end))
     auto(end (increment end.auto size.auto))
   auto(start (fall start start.auto), end (fall end end.auto))
+::
++|  %contour
+::
+++  contour-levels
+  ::  setContours: a contour's automatic levels, sent as start, end and
+  ::  size with autocontour off. Left to plotly where its colors then
+  ::  differ (heatmap coloring), for constraints, and for z that is
+  ::  not a matrix of numbers.
+  ::
+  |=  t=trace:plot
+  ^-  (unit trace:plot)
+  ?.  ?=(%contour -.t)  ~
+  =/  a=(list *)  +.t
+  =/  cont=(list *)  ;;((list *) (fall (attr %contours a) ~))
+  =/  auto  (flag %auto-contour a)
+  ?:  =(`%.n auto)  ~
+  ?:  ?&  ?=(^ (attr %start cont))
+          ?=(^ (attr %end cont))
+          !=(`%.y auto)
+      ==
+    ~
+  ?<  =(`%heatmap (term-of %coloring cont))
+  ?<  =(`%constraint (term-of %type cont))
+  =/  z  (need (attr %z a))
+  ?>  ?=([%rd2 *] z)
+  =/  vals=(list @rd)  (zing ;;((list (list @rd)) +.z))
+  ?>  (levy vals finite)
+  =/  num  |=(v=* ;;(@rd v))
+  =/  zmin=(unit @rd)  (bind (attr %z-min a) num)
+  =/  zmax=(unit @rd)  (bind (attr %z-max a) num)
+  =/  zauto  (fall (flag %z-auto a) !&(?=(^ zmin) ?=(^ zmax)))
+  =/  lo  ?:(|(zauto ?=(~ zmin)) (least vals) (need zmin))
+  =/  hi  ?:(|(zauto ?=(~ zmax)) (most vals) (need zmax))
+  =/  count  (fall (bind (attr %n-contours a) |=(v=* ;;(@ud v))) 0)
+  =?  count  =(0 count)  15
+  =/  size  (auto-ticks (div:rn (sub:rn hi lo) (sun:rn count)))
+  ::  Axes.tickFirst over [lo hi], then over the range reversed
+  =/  r0  (sub:rn lo (mul:rn (sub:rn hi lo) .~0.0001))
+  =/  start  (mul:rn (ceil (div:rn r0 size)) size)
+  =/  r1  (sub:rn hi (mul:rn (sub:rn lo hi) .~0.0001))
+  =/  end  (mul:rn (floor (div:rn r1 size)) size)
+  =?  start  (equ:rn start lo)  (add:rn start size)
+  =?  end  (equ:rn end hi)  (sub:rn end size)
+  =/  mid  (div:rn (add:rn start end) .~2)
+  =?  end  (gth:rn start end)  mid
+  =?  start  (gth:rn start end)  mid
+  =/  levels=(list *)  ~[[%start start] [%end end] [%size size]]
+  =/  own=(list *)
+    ~[[%auto-contour |] [%contours (weld cont levels)]]
+  =/  kept  (without ~[%auto-contour %contours] a)
+  `;;(trace:plot [%contour (weld kept own)])
 ::
 +|  %box
 ::

@@ -16,14 +16,16 @@ rendering, resize, and control wiring. Chart transforms, serialization,
 document compilation, and queue operations live in separate libraries;
 `sur/plot.hoon` owns their domain molds.
 
-`lib/plot.hoon` exposes `plot-2d`, built on `plot-core`: 19 basic 2D
-constructors plus the existing transforms and templates. Constructor options
-merge into defaults as typed trace attributes. `plot-build` calls
+`lib/plot.hoon` exposes `plot-2d`, built on `plot-core`: 31 Plotly.NET
+constructors plus `quiver`, and the existing transforms and templates.
+Constructor options merge into defaults as typed trace attributes. `plot-build` calls
 `complete:plot-stats` after its chart product check and before JSON encoding,
-under the evaluation CPU limit. Supported histogram, box, violin, and
-category-order calculations run on the ship; unsupported cases remain
-renderer calculations. The serializer alone does not run this pass. See
-`desk/doc/reference/statistics.md` for scope and fallbacks.
+under the evaluation CPU limit. Supported histogram, contour-level, box,
+violin, and category-order calculations run on the ship; unsupported cases
+remain renderer calculations. Pareto sorting/cumulative percentages and
+residual-series construction happen in their constructor gates; image
+constructors convert `argb:plot` pixel rows into RGBA data. The serializer
+alone does not run the completion pass. See `desk/doc/reference/statistics.md` for scope and fallbacks.
 
 `%plot` handles local `%run`, `%cancel`, and `%settings` commands and sends
 noun `%plot-update` results on `/result/[uid]`. Watch before poking. The

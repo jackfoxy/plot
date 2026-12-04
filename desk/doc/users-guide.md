@@ -2,9 +2,10 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 7, 19 constructors cover basic 2D charts. The workbench opens,
-edits, runs, saves, and previews Hoon documents; the runner computes
-supported histogram, box, violin, and category-order statistics on the ship.
+Through Unit 8, 31 Plotly.NET constructors plus `quiver` cover basic 2D,
+matrix, image, financial, and derived charts. The workbench opens, edits,
+runs, saves, and previews Hoon documents; the runner computes supported
+histogram, contour, box, violin, and category-order calculations on the ship.
 Further constructors, dedicated chart downloads, named-chart storage, and
 chart scries remain pending.
 
@@ -93,7 +94,11 @@ See [Documents](reference/documents.md).
 | How do categories compare? | `column:lib` or `bar:lib` | Values, with category labels in options |
 | How are observations distributed? | `histogram:lib` | Samples, orientation, and bin options |
 | How do group distributions compare? | `box-plot:lib` or `violin:lib` | Samples, orientation, and group options |
-| How does a value vary over a matrix? | `heatmap:plot` mold | `%z` with `%rd2` data; constructor still pending |
+| How does a value vary over a matrix? | `heatmap:lib`, `annotated-heatmap:lib`, or `contour:lib` | Matrix values; cell text for annotations |
+| How do open/high/low/close values change? | `candlestick:lib` or `ohlc:lib` | Price series and coordinates |
+| Which categories contribute most? | `pareto:lib` | Label/value pairs |
+| How do observations compare with a reference? | `residual:lib` | x, observed y, and reference y |
+| How does a vector field vary? | `quiver:lib` | x/y positions and u/v components |
 
 Constructors take data first and an attribute list last; `~` means no extra
 options. Use `bubble:lib` for sized markers, `range:lib` for bounds around
@@ -101,8 +106,11 @@ a middle series, or the area and stacked constructors for filled charts.
 `line:lib` builds a chart; `line:plot` is the line-style mold. Similarly,
 `column:lib` builds a vertical `%bar` trace; there is no `column:plot` mold.
 
-See [Data and chart types](reference/data-and-chart-types.md) for all trace
-families and [Bar and column charts](reference/bar-and-column-charts.md).
+Use `image:lib` for pixel rows, `funnel:lib` or `stacked-funnel:lib` for
+stages, `waterfall:lib` for changes, and `point-density:lib` to overlay
+points on a density contour. See [Data and chart types](reference/data-and-chart-types.md)
+for all constructor signatures and examples, and
+[Bar and column charts](reference/bar-and-column-charts.md).
 
 ## Preparing data
 
@@ -115,8 +123,8 @@ For example, `[%val ~[[%n .~18] [%null ~] [%n .~23]]]` describes three
 positions with the middle reading absent. See [Values and data](reference/values-and-data.md).
 
 Running a document completes supported statistics before encoding: histograms
-become bars or binned matrices, boxes receive summary statistics, and violins
-receive bandwidth and span. Cases outside the supported precomputations
+become bars or binned matrices, contours receive explicit levels, boxes
+receive summary statistics, and violins receive bandwidth and span. Cases outside the supported precomputations
 remain renderer calculations; missing values are not silently made zero.
 See [Statistics](reference/statistics.md) for coverage and fallbacks.
 

@@ -121,7 +121,7 @@
   "constructors": {
     "AnnotatedHeatmap": {
       "unit": "8",
-      "arm": null
+      "arm": "annotated-heatmap"
     },
     "Area": {
       "unit": "7",
@@ -173,7 +173,7 @@
     },
     "Candlestick": {
       "unit": "8",
-      "arm": null
+      "arm": "candlestick"
     },
     "Carpet": {
       "unit": "13",
@@ -197,7 +197,7 @@
     },
     "Contour": {
       "unit": "8",
-      "arm": null
+      "arm": "contour"
     },
     "ContourCarpet": {
       "unit": "13",
@@ -213,7 +213,7 @@
     },
     "Funnel": {
       "unit": "8",
-      "arm": null
+      "arm": "funnel"
     },
     "FunnelArea": {
       "unit": "9",
@@ -221,7 +221,7 @@
     },
     "Heatmap": {
       "unit": "8",
-      "arm": null
+      "arm": "heatmap"
     },
     "Histogram": {
       "unit": "7",
@@ -241,7 +241,7 @@
     },
     "Image": {
       "unit": "8",
-      "arm": null
+      "arm": "image"
     },
     "Indicator": {
       "unit": "9",
@@ -289,7 +289,7 @@
     },
     "OHLC": {
       "unit": "8",
-      "arm": null
+      "arm": "ohlc"
     },
     "ParallelCategories": {
       "unit": "9",
@@ -301,7 +301,7 @@
     },
     "Pareto": {
       "unit": "8",
-      "arm": null
+      "arm": "pareto"
     },
     "Pie": {
       "unit": "9",
@@ -321,7 +321,7 @@
     },
     "PointDensity": {
       "unit": "8",
-      "arm": null
+      "arm": "point-density"
     },
     "PointGeo": {
       "unit": "14",
@@ -349,7 +349,7 @@
     },
     "Residual": {
       "unit": "8",
-      "arm": null
+      "arm": "residual"
     },
     "Sankey": {
       "unit": "9",
@@ -421,7 +421,7 @@
     },
     "StackedFunnel": {
       "unit": "8",
-      "arm": null
+      "arm": "stacked-funnel"
     },
     "StreamTube": {
       "unit": "12",
@@ -461,7 +461,7 @@
     },
     "Waterfall": {
       "unit": "8",
-      "arm": null
+      "arm": "waterfall"
     }
   }
 }

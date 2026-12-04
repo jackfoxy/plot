@@ -184,9 +184,9 @@ are exposed through `templates:lib`; see [Styling](styling.md).
 lists serve as styles, so corresponding `*Style` members share the same
 Hoon arm. `saveHtml` awaits the export work; `show` is omitted because the
 Preview pane renders charts; `withMathTex` is omitted because MathJax is not
-vendored. Of the 86 convenience constructors, 19 basic 2D constructors
-are implemented, including `point:lib`, `line:lib`, and `column:lib`;
-67 remain pending. Molds such as `scatter:plot` describe trace attributes,
-while constructors return complete `chart:plot` values.
+vendored. Of the 86 Plotly.NET convenience constructors, 31 are
+implemented and 55 remain pending. `quiver:lib` is an additional constructor
+for the plotly.js quiver trace, outside that parity count. Molds such as
+`scatter:plot` describe trace attributes, while constructors return complete `chart:plot` values.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)
