@@ -35,8 +35,9 @@ list and the tags above.
 | `%none` | Leave runtime provision to the containing page |
 
 Only the choices are defined. The HTML builder, resource URL, and embedded
-bundle are not implemented. The target schema is plotly.js 4.3.1, but no
-chart runtime is bundled yet. Offline behavior has not been established.
+bundle are not implemented. The full plotly.js 4.3.1 runtime is served at
+`/apps/plot/plotly.js`; geographic charts additionally need the geo-assets
+file, which is not bundled yet.
 
 ## Document and chart titles
 

@@ -12,15 +12,15 @@ chart scries, or chart result subscriptions yet.
 
 ## Current interface
 
-`%plot` currently serves the authenticated page and assets at `/apps/plot`.
-Its handled poke is `%handle-http-request` for Eyre. The
-`/http-response/...` watch belongs to that HTTP integration, not to chart
-result delivery. `on-peek` defines no chart paths.
+Two agents run from the `%plot` desk. `%plot-web` owns `/apps/plot`: Eyre
+serves its static assets from its response cache, authentication required,
+and its only poke is `%handle-http-request`. The `/http-response/...` watch
+belongs to that HTTP integration, not to chart result delivery.
 
-The agent state is currently `~` and unversioned. Loading keeps a saved value
-when it fits the current state mold, otherwise starts empty. There is no
-named-chart store. A separate `%plot-web` agent remains planned; the existing
-`lib/plot-web.hoon` builds the page and is not an agent.
+`%plot` binds no routes and handles no pokes, watches or scries yet. Its
+state is `state:plot`, an empty `charts` map and default `settings`,
+unversioned: loading keeps a saved value when it fits the current mold,
+otherwise starts empty.
 
 ## Planned commands
 
@@ -37,8 +37,10 @@ these action names are not executable payloads:
 | `%delete` | Remove a named chart |
 | `%settings` | Change evaluation or network settings |
 
-Chart access is intended to be local to the ship. Payload molds, validation,
-and error response types are not implemented.
+Chart access is intended to be local to the ship. The payload molds are
+defined in `sur/plot.hoon`: `command:plot`, `update:plot`, `source:plot`,
+`located:plot`, `settings:plot` and `chart-entry:plot`. The marks, handling
+and validation are not implemented.
 
 ## Planned reads and subscriptions
 

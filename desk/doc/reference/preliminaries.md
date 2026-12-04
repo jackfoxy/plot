@@ -23,8 +23,9 @@ evaluation, rendering, storage, and exports—is pending.
 | Browser page and Help documentation integration | Implemented; chart panes remain empty |
 
 The schema baseline is plotly.js 4.3.1. The schema and source material used
-for translation are in `bin/schema/`; a browser chart runtime is not yet
-bundled. The mapping table does not itself encode or render charts.
+for translation are in `bin/schema/`. The plotly.js 4.3.1 runtime is served
+at `/apps/plot/plotly.js`, but no pane uses it yet. The mapping table does not
+itself encode or render charts.
 
 ## Chart definitions
 
@@ -52,7 +53,7 @@ It bypasses the typed attribute cases; it does not add renderer support.
 
 The application is in development with unversioned, currently empty state.
 It has no chart migration or upgrade-compatibility contract. The intended
-separate `%plot-web` agent has not been installed; `%plot` still serves the
-browser page.
+`%plot-web` agent serves the browser page; `%plot` holds state and serves
+nothing over HTTP.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

@@ -122,8 +122,8 @@ is pending. See [Display options](reference/display-options.md).
 
 The intended downloads are figure JSON and HTML prepared on the ship, and
 PNG and SVG produced from the rendered preview in the browser. None is
-available yet. Plot has no bundled chart renderer or verified offline chart
-workflow. See [Output](reference/output.md) and
+available yet. The plotly.js runtime is served from the desk but is not yet
+connected to the Preview pane. See [Output](reference/output.md) and
 [Image export](reference/image-export.md).
 
 ## Troubleshooting

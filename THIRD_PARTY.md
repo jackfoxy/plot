@@ -12,8 +12,9 @@
   of `desk/sur/plot.hoon` and `desk/lib/plot-table.hoon` derive from them.
 - plotly.js 4.3.1: `dist/plot-schema.json` vendored as
   `bin/schema/plot-schema.json`; the translated molds also derive from it.
-  MIT license in `LICENSES/plotly-js.txt`. The plotly.js runtime itself is
-  not yet bundled.
+  MIT license in `LICENSES/plotly-js.txt`.
+- plotly.js 4.3.1 runtime: `dist/plotly.min.js` vendored unmodified as
+  `desk/web/plotly/plotly.js` (renamed only), license beside it.
 
 The root MIT license applies to original Plot code, not a relicensing of
 these third-party components.

@@ -124,7 +124,14 @@
     "axis-ref",
     "display-option",
     "sp",
-    "state"
+    "state",
+    "chart-entry",
+    "settings",
+    "command",
+    "source",
+    "update",
+    "located",
+    "job"
   ],
   "keyTags": {
     "uid": "uid"

@@ -13,7 +13,7 @@
     docs-root  `'/docs/d/plot/'
     ace-spec
       :*  '/apps/plot/ace'  'plotAceAssets'  '1.44.0'
-          'ace/mode/text'  'ace/theme/github'  'ace/theme/monokai'
+          'ace/mode/hoon'  'ace/theme/github'  'ace/theme/monokai'
           ~  |
       ==
   ==
@@ -52,10 +52,10 @@
   ^-  marl
   :~  ;section
         ;h3: About Plot
-        ;p: Plot 0.1.0 — a plotting workbench for Urbit.
-        ;p: Application skeleton. Chart editing and rendering are planned.
+        ;p: Plot — a plotting workbench for Urbit.
+        ;p: Chart molds are in place; editing and rendering are planned.
         ;p
-          ;span: Credits: Plotly.NET — inspiration for the chart API.
+          ;span: Credits: Plotly.NET — the chart molds are translated from it.
           ;a
             =href  "https://plotly.net/"
             =target  "_blank"

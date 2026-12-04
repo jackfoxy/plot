@@ -7,24 +7,28 @@ frames and display options. No chart encoder, renderer, document runner,
 chart persistence, or plotly.js runtime is implemented yet.
 
 The authenticated `/apps/plot` page provides three empty panes and a Help
-modal containing About Plot and Plotly.NET credits. The Gall agent keeps an
-empty, unversioned state and serves the shell and bundled Ace assets.
+modal containing About Plot and Plotly.NET credits. `%plot-web` serves the
+shell, Ace and the plotly.js 4.3.1 bundle through Eyre's cache; `%plot`
+keeps the unversioned chart state.
 
 ## Layout
 
 ```text
 desk/
-  app/plot.hoon          Gall agent and authenticated HTTP routes
+  app/plot.hoon          Chart state and noun API; binds no routes
+  app/plot-web.hoon      Authenticated HTTP routes and cached assets
   sur/plot.hoon          Every mold: hand-written above the marker line,
                          translated chart molds and +sp enums below it
   lib/plot-table.hoon    Translated encoding table (tag, JSON key, kind)
   lib/plot-web.hoon      App shell configuration and browser bootstrap
+  lib/plot-ace-hoon.hoon Ace Hoon mode, as a cord
   lib/urui-*.hoon        Synced framework (edit upstream)
   mar/                  Clay marks
   gen/plot/             Future generators
   ted/                  Future threads
   tests/                Hoon tests, including synced urui suites
   web/ace/              Vendored editor assets
+  web/plotly/           Vendored plotly.js 4.3.1 bundle and license
   doc/users-guide.md    Users guide
   doc/reference/        Reference chapters
   doc/about.md          Credits
@@ -34,6 +38,7 @@ desk/
   sys.kelvin            Supported kernel versions
 bin/assets.txt          Offline asset compilation manifest
 bin/schema/             Mold translator, coverage check and their inputs
+spikes/                 Throwaway measurement code, not part of the desk
 LICENSES/               Preserved third-party license notices
 ```
 

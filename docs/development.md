@@ -6,7 +6,9 @@ molds below it. Never edit below the line; change `bin/schema/` inputs and
 rerun `bin/schema/translate.mjs`, then `bin/schema/coverage.mjs`. Import it
 faced (`/-  plot`), never `*plot`: it defines thousands of names.
 
-`app/plot.hoon` owns Gall and HTTP. `lib/plot-web.hoon` owns the Plot shell
+`app/plot.hoon` owns chart state and the noun API; it binds no routes.
+`app/plot-web.hoon` owns HTTP: it binds `/apps/plot` and puts static assets in
+Eyre's response cache on every load. `lib/plot-web.hoon` owns the Plot shell
 configuration and browser bootstrap. Keep future chart constructors and
 serializers in separate pure libraries; `lib/` files define no molds.
 

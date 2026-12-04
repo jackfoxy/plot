@@ -170,7 +170,65 @@
 +$  state
   ::  %plot agent state, unversioned; grows in place
   ::
-  ~
+  $:  charts=(map @ta chart-entry)
+      =settings
+  ==
+::
++$  chart-entry
+  ::  a named chart, held as plot JSON, never as the typed chart, so
+  ::  regenerated molds leave it valid; rev counts edits, for %patch
+  ::  conflict checks, and is not a schema version
+  ::
+  [figure=json rev=@ud created=@da updated=@da]
+::
++$  settings
+  ::  limit: CPU limit on one evaluation; remote-*: map network opt-ins
+  ::
+  $~  [| ~s5 | |]
+  $:  auto-run=?
+      limit=@dr
+      remote-tiles=?
+      remote-symbols=?
+  ==
+::
++|  %api
+::
++$  command
+  ::  %plot-command pokes, local ship only
+  ::
+  $%  [%run uid=@ta =source]
+      [%cancel uid=@ta]
+      [%put name=@ta figure=json]
+      [%patch name=@ta rev=@ud patch=json]
+      [%add-traces name=@ta rev=@ud traces=(list json)]
+      [%delete name=@ta]
+      [%settings =settings]
+  ==
+::
++$  source
+  ::  a chart document: its desk path, for imports and errors, and text
+  ::
+  [=path text=@t]
+::
++$  update
+  ::  %plot-update facts: one %result on /result/[uid], the rest on
+  ::  /charts and /chart/[name]
+  ::
+  $%  [%result uid=@ta result=(each json (list located))]
+      [%charts names=(list @ta)]
+      [%chart name=@ta entry=chart-entry]
+      [%deleted name=@ta]
+  ==
+::
++$  located
+  ::  one error, ready for the editor: 1-based row and column
+  ::
+  [=path row=@ud col=@ud text=@t]
+::
++$  job
+  ::  one queued evaluation; never saved
+  ::
+  [uid=@ta =source queued=@da]
 ::
 ::  ---- translated: everything below is written by bin/schema/translate.mjs
 ::  from the vendored F# sources, the pinned schema and names.json. Edit
