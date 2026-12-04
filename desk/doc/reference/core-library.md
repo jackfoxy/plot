@@ -179,8 +179,9 @@ are exposed through `templates:lib`; see [Styling](styling.md).
 
 `bin/schema/parity.json` accounts for all 106 `Chart` members. Attribute
 lists serve as styles, so corresponding `*Style` members share the same
-Hoon arm. `show` and `saveHtml` await export work; `withMathTex` is omitted
-because MathJax is not vendored. The 86 convenience constructors remain
+Hoon arm. `saveHtml` awaits the export work; `show` is omitted because the
+Preview pane renders charts; `withMathTex` is omitted because MathJax is not
+vendored. The 86 convenience constructors remain
 pending. Trace molds such as `scatter:plot` are available now, but
 `point:lib`, `line:lib`, and `column:lib` constructors are not.
 

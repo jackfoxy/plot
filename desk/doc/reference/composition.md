@@ -58,17 +58,19 @@ For example, this complete chart source produces two Cartesian panels:
 /+  lib=plot
 ^-  chart:plot
 =/  first  ^-  chart:plot
-  :*  ~[[%scatter ~[[%x %rd ~[.~0 .~1]]
-                    [%y %rd ~[.~2 .~3]]
-                    [%mode ~[%lines]]]]]
+  :*  :~  :-  %scatter
+          :~  [%x %rd ~[.~0 .~1]]
+              [%y %rd ~[.~2 .~3]]
+              [%mode ~[%lines]]
+          ==
+      ==
       ~
       ~
       ~
       ~
   ==
 =/  second  ^-  chart:plot
-  :*  ~[[%bar ~[[%x %t ~['A' 'B']]
-                [%y %rd ~[.~4 .~6]]]]]
+  :*  ~[[%bar ~[[%x %t ~['A' 'B']] [%y %rd ~[.~4 .~6]]]]]
       ~
       ~
       ~

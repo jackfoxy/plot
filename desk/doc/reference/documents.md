@@ -1,12 +1,15 @@
 # Chart Documents
 
-Chart source can now produce a `chart:plot` using the implemented molds.
-The workbench document editor, compiler, and Run action are still pending.
+The document runner compiles Hoon source on the ship, checks its chart
+product, and returns figure JSON through the Gall API. The browser document
+editor, Run/Cancel controls, and preview remain pending.
 
 ## Contents
 
 - [Chart source](#chart-source)
-- [Planned workbench behavior](#planned-workbench-behavior)
+- [Running a document](#running-a-document)
+- [Limits and jobs](#limits-and-jobs)
+- [Pending workbench](#pending-workbench)
 - [Checking chart input](#checking-chart-input)
 
 ## Chart source
@@ -34,32 +37,72 @@ for layout and template transforms:
 ==
 ```
 
-Its product is a chart noun, not HTML, JSON, or an image. Use normal desk build
-tooling to evaluate chart source until Plot's document runner is implemented.
+The source produces a chart noun. The runner checks that product and
+encodes it as figure JSON before returning the result.
 Use `/+  lib=plot` for transforms and `/+  pj=plot-json` for encoding and
 decoding. Molds remain in `/-  plot`; there is no `sur/plotly.hoon`. See
 [Core library](core-library.md) and [Output](output.md).
 
-## Planned workbench behavior
+## Running a document
 
-Documents will be Clay files in the `%plot` desk. The planned runner will
-read imports at a pinned desk revision, evaluate the document on the ship,
-check its chart product, and serialize it for the browser.
+Subscribe to `/result/[uid]` before submitting `%run` to `%plot`. Supply
+both the source text and a path identifying the document; the runner does
+not read or save the document at that path. See [Gall API](gall-api.md) for
+payloads and the fact-then-kick result protocol.
 
-Run and Cancel, queued jobs, automatic runs, source-size checks, and CPU limits
-are not implemented yet. Neither the editor nor an agent command currently
-executes chart source. No document error mark or stable error taxonomy exists.
+The prelude supports `/-` imports followed by `/+` imports. Import entries
+may use `name`, `face=name`, or `*name`; keep the large Plot molds faced as
+`/-  plot`. Other prelude forms are unsupported. No imports are inserted
+automatically. Imports come from the `%plot` desk at one pinned Clay
+revision for the run, so they cannot mix revisions during evaluation.
+
+Documents cannot scry ship data. There is no supplied ship clock, entropy,
+or arbitrary data-source access; put data in the source for now. A document
+must produce a value that fits `chart:plot`, not an HTML page, figure JSON,
+or a gate waiting for arguments. Constructors such as `point:lib` remain
+pending; the attribute-list example above works with the current library.
+
+## Limits and jobs
+
+| Limit | Value |
+|---|---|
+| Source text | At most 256 KiB |
+| Encoded figure JSON text | At most 8 MiB |
+| CPU limit | Default 5 seconds; configurable from 1 second to 1 minute |
+| Queue | At most 16 waiting jobs, with one active job |
+
+The CPU limit bounds the parse step and the compile/evaluate/encode step,
+not total queue and import-read time. A newer run replaces queued runs with
+the same source path; an active run continues unless cancelled or stopped.
+Cancellation takes effect when the agent can process the poke. An aborted
+job is reported and removed, never retried automatically. Jobs are transient
+and do not resume after an agent reload.
+
+## Pending workbench
+
+The browser's Documents, Chart, and Preview panes are still empty. Clay-backed
+document editing and saving, Run/Cancel controls, automatic runs, settings
+controls, and rendering the returned figure are workbench work still to come.
+The agent API can evaluate a document now without that browser integration.
 
 ## Checking chart input
 
-Check individual traces and style objects before assembling a large chart.
-A misspelled scatter mode such as `%linez` fails the mold check. A mismatched
-coordinate count or an out-of-range style value can still fit the mold.
+Failures return a list of `located:plot` values: path, 1-based row and
+column, and diagnostic text. Syntax and compilation failures locate the
+source problem when possible. Runtime failures, blocked scries, and size
+or CPU limits may use row 1, column 1 as a fallback rather than an exact
+source location.
 
-Full `layout` or `chart` type errors can be expensive to print because the
-recursive types are large. The unit-0 development checks reported this
-behavior; the planned runner's compact diagnostics are not available yet.
-Avoid repeatedly printing the entire expected chart type while investigating
-a small attribute error.
+The runner suppresses the compiler's enormous `-need` and `-have` type
+renderings. It retains compact messages and uses the schema table to name
+unknown trace kinds, attributes, or enum values. For example, a misspelled
+mode such as `%linez` can be identified without printing the chart mold.
+Errors are text diagnostics, not a stable set of error tags.
+
+A successful product check does not validate paired coordinate lengths,
+numeric ranges, or every style's suitability for a trace. Check those
+relationships yourself. When using normal Hoon tooling outside the runner,
+large chart type errors can still be expensive to print; inspect smaller
+trace or style objects first.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

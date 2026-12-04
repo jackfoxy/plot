@@ -1,9 +1,9 @@
 # Plot Reference
 
-Through Unit 4, Plot provides 47 typed trace families, layout and style
-transforms, chart composition, templates, and figure JSON encoding and
-decoding. Constructors, the workbench chart workflow, document execution,
-downloads, and the chart Gall API remain pending. Start with the
+Through Unit 5, Plot provides 47 typed trace families, layout and style
+transforms, chart composition, templates, figure JSON encoding and decoding,
+and document evaluation through the Gall API. Constructors, the workbench
+chart workflow, downloads, and named-chart storage remain pending. Start with the
 [Users Guide](users-guide.md) for a chart-source example.
 
 ## Contents
@@ -17,10 +17,10 @@ downloads, and the chart Gall API remain pending. Start with the
 - [Styling](reference/styling.md): title, axis, marker, line, and template transforms.
 - [Composition](reference/composition.md): combining charts, numbered subplots, and grids.
 - [Display options](reference/display-options.md): implemented standalone-document tags.
-- [Documents](reference/documents.md): chart source using the current molds.
+- [Documents](reference/documents.md): chart source, imports, evaluation limits, and diagnostics.
 - [Output](reference/output.md): JSON encoding, decoding, script-safe text, and planned downloads.
 - [Image export](reference/image-export.md): schema options and planned PNG/SVG exports.
-- [Gall API](reference/gall-api.md): current agent behavior and pending chart contracts.
+- [Gall API](reference/gall-api.md): run, cancel, settings, results, and pending named-chart contracts.
 
 ## Credits
 

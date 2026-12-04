@@ -230,6 +230,37 @@
   ::
   [uid=@ta =source queued=@da]
 ::
++|  %evaluation
+::
++$  dependency
+  ::  one prelude import, /- (sur) or /+ (lib), from the %plot desk
+  ::
+  [face=(unit term) =path at=hair]
+::
++$  prepared
+  ::  a parsed document: its imports and its body, ready to compile
+  ::
+  [=source deps=(list dependency) code=hoon]
+::
++$  work
+  ::  where the active job is; never saved
+  ::
+  $%  [%start ~]
+      [%reading doc=prepared token=@ud got=(map @ud vase)]
+      [%ready doc=prepared imports=(list vase)]
+  ==
+::
++$  jobs
+  ::  the evaluation queue: one job runs at a time, a Behn tick at a
+  ::  time; aborted is when a tick the runtime aborted was due
+  ::
+  $:  queue=(list job)
+      active=(unit [=job =work])
+      timer=(unit [token=@ud when=@da])
+      aborted=(unit @da)
+      next-token=@ud
+  ==
+::
 +|  %library
 ::
 +$  transform

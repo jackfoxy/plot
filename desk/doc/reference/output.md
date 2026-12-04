@@ -1,7 +1,8 @@
 # Output
 
-`lib/plot-json.hoon` encodes and decodes plotly.js figure JSON. HTML
-builders, download routes, and browser image exports remain pending.
+`lib/plot-json.hoon` encodes and decodes plotly.js figure JSON. The document
+runner also returns encoded figures through `%plot` result subscriptions.
+HTML builders, download routes, and browser image exports remain pending.
 
 ## Contents
 
@@ -106,7 +107,7 @@ and [Image export](image-export.md).
 Keep chart source for future edits and to preserve display options. Figure
 JSON is renderer interchange data; images do not preserve chart data or
 interaction. Document storage and named-chart storage are both pending.
-See [Gall API](gall-api.md) for the current absence of chart submission and
-retrieval endpoints.
+See [Gall API](gall-api.md) for submitting source and receiving a figure.
+Named-chart storage and retrieval endpoints remain pending.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

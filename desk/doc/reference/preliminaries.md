@@ -1,8 +1,8 @@
 # Preliminaries
 
-Units 1–4 are complete: the chart data model, serializer, and core library
-are available. Document evaluation, the workbench chart workflow, storage,
-and downloads are pending.
+Units 1–5 are complete: the chart data model, serializer, core library,
+and document runner are available. The workbench chart workflow,
+named-chart storage, and downloads remain pending.
 
 ## Contents
 
@@ -20,7 +20,9 @@ and downloads are pending.
 | Core transforms, composition, and templates | Implemented in `lib/plot-core.hoon` and `lib/plot-theme.hoon`; imported through `lib/plot.hoon` |
 | Chart JSON encoder and decoder | Implemented in `lib/plot-json.hoon` |
 | Chart constructors | Pending |
-| Document evaluation, chart commands, scries, subscriptions | Pending |
+| Document evaluation, queue, cancellation, CPU limits, diagnostics | Implemented in `lib/plot-build.hoon` and `lib/plot-job.hoon` |
+| `%run`, `%cancel`, `%settings`, `/result/[uid]` | Implemented in `%plot`; noun command/update marks |
+| Named-chart commands, scries, and subscriptions | Pending |
 | Workbench preview, downloads, chart storage, data import | Pending |
 | Browser page and Help documentation integration | Implemented; chart panes remain empty |
 
@@ -56,9 +58,10 @@ is supported by a particular trace. Chart validation is still pending.
 `[%raw key val]` admits an explicit JSON attribute on trace and style objects.
 It bypasses the typed attribute cases; it does not add renderer support.
 
-The application is in development with unversioned state: an empty chart
-map and default settings. It has no chart migration or upgrade-compatibility
-contract. The
+The application is in development with unversioned saved state: a chart
+map and settings. Named-chart storage remains pending; settings can be
+changed through `%settings`. Evaluation jobs are transient and cleared on
+reload. There is no chart migration or upgrade-compatibility contract. The
 `%plot-web` agent serves the browser page; `%plot` holds state and serves
 nothing over HTTP.
 

@@ -134,7 +134,11 @@
     "job",
     "transform",
     "grid-options",
-    "trace-info"
+    "trace-info",
+    "dependency",
+    "prepared",
+    "work",
+    "jobs"
   ],
   "keyTags": {
     "uid": "uid"

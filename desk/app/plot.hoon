@@ -1,33 +1,210 @@
 ::  %plot: chart state, evaluation and the noun API; binds no Eyre routes.
 ::
-::    Chart commands arrive in later units; %plot-web owns HTTP.
+::    %run queues a chart document. A Behn tick does one step of the
+::    active job: parse it, then read its imports from Clay at one
+::    pinned revision, then compile and evaluate it, both steps under
+::    the %jinx CPU limit. A tick the runtime aborts (the limit, memory
+::    exhaustion, Ctrl-C) comes back as an error wake; the next wake
+::    reports the job as stopped and never retries it. Each result goes
+::    to /result/[uid] as one %plot-update fact, then a kick: watch
+::    before poking. Jobs are never saved.
 ::
 /-  plot
-/+  default-agent, dbug
+/+  default-agent, dbug, build=plot-build, job=plot-job
+|%
++$  card  card:agent:gall
+::
+++  result
+  |=  [uid=@ta out=(each json (list located:plot))]
+  ^-  (list card)
+  =/  =path  /result/[uid]
+  :~  [%give %fact ~[path] %plot-update !>(`update:plot`[%result uid out])]
+      [%give %kick ~[path] ~]
+  ==
+::
+++  refused
+  |=  [uid=@ta text=@t]
+  ^-  (list card)
+  (result uid [%| ~[[/ 1 1 text]]])
+::
+++  wake
+  ::  a tick soon, if there is work and none is due
+  ::
+  |=  [now=@da run=jobs:plot]
+  ^-  [(list card) jobs:plot]
+  ?:  |(?=(^ timer.run) !(busy:job run))  [~ run]
+  =/  token  next-token.run
+  =/  when  (add now (div ~s1 100))
+  :-  ~[[%pass /tick/(scot %ud token) %arvo %b %wait when]]
+  run(next-token +(token), timer `[token when])
+::
+++  step
+  ::  one tick's work on the active job
+  ::
+  |=  [=bowl:gall limit=@dr run=jobs:plot]
+  ^-  [(list card) jobs:plot]
+  =.  run  (activate:job run)
+  =/  active  active.run
+  ?~  active  [~ run]
+  =/  =job:plot  job.u.active
+  =/  work  work.u.active
+  ?-    -.work
+      %reading  [~ run]
+  ::
+      %start
+    =/  got  ~>(%jinx.limit (prepare:build source.job))
+    ?:  ?=(%| -.got)  [(result uid.job got) run(active ~)]
+    =/  doc  p.got
+    ?~  deps.doc  [~ run(active `[job %ready doc ~])]
+    =/  root  /(scot %p our.bowl)/plot/(scot %da now.bowl)
+    =/  rev  ud:.^(cass:clay %cw root)
+    =/  token  next-token.run
+    =/  reads  (requests:build our.bowl rev doc)
+    =/  cards=(list card)
+      =/  i  0
+      |-  ^-  (list card)
+      ?~  reads  ~
+      :_  $(reads t.reads, i +(i))
+      [%pass /read/(scot %ud token)/(scot %ud i) %arvo %c %warp i.reads]
+    [cards run(next-token +(token), active `[job %reading doc token ~])]
+  ::
+      %ready
+    =/  out  ~>(%jinx.limit (run:build doc.work imports.work))
+    [(result uid.job out) run(active ~)]
+  ==
+::
+++  take-read
+  ::  one import from Clay; the last one makes the job ready
+  ::
+  |=  [token=@ud i=@ud reply=riot:clay run=jobs:plot]
+  ^-  [(list card) jobs:plot]
+  =/  active  active.run
+  ?~  active  [~ run]
+  =/  work  work.u.active
+  ?.  ?=(%reading -.work)  [~ run]
+  ?.  =(token token.work)  [~ run]
+  =/  uid  uid.job.u.active
+  ?.  (lth i (lent deps.doc.work))  [~ run]
+  =/  got  (import:build doc.work (snag i deps.doc.work) reply)
+  ?:  ?=(%| -.got)  [(result uid got) run(active ~)]
+  =.  got.work  (~(put by got.work) i p.got)
+  =/  count  (lent deps.doc.work)
+  ?.  =(count ~(wyt by got.work))
+    [~ run(active `[job.u.active work])]
+  =/  imports  (turn (gulf 0 (dec count)) ~(got by got.work))
+  [~ run(active `[job.u.active %ready doc.work imports])]
+::
+++  judge
+  ::  report the job an aborted tick ran: past the CPU limit when the
+  ::  tick ran at least that long, else out of memory or interrupted
+  ::
+  |=  [now=@da limit=@dr run=jobs:plot]
+  ^-  [(list card) jobs:plot]
+  =/  began  (fall aborted.run now)
+  =.  aborted.run  ~
+  =/  [who=(unit job:plot) next=jobs:plot]  (blame:job run)
+  ?~  who  [~ next]
+  =/  spent  (sub now (min now began))
+  =/  text=@t
+    ?:  (gte spent limit)
+      'stopped: the document ran past its CPU limit'
+    'stopped: the document ran out of memory or was interrupted'
+  [(result uid.u.who [%| ~[[path.source.u.who 1 1 text]]]) next]
+--
 %-  agent:dbug
-=|  state:plot
-=*  state  -
+=|  [saved=state:plot run=jobs:plot]
+=*  all  -
 ^-  agent:gall
 |_  =bowl:gall
 +*  this     .
     default  ~(. (default-agent this %n) bowl)
 ::
 ++  on-init  `this
-++  on-save  !>(state)
+++  on-save  !>(saved)
 ::
 ++  on-load
   ::  Unversioned: keep the old state when it still fits, else start empty.
+  ::  Jobs are never saved.
   ::
   |=  old-vase=vase
-  ^-  (quip card:agent:gall _this)
+  ^-  (quip card _this)
   =/  old=(unit state:plot)  (mole |.(!<(state:plot old-vase)))
-  `this(state (fall old *state:plot))
+  `this(saved (fall old *state:plot), run *jobs:plot)
 ::
-++  on-poke   on-poke:default
-++  on-watch  on-watch:default
+++  on-poke
+  |=  [=mark =vase]
+  ^-  (quip card _this)
+  ?>  =(src.bowl our.bowl)
+  =/  cmd=command:plot
+    ?+  mark  ~|(plot-bad-mark+mark !!)
+      %plot-command  !<(command:plot vase)
+      %noun          ;;(command:plot q.vase)
+    ==
+  ?+    -.cmd  ~|(plot-not-yet+-.cmd !!)
+      %run
+    =/  new=job:plot  [uid.cmd source.cmd now.bowl]
+    =/  got  (submit:job run new)
+    ?:  ?=(%| -.got)  [(refused uid.cmd p.got) this]
+    =/  [replaced=(list @ta) next=jobs:plot]  p.got
+    =/  gone=(list card)
+      (zing (turn replaced |=(u=@ta (refused u 'replaced by a newer run'))))
+    =/  [cards=(list card) last=jobs:plot]  (wake now.bowl next)
+    [(weld gone cards) this(run last)]
+  ::
+      %cancel
+    =/  [found=? next=jobs:plot]  (cancel:job run uid.cmd)
+    =/  [cards=(list card) last=jobs:plot]  (wake now.bowl next)
+    :_  this(run last)
+    ?.(found cards (weld (refused uid.cmd 'cancelled') cards))
+  ::
+      %settings
+    ?>  (valid-settings:job settings.cmd)
+    `this(settings.saved settings.cmd)
+  ==
+::
+++  on-watch
+  |=  =path
+  ^-  (quip card _this)
+  ?>  =(src.bowl our.bowl)
+  ?+  path  (on-watch:default path)
+    [%result @ ~]  `this
+  ==
+::
+++  on-arvo
+  ::  A tick wake does one step, or judges an abort; an error wake is the
+  ::  runtime reporting that the previous tick's event was aborted.
+  ::
+  |=  [=wire =sign-arvo]
+  ^-  (quip card _this)
+  ?+    wire  (on-arvo:default wire sign-arvo)
+      [%tick @ ~]
+    =/  timer  timer.run
+    ?~  timer  `this
+    ?.  =((scot %ud token.u.timer) i.t.wire)  `this
+    ?.  ?=([%behn %wake *] sign-arvo)  `this
+    =/  next=jobs:plot  run(timer ~)
+    ?^  error.sign-arvo
+      =.  aborted.next  `(fall aborted.next when.u.timer)
+      =/  [cards=(list card) last=jobs:plot]  (wake now.bowl next)
+      [cards this(run last)]
+    =/  limit  limit.settings.saved
+    =/  [done=(list card) stepped=jobs:plot]
+      ?^  aborted.next  (judge now.bowl limit next)
+      (step bowl limit next)
+    =/  [more=(list card) last=jobs:plot]  (wake now.bowl stepped)
+    [(weld done more) this(run last)]
+  ::
+      [%read @ @ ~]
+    ?.  ?=([%clay %writ *] sign-arvo)  `this
+    =/  token  (slav %ud i.t.wire)
+    =/  i  (slav %ud i.t.t.wire)
+    =/  [done=(list card) next=jobs:plot]  (take-read token i p.sign-arvo run)
+    =/  [more=(list card) last=jobs:plot]  (wake now.bowl next)
+    [(weld done more) this(run last)]
+  ==
+::
 ++  on-peek   on-peek:default
 ++  on-leave  on-leave:default
 ++  on-agent  on-agent:default
-++  on-arvo   on-arvo:default
 ++  on-fail   on-fail:default
 --

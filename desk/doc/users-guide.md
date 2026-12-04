@@ -2,9 +2,10 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-These are available as Hoon libraries through Unit 4. Chart constructors,
-the workbench editor and preview, document execution, downloads, and chart
-pokes and scries are not yet available.
+Through Unit 5, the agent also compiles and evaluates chart documents,
+returns figure JSON or diagnostics, and supports cancellation and CPU limits.
+Chart constructors, the workbench editor and preview, downloads, named-chart
+storage, and chart scries remain pending.
 
 ## Contents
 
@@ -67,8 +68,8 @@ plus a title and two axis labels:
 
 The five chart fields are traces, layout, configuration, frames, and display
 options. This example leaves the last three empty. `pipe:lib` applies its
-transforms in order. Evaluate this source with normal Hoon tooling until
-Plot's document runner is available.
+transforms in order. Submit this source through the agent's `%run` command
+to get figure JSON; the browser Run control is still pending.
 See [Documents](reference/documents.md).
 
 ## Choosing a chart
@@ -127,13 +128,25 @@ JSON download control yet. See [Output](reference/output.md).
 
 ## Pokes and scries
 
-There is no chart command mark, result subscription, or chart scry path yet.
-A valid chart noun cannot currently be submitted to `%plot` for rendering
-or storage. Its state holds an empty chart map and default settings.
+The local `%plot` agent accepts `%run`, `%cancel`, and `%settings` through
+noun `%plot-command` pokes. To run a document:
 
-The planned API will run chart documents and manage named charts. Its
-commands and result-delivery contract are separate from the implemented
-chart molds. See [Gall API](reference/gall-api.md).
+1. Subscribe to `/result/[uid]` and wait for the watch acknowledgement.
+2. Submit `%run` with that request identifier, a document path, and its text.
+3. Receive one `%plot-update` fact containing figure JSON or diagnostics;
+   the subscription then closes with a kick.
+
+The path identifies the document; submitting text does not save a file.
+Use a new identifier for each run. The runner accepts up to 256 KiB of
+source and 8 MiB of figure JSON. Its CPU limit defaults to five seconds and
+can be set from one second to one minute. A newer run replaces queued runs
+for the same document path. `%cancel` removes a matching job when the agent
+processes the command; jobs do not survive an agent reload.
+
+Imports come from the `%plot` desk at a pinned revision. Documents cannot
+scry ship data. Named-chart storage and chart scries remain pending. See
+[Documents](reference/documents.md) and [Gall API](reference/gall-api.md)
+for payloads, settings, queue behavior, and errors.
 
 ## Displaying and saving
 
@@ -158,8 +171,12 @@ from the desk but is not yet connected to the Preview pane. See
 | Earlier style settings disappear | A `set-` arm replaces its target; `with-` merges nested objects, but replaces arrays. |
 | Decoded chart differs from its input noun | Attributes are sorted, data forms are normalized, and display options are excluded from figure JSON. |
 | `%box` does not fit `trace:plot` | The Plot tag is `%box-plot`; renderer type names can differ. |
-| Chart poke or scry fails | Chart API marks and paths are not implemented. |
-| A large type error is slow to print | Check the smaller trace or style object first; full chart/layout type reports can be very large. |
+| Run poke acknowledged, but no figure arrives | Watch `/result/[uid]` before poking; results arrive as facts, not poke acknowledgements. |
+| Document fails to compile or evaluate | Read the returned path, row, column, and text; row 1, column 1 can be a fallback. |
+| Document cannot read ship data | Scries are blocked; supply data in the source. |
+| Run stops at its CPU limit | Reduce the work or set an appropriate limit within 1–60 seconds. |
+| Named-chart poke or scry fails | Named-chart commands and scry paths remain pending. |
+| A large type error is slow to print outside the runner | Check smaller trace or style objects; the runner suppresses full expected/actual type renderings. |
 
 ## Further reading
 
