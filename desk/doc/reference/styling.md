@@ -2,7 +2,7 @@
 
 Supply sparse attribute lists directly, or apply core transforms after
 importing `/+  lib=plot`. The core merges styles on the ship before the
-serializer prepares figure JSON. The app preview remains pending.
+serializer prepares figure JSON for the workbench Preview pane.
 
 ## Contents
 
@@ -66,7 +66,7 @@ supplied through `with-layout:lib`. Axis ranges and scales belong to
 `with-config:lib` merges `config:plot` settings; `set-config:lib` replaces
 all of them. `%responsive` and `%static-plot` take booleans; `%scroll-zoom`
 takes a list of allowed flags. Configuration is included in figure JSON,
-though it is not yet consumed by the app preview.
+and is consumed by the workbench preview.
 
 ## Merging and replacing
 
@@ -108,7 +108,9 @@ For example, apply `(with-template:lib plotly:templates:lib)` in a pipeline.
 The template is serialized under `layout.template`; the renderer resolves
 its defaults. `with-template` replaces the existing template rather than
 merging its contents. No template is attached automatically to a manually
-constructed chart.
+constructed chart by the core library. The workbench adds the `plotly`
+template in light mode or `dark` in dark mode only when `layout.template`
+is absent. An explicit document template is preserved across theme changes.
 
 `plotly:colorways:templates:lib` and `fslab:colorways:templates:lib` return
 `(list color:plot)` palettes. Use one in a layout `%colorway` attribute.

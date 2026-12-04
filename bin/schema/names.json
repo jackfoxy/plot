@@ -138,7 +138,10 @@
     "dependency",
     "prepared",
     "work",
-    "jobs"
+    "jobs",
+    "theme",
+    "run-request",
+    "workbench"
   ],
   "keyTags": {
     "uid": "uid"

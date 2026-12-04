@@ -292,6 +292,29 @@
       legend-group-title=(unit title)
   ==
 ::
++|  %web
+::
++$  theme
+  ::  the workbench theme a figure is completed for
+  ::
+  ?(%light %dark)
+::
++$  run-request
+  ::  an open POST /apps/plot/run: the Eyre request its result answers,
+  ::  the document tab it runs, and the theme to merge
+  ::
+  [eyre-id=@ta tab=@t =theme]
+::
++$  workbench
+  ::  %plot-web's transient state, never saved. runs: open run requests
+  ::  by uid; active: the tab the browser last showed; shown: each tab's
+  ::  last good figure, unthemed, newest first
+  ::
+  $:  runs=(map @ta run-request)
+      active=(unit @t)
+      shown=(list [tab=@t figure=json])
+  ==
+::
 ::  ---- translated: everything below is written by bin/schema/translate.mjs
 ::  from the vendored F# sources, the pinned schema and names.json. Edit
 ::  those and re-run it; do not edit below this line.

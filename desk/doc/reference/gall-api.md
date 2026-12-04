@@ -1,8 +1,10 @@
 # Gall API
 
 `%plot` evaluates chart documents through `%run`, cancels jobs through
-`%cancel`, and accepts `%settings`. Results arrive on `/result/[uid]`.
-Named-chart storage, chart-list subscriptions, and chart scries remain pending.
+`%cancel`, and accepts `%settings`. Results arrive on `/result/[uid]`;
+`/x/settings` returns saved settings. `%plot-web` provides the workbench
+HTTP API. Named-chart storage, chart-list subscriptions, and chart scries
+remain pending.
 
 ## Contents
 
@@ -10,22 +12,27 @@ Named-chart storage, chart-list subscriptions, and chart scries remain pending.
 - [Commands](#commands)
 - [Results](#results)
 - [Settings](#settings)
+- [Workbench HTTP API](#workbench-http-api)
 - [Queue and cancellation](#queue-and-cancellation)
 - [Errors](#errors)
 - [Pending named-chart API](#pending-named-chart-api)
 
 ## Current interface
 
-Two agents run from the `%plot` desk. `%plot-web` owns `/apps/plot`: Eyre
-serves its static assets from its response cache, authentication required,
-and its only poke is `%handle-http-request`. The `/http-response/...` watch
-belongs to that HTTP integration, not to chart result delivery.
+Two agents run from the `%plot` desk. `%plot-web` owns `/apps/plot` and
+requires an authenticated ship session. It builds the page for each GET
+with current settings; the page is not cached. Other static assets use
+Eyre's response cache. `doc.toc` is served separately with its documentation
+hash. Its Gall poke is `%handle-http-request`, dispatching the HTTP routes
+below. The `/http-response/...` watch belongs to HTTP integration, not to
+chart result delivery.
 
 `%plot` binds no HTTP routes. Its commands and result subscriptions accept
 only callers on the local ship. Pokes use `%plot-command`; `%noun` is also
 accepted when its payload fits `command:plot`. Both `%plot-command` and
 `%plot-update` marks exist, with noun conversion only; JSON conversion is
-not implemented.
+not implemented. The web routes use their own JSON request/reply shapes;
+they do not add JSON conversion to these Gall marks.
 
 Saved state is an empty named-chart map and settings. It is unversioned:
 loading retains a saved value when it fits the current mold, otherwise
@@ -68,15 +75,20 @@ A poke acknowledgement is not the evaluation result. Queue refusal,
 replacement, and cancellation are also delivered as failure results.
 Results are not retained for replay: subscribe before submitting, and do
 not automatically resubscribe after the terminal kick. A successful run
-returns a figure without storing a named chart or creating a preview.
+returns a figure without storing a named chart. When called through the
+workbench, `%plot-web` prepares that figure for Preview.
 
 ## Settings
+
+Scry `%plot` at `/x/settings` to read the current `settings:plot` noun.
+The response cage uses the `%noun` mark. The page uses this read to show
+current settings when it is built. There is no settings-change subscription.
 
 `settings:plot` has four fields in this order:
 
 | Field | Mold | Default | Current effect |
 |---|---|---|---|
-| `auto-run` | `?` | `|` | Stored; automatic workbench runs are pending |
+| `auto-run` | `?` | `|` | Enables workbench runs after editor changes |
 | `limit` | `@dr` | `~s5` | CPU limit; accepted range `~s1` through `~m1`, inclusive |
 | `remote-tiles` | `?` | `|` | Stored for future map network controls |
 | `remote-symbols` | `?` | `|` | Stored for future map network controls |
@@ -87,6 +99,86 @@ limits fail the poke. Settings changes use the poke acknowledgement and
 have no result subscription. The limit applies to the runner's parse step
 and its compile/evaluate/encode step; it is not a total wall-clock deadline
 for queueing and import reads.
+
+## Workbench HTTP API
+
+All five routes are POSTs under `/apps/plot`, served by `%plot-web` with an
+authenticated local ship session. Send JSON with
+`Content-Type: application/json`. These routes support the browser workflow;
+the noun Gall protocol above remains available to other local agents.
+
+| Route | Request fields | Effect |
+|---|---|---|
+| `/files` | urui file request: `op` and its operation fields | Browse, load, save, or delete `.hoon` documents under `/charts` in `%plot` |
+| `/run` | `tab`, `path`, `text`, `theme` | Evaluate editor text and hold the response until completion or closure |
+| `/cancel` | `tab` | Close outstanding runs for that tab and send `%cancel` to `%plot` |
+| `/figure` | `tab`, `theme` | Mark the tab shown and return its last good figure, themed, or null |
+| `/settings` | `autoRun`, `limit`, `remoteTiles`, `remoteSymbols` | Save settings; respond after `%plot` acknowledges the poke |
+
+`tab` is the document tab identifier, and `theme` is `"light"` or `"dark"`.
+For `/run`, `text` is the full source string and `path` is either null for
+a draft or an array of path segments relative to `/charts`, ending in
+`"hoon"`. For example, `["temperature", "hoon"]` identifies
+`/charts/temperature/hoon`. Drafts use `/draft/[tab]/hoon` for diagnostics
+and queue replacement. Running does not save the source.
+
+`/settings` takes three booleans and a whole-number `limit` in seconds,
+from 1 to 60. For example:
+
+```json
+{"autoRun": false, "limit": 5, "remoteTiles": false, "remoteSymbols": false}
+```
+
+A successful settings response is `{"status":"ok","message":"Saved"}`.
+Invalid request fields or refused settings return HTTP 400; unauthenticated
+requests return 403. An evaluation failure is a run reply with
+`status: "error"`, normally HTTP 200, so callers must check the reply body.
+
+### Run replies and preview state
+
+| Reply fields | Meaning |
+|---|---|
+| `status: "ok"`, `message`, `figure` | Successful run; figure is ready to render |
+| `status: "error"`, `message`, `diagnostic` | Failure; diagnostic is null or `{line, column, message}` |
+| `status: "cancelled"`, `message` | Cancelled run |
+| `status: "stale"` | Superseded run or a result for a tab no longer shown; do not apply it |
+
+Diagnostic coordinates are 1-based. The message contains the errors as
+text; the diagnostic contains the first located error. The browser keeps
+the last good figure when a run fails.
+
+`/run` stays open until a result, a newer run for the same tab, cancellation,
+client disconnect, or a five-minute timeout. `%plot-web` handles the Gall
+subscription and request identifier. Starting a newer run cancels the old
+open run for that tab and answers it `stale`; a result for an inactive tab
+is also answered `stale`. This filtering happens on the ship. The HTTP
+timeout is separate from the evaluation CPU limit.
+
+`/figure` replies with `figure` and `message` fields: a themed figure with
+`"Ready"`, or null with `"No chart"`. It does not evaluate the document.
+The web agent retains one last successful figure for each of up to 16 tabs,
+including successful results received while a tab is inactive. Tab switches,
+theme changes, and page reloads can reuse those figures. The cache is
+transient and is cleared when `%plot-web` reloads.
+
+When a figure has no `layout.template`, the ship supplies the `plotly`
+template in light mode or `dark` in dark mode. An explicit document template
+is left intact. Preview rendering and resizing happen in the browser.
+
+### Document files
+
+`/files` uses the urui file protocol and the `chart` store. `browse` takes
+`scope`; `load` takes `path`; `save` takes `path` and `text`, with optional
+`base` and `overwrite`; `delete` takes `path` and optional `base`. `base`
+is the prior content hash string, or null/absent when none is supplied;
+`overwrite` is a boolean, default false. Paths are arrays relative to
+`/charts`, with the mark as the last segment; the root browse scope is `[]`.
+Saved Hoon source is stored as a cord in Clay.
+
+The file service validates paths and checks saved content after Clay writes.
+Existing-file and changed-file conflicts use HTTP 409 and are handled by
+urui's save/overwrite dialogs. File persistence is separate from the web
+agent's transient figure cache and the pending named-chart API.
 
 ## Queue and cancellation
 

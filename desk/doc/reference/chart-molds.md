@@ -2,7 +2,8 @@
 
 `sur/plot.hoon` defines the chart and its components. These molds can be used
 to construct chart values, apply core transforms, and encode figure JSON.
-The app preview remains pending.
+The workbench evaluates chart documents and renders their encoded figures
+in Preview.
 
 ## Contents
 

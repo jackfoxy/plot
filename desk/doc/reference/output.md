@@ -97,16 +97,18 @@ not needed. Neither operation creates a download control.
 | PNG | Export a rendered preview in the browser | Pending |
 | SVG | Export a rendered preview in the browser | Pending |
 
-The full plotly.js runtime is served at `/apps/plot/plotly.js`. Figures
-produced by the serializer have rendered in development checks, but the
-app's Preview pane is not yet connected. See [Display options](display-options.md)
-and [Image export](image-export.md).
+The full plotly.js runtime is served at `/apps/plot/plotly.js` and renders
+the workbench Preview pane. The web agent supplies a theme when the document
+has not chosen a template and preserves the last good figure on errors.
+See [Display options](display-options.md) and [Image export](image-export.md).
 
 ## Keeping editable input
 
 Keep chart source for future edits and to preserve display options. Figure
 JSON is renderer interchange data; images do not preserve chart data or
-interaction. Document storage and named-chart storage are both pending.
+interaction. Save document source as `.hoon` files under `/charts` in the
+`%plot` desk. Named-chart storage remains pending; the transient preview
+cache is not a substitute for saving source.
 See [Gall API](gall-api.md) for submitting source and receiving a figure.
 Named-chart storage and retrieval endpoints remain pending.
 

@@ -1,7 +1,7 @@
 # Bar and Column Charts
 
 Both orientations use `bar:plot`. Trace and grouping settings can be
-composed and encoded now; convenience constructors and the app preview
+composed, encoded, and previewed in the workbench. Convenience constructors
 remain pending.
 
 ## Contents
@@ -48,7 +48,7 @@ and positive contributions, choose a stacking mode appropriate to that data.
 
 `%bar-norm` selects normalization; `%bar-gap` and `%bar-group-gap` control
 spacing. The serializer passes these attributes to the renderer in figure JSON.
-The app preview is not yet connected. Missing observations remain distinct
+The workbench preview renders the resulting figure. Missing observations remain distinct
 from zero contributions.
 
 ## Bars and histograms

@@ -83,7 +83,8 @@ For example, this complete chart source produces two Cartesian panels:
 
 The independent panels use `x`/`y` and `x2`/`y2`. The helper adds
 `layout.grid` and title annotations. Encode the result with `en-chart:pj`
-after importing `/+  pj=plot-json`; the app preview is still pending.
+after importing `/+  pj=plot-json`, or run the document in the workbench
+to display it in Preview.
 
 `grid-options:plot` has four fields:
 
@@ -132,7 +133,7 @@ A basic grid description is:
 Direct grid settings describe arrangement; they do not supply traces.
 `with-layout-grid:lib` merges those settings without moving traces. Use
 `grid:lib` for automatic assignments, or set the trace references yourself.
-General layout validation and the app preview remain pending.
+The workbench renders the result; general layout validation remains pending.
 
 ## Choosing an arrangement
 

@@ -203,7 +203,13 @@
     [(weld done more) this(run last)]
   ==
 ::
-++  on-peek   on-peek:default
+++  on-peek
+  |=  =path
+  ^-  (unit (unit cage))
+  ?+  path  (on-peek:default path)
+    [%x %settings ~]  ``noun+!>(settings.saved)
+  ==
+::
 ++  on-leave  on-leave:default
 ++  on-agent  on-agent:default
 ++  on-fail   on-fail:default

@@ -1,15 +1,16 @@
 # Chart Documents
 
 The document runner compiles Hoon source on the ship, checks its chart
-product, and returns figure JSON through the Gall API. The browser document
-editor, Run/Cancel controls, and preview remain pending.
+product, and returns figure JSON through the Gall API. The workbench opens,
+edits, saves, runs, and previews these documents, with Run/Cancel controls
+and editor diagnostics.
 
 ## Contents
 
 - [Chart source](#chart-source)
 - [Running a document](#running-a-document)
 - [Limits and jobs](#limits-and-jobs)
-- [Pending workbench](#pending-workbench)
+- [Workbench](#workbench)
 - [Checking chart input](#checking-chart-input)
 
 ## Chart source
@@ -45,7 +46,9 @@ decoding. Molds remain in `/-  plot`; there is no `sur/plotly.hoon`. See
 
 ## Running a document
 
-Subscribe to `/result/[uid]` before submitting `%run` to `%plot`. Supply
+In the workbench, select **Run** or press **Ctrl-Enter** to evaluate the
+current editor text. For a direct Gall call, subscribe to `/result/[uid]`
+before submitting `%run` to `%plot`. Supply
 both the source text and a path identifying the document; the runner does
 not read or save the document at that path. See [Gall API](gall-api.md) for
 payloads and the fact-then-kick result protocol.
@@ -78,12 +81,32 @@ Cancellation takes effect when the agent can process the poke. An aborted
 job is reported and removed, never retried automatically. Jobs are transient
 and do not resume after an agent reload.
 
-## Pending workbench
+## Workbench
 
-The browser's Documents, Chart, and Preview panes are still empty. Clay-backed
-document editing and saving, Run/Cancel controls, automatic runs, settings
-controls, and rendering the returned figure are workbench work still to come.
-The agent API can evaluate a document now without that browser integration.
+Open `/apps/plot`. Documents lists `.hoon` files under `/charts` in the
+`%plot` desk. The Chart pane uses urui's `chart` document store and Hoon
+editor; new documents contain a starter temperature chart. Open, Save,
+Save As, and Copy operate on source documents. Saving writes to Clay;
+running uses current editor text without saving it. File conflicts are
+reported through urui's dialogs.
+
+Run sends the source for evaluation and displays the returned figure in
+Preview. Cancel stops the outstanding request when the agent can process
+it. Errors show diagnostic text and the first located error in the editor,
+while keeping the last good figure. The ship rejects superseded or
+inactive-tab results as `stale`, so they do not overwrite the current view.
+
+Settings offers auto-run after edits, a CPU limit of 1–60 whole seconds,
+and stored remote tile/symbol preferences for future map support. The page
+is built per GET with current settings. Figure templates are selected on
+the ship: `plotly` for light mode or `dark` for dark mode, unless the document
+already supplies a template.
+
+The web agent retains one last good figure for each of up to 16 tabs. Tab
+switches, theme changes, and page reloads can redraw those figures without
+rerunning. This is transient preview state, cleared on agent reload;
+keep source files for persistence. See [Gall API](gall-api.md) for the
+workbench HTTP routes.
 
 ## Checking chart input
 

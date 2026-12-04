@@ -2,9 +2,9 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 5, the agent also compiles and evaluates chart documents,
-returns figure JSON or diagnostics, and supports cancellation and CPU limits.
-Chart constructors, the workbench editor and preview, downloads, named-chart
+Through Unit 6, the workbench opens, edits, runs, saves, and previews Hoon
+chart documents, with diagnostics, cancellation, auto-run, and CPU limits.
+Convenience chart constructors, dedicated chart downloads, named-chart
 storage, and chart scries remain pending.
 
 ## Contents
@@ -26,11 +26,23 @@ Import `sur/plot.hoon` with `/-  plot` for the molds and `lib/plot.hoon`
 with `/+  lib=plot` for transforms. Build traces from attribute lists, then
 apply transforms to the chart. The chart noun does not display itself.
 
-Sign in to your ship and open `/apps/plot` for the current browser interface.
-Documents, Chart, and Preview are empty panes. Help is configured to load
-this desk's documentation through `/docs/d/plot/` when the docs viewer is
-available; About content is provided as a fallback. Run, saving, and chart
-preview are not wired up yet.
+Sign in to your ship and open `/apps/plot`.
+
+1. Create a new chart from the Chart pane or open a saved document from
+   Documents. New charts start with a temperature example.
+2. Edit the Hoon source, then select **Run** or press **Ctrl-Enter**.
+   The figure appears in Preview; errors show text and an editor diagnostic.
+3. Use **Save** (**Ctrl-S**) or **Save As** (**Ctrl-Shift-S**) to keep the
+   source as a `.hoon` file under `/charts` in the `%plot` desk.
+
+Run evaluates the current editor text without saving it. **Cancel** stops
+an outstanding run when the agent can process the request. An error keeps
+the last successful preview. Settings (**F2**) offers auto-run after edits,
+a CPU limit in whole seconds from 1 to 60, and map network preferences.
+The map preferences are stored for future map support.
+
+Help (**F1**) loads this desk's documentation through `/docs/d/plot/` when
+the docs viewer is available, with About content as a fallback.
 
 ## Your first chart
 
@@ -68,8 +80,8 @@ plus a title and two axis labels:
 
 The five chart fields are traces, layout, configuration, frames, and display
 options. This example leaves the last three empty. `pipe:lib` applies its
-transforms in order. Submit this source through the agent's `%run` command
-to get figure JSON; the browser Run control is still pending.
+transforms in order. Paste the source into a chart document and select
+**Run**, or submit it through the agent's `%run` command to get figure JSON.
 See [Documents](reference/documents.md).
 
 ## Choosing a chart
@@ -154,16 +166,25 @@ The chart's `display` field accepts document titles, descriptions, and runtime
 reference choices. These settings are implemented as data; HTML generation
 is pending. See [Display options](reference/display-options.md).
 
-Figure JSON can be produced by the library now. Download controls for JSON,
-standalone HTML, PNG, and SVG are pending. The plotly.js runtime is served
-from the desk but is not yet connected to the Preview pane. See
-[Output](reference/output.md) and [Image export](reference/image-export.md).
+Preview renders the returned figure with the desk's plotly.js runtime and
+resizes with its pane. Unless the document specifies a template, the ship
+adds the `plotly` template in light mode or `dark` in dark mode. Explicit
+document templates take precedence over the workbench theme.
+
+Tab switches, theme changes, and page reloads can redraw the last good
+figure without rerunning. The agent keeps one figure per tab for up to 16
+tabs; this cache is lost on agent reload. Save the document source for
+lasting edits. Named-chart storage and dedicated JSON, standalone HTML,
+PNG, and SVG download controls remain pending. See [Output](reference/output.md)
+and [Image export](reference/image-export.md).
 
 ## Troubleshooting
 
 | Symptom | Action or explanation |
 |---|---|
-| Empty panes or no Run control | Expected; chart editing and rendering are pending. |
+| Preview says No chart | Open or create a document and select Run; the tab has no cached successful figure. |
+| Preview stays unchanged after an error | The last good figure is kept; fix the reported source location and run again. |
+| Changing theme does not change the chart | A template explicitly set by the document takes precedence. |
 | Help cannot load the reference | The docs viewer must serve `/docs/d/plot/`. |
 | `%linez` or another unknown enum fails to type-check | Use a supported value, such as `%lines` in a scatter `%mode`. |
 | `point:lib` cannot be found | Constructors are pending; use a `%scatter` trace with `%mode ~[%markers]`. |

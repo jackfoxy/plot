@@ -2,7 +2,8 @@
 
 Plot defines 47 trace variants. The tables below describe available molds,
 the molds used to build charts. The serializer can encode them for
-plotly.js; convenience constructors and the app preview remain pending.
+plotly.js, and the workbench previews evaluated documents. Convenience
+constructors remain pending.
 
 ## Contents
 

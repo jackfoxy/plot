@@ -1,9 +1,9 @@
 # Image Export
 
-PNG and SVG downloads are planned from the browser preview. There is no
-connected preview, export control, or image-producing agent action yet.
-The vendored renderer is served, and figure JSON encoding is available
-as a library operation.
+The Preview pane renders charts with the vendored plotly.js runtime.
+Dedicated Plot PNG/SVG download controls and image-producing agent actions
+remain pending. Renderer modebar behavior is separate from those planned
+controls; figure JSON encoding is available as a library operation.
 
 ## Contents
 

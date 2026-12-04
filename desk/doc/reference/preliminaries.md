@@ -1,8 +1,8 @@
 # Preliminaries
 
-Units 1–5 are complete: the chart data model, serializer, core library,
-and document runner are available. The workbench chart workflow,
-named-chart storage, and downloads remain pending.
+Units 1–6 are complete: the chart data model, serializer, core library,
+document runner, and workbench are available. Convenience constructors,
+named-chart storage, data import, and dedicated chart downloads remain pending.
 
 ## Contents
 
@@ -21,17 +21,18 @@ named-chart storage, and downloads remain pending.
 | Chart JSON encoder and decoder | Implemented in `lib/plot-json.hoon` |
 | Chart constructors | Pending |
 | Document evaluation, queue, cancellation, CPU limits, diagnostics | Implemented in `lib/plot-build.hoon` and `lib/plot-job.hoon` |
-| `%run`, `%cancel`, `%settings`, `/result/[uid]` | Implemented in `%plot`; noun command/update marks |
+| `%run`, `%cancel`, `%settings`, `/result/[uid]`, `/x/settings` | Implemented in `%plot`; noun command/update marks and settings scry |
 | Named-chart commands, scries, and subscriptions | Pending |
-| Workbench preview, downloads, chart storage, data import | Pending |
-| Browser page and Help documentation integration | Implemented; chart panes remain empty |
+| Workbench editor, document file API, Run/Cancel, preview, settings | Implemented through `%plot-web` and urui |
+| Dedicated chart downloads, named-chart storage, data import | Pending |
+| Browser page and Help documentation integration | Implemented; page built per GET with current settings |
 
 The schema baseline is plotly.js 4.3.1. The schema and source material used
 for translation are in `bin/schema/`. The plotly.js 4.3.1 runtime is served
-at `/apps/plot/plotly.js`, but no pane uses it yet. The mapping table does not
-itself encode or render charts; `lib/plot-json.hoon` uses it to encode and
-decode figures. Library-produced figures have been rendered with the
-vendored runtime in development checks; the app preview remains unwired.
+at `/apps/plot/plotly.js` and renders the Preview pane with `Plotly.react`.
+The mapping table does not itself encode or render charts;
+`lib/plot-json.hoon` uses it to encode and decode figures. The ship prepares
+the preview theme and diagnostics before sending them to the browser.
 
 ## Chart definitions
 
@@ -61,7 +62,9 @@ It bypasses the typed attribute cases; it does not add renderer support.
 The application is in development with unversioned saved state: a chart
 map and settings. Named-chart storage remains pending; settings can be
 changed through `%settings`. Evaluation jobs are transient and cleared on
-reload. There is no chart migration or upgrade-compatibility contract. The
+agent reload. Saved document source lives in Clay; the browser can redraw
+cached figures after a page reload while `%plot-web` remains running.
+There is no chart migration or upgrade-compatibility contract. The
 `%plot-web` agent serves the browser page; `%plot` holds state and serves
 nothing over HTTP.
 
