@@ -146,7 +146,8 @@
     "box-stat",
     "argb",
     "chart-summary",
-    "hold"
+    "hold",
+    "output"
   ],
   "keyTags": {
     "uid": "uid"

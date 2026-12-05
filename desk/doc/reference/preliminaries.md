@@ -1,10 +1,11 @@
 # Preliminaries
 
-Units 1–10 are complete: the chart data model, serializer, core library,
+Units 1–11 are complete: the chart data model, serializer, core library,
 document runner, workbench, 42 Plotly.NET constructors plus `quiver`, and
 supported ship-side statistics are available. Named figures can be stored,
-updated, watched, and previewed live. Further constructors, data import,
-and dedicated chart downloads remain pending.
+updated, watched, and previewed live. JSON, HTML, PNG, and SVG downloads
+and Sail HTML builders are available. Further constructors and data import
+remain pending.
 
 ## Contents
 
@@ -27,7 +28,9 @@ and dedicated chart downloads remain pending.
 | `%run`, `%cancel`, `%settings`, `/result/[uid]`, `/x/settings` | Implemented in `%plot`; noun command/update marks and settings scry |
 | Named-chart commands, scries, and subscriptions | Implemented with revisions and caps; `%plot-update` grows JSON |
 | Workbench editor, document file API, Run/Cancel, preview, settings | Implemented through `%plot-web` and urui; Named charts view previews published figures live and read-only |
-| Dedicated chart downloads and data import | Pending |
+| JSON and HTML downloads | Ship-built GET routes; `lib/plot-sail.hoon` builds fragments/pages and selects a covering renderer bundle |
+| PNG and SVG downloads | Preview buttons export the rendered chart in the browser |
+| Data import | Pending |
 | Browser page and Help documentation integration | Implemented; page built per GET with current settings |
 
 The schema baseline is plotly.js 4.3.1. The schema and source material used

@@ -175,7 +175,7 @@
 ++  result-pane
   ^-  pane:urui
   :*  %result  'result-pane'  'Preview'  %read-only  ~
-      :~  (pinned %head [%heading `'Preview' `'preview-status' ~])
+      :~  (pinned %head [%heading `'Preview' `'preview-status' export-controls])
           %+  pinned  %tabs
           [%tabs ~[[%main 'Preview' %fixed ~ ~[[%figure 'Figure']] ~ | |]]]
           %+  pinned  %body
@@ -184,6 +184,17 @@
               ;div#plot-preview;
           ==
       ==
+  ==
+::
+++  export-controls
+  ::  downloads of the chart shown: files built on the ship, images
+  ::  drawn by plotly in the browser
+  ::
+  ^-  marl
+  :~  ;button#plot-export-json(type "button", title "Figure JSON"): JSON
+      ;button#plot-export-html(type "button", title "Standalone page"): HTML
+      ;button#plot-export-png(type "button", title "PNG image"): PNG
+      ;button#plot-export-svg(type "button", title "SVG image"): SVG
   ==
 ::
 ++  settings-fields
@@ -437,13 +448,13 @@
   ::  a run's answer: the themed figure, or every error as text and the
   ::  first located one as the editor's diagnostic
   ::
-  |=  [out=(each json (list located:plot)) =theme:plot]
+  |=  [out=(each output:plot (list located:plot)) =theme:plot]
   ^-  json
   ?:  ?=(%& -.out)
     %-  pairs:enjs:format
     :~  status+s+'ok'
         message+s+'Done'
-        figure+(themed p.out theme)
+        figure+(themed figure.p.out theme)
     ==
   =/  errors=(list located:plot)  p.out
   =/  first=(list located:plot)  (skip errors |=(e=located:plot =(/ path.e)))
@@ -477,12 +488,12 @@
 ++  figure-reply
   ::  a tab's last good figure, themed, or null
   ::
-  |=  [shown=(list [tab=@t figure=json]) tab=@t =theme:plot]
+  |=  [shown=(list [tab=@t =output:plot name=@t]) tab=@t =theme:plot]
   ^-  json
   =/  hit  (skim shown |=([t=@t *] =(t tab)))
   %-  pairs:enjs:format
   ?~  hit  ~[figure+~ message+s+'No chart']
-  ~[figure+(themed figure.i.hit theme) message+s+'Ready']
+  ~[figure+(themed figure.output.i.hit theme) message+s+'Ready']
 ::
 ++  list-reply
   ::  the named-chart listing, as Sail, and the change it reflects
@@ -545,10 +556,14 @@
 ++  remember
   ::  keep a tab's last good figure, newest first, at most +shown-max
   ::
-  |=  [shown=(list [tab=@t figure=json]) tab=@t figure=json]
-  ^-  (list [tab=@t figure=json])
-  =/  kept=(list [tab=@t figure=json])
-    [[tab figure] (skip shown |=([t=@t *] =(t tab)))]
+  |=  $:  shown=(list [tab=@t =output:plot name=@t])
+          tab=@t
+          =output:plot
+          name=@t
+      ==
+  ^-  (list [tab=@t =output:plot name=@t])
+  =/  kept=(list [tab=@t =output:plot name=@t])
+    [[tab output name] (skip shown |=([t=@t *] =(t tab)))]
   (scag shown-max kept)
 ::
 ++  themed

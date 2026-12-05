@@ -1,8 +1,9 @@
 # Display Options
 
 The `display` field of `chart:plot` is a list of `display-option:plot` values.
-These options and their core transforms are implemented; standalone HTML
-generation is pending. Figure JSON excludes the display field.
+`page:plot-sail` uses these options for standalone HTML, including the
+workbench's **HTML** download. Figure JSON excludes the display field;
+document-run results carry it separately in `output:plot`.
 
 ## Contents
 
@@ -34,16 +35,18 @@ appends to it. These markup helpers take `marl`.
 
 ## Renderer reference
 
-| Value | Intended use |
+| Value | Behavior |
 |---|---|
-| `%link` | Reference a separately served renderer |
-| `%inline` | Include the renderer in the generated document |
-| `%none` | Leave runtime provision to the containing page |
+| `%link` | Load `/apps/plot/plotly/<bundle>.js` from the ship |
+| `%inline` | Embed the selected renderer; default when the option is absent |
+| `%none` | Omit the renderer script; provide plotly.js before initialization |
 
-Only the choices are defined. The HTML builder, resource URL, and embedded
-bundle are not implemented. The full plotly.js 4.3.1 runtime is served at
-`/apps/plot/plotly.js`; geographic charts additionally need the geo-assets
-file, which is not bundled yet.
+The export selects the smallest vendored bundle covering the figure and
+its frames, or `full` if no partial covers them. The Preview pane continues
+to use the full runtime at `/apps/plot/plotly.js`. Inline HTML includes the
+renderer and figure, but does not embed other resources referenced by
+custom markup or chart data. Linked HTML needs access to the ship's runtime
+URL; it is not a portable offline file.
 
 ## Document and chart titles
 
@@ -53,8 +56,16 @@ outside the plotted region.
 
 ## Producing HTML
 
-Display options do not produce a document by themselves. The intended
-implementation will prepare HTML on the ship and deliver it for download.
-See [Output](output.md).
+Use **HTML** in Preview to download a page built on the ship from the last
+successful document output. It retains that run's display options; run
+again after changing them. Named charts have no display list and use page
+defaults. Display options do not change the workbench page itself.
+
+For library use, import `/+  sail=plot-sail` and call
+`(page:sail figure display [name js])` with the renderer bundle's name and
+source text. The page includes the chart followed by its description.
+An omitted charset defaults to `utf-8`; an omitted document title is empty.
+The last option of each tag wins. See [Output](output.md#html-builders) for
+fragments, initialization, and bundle selection.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

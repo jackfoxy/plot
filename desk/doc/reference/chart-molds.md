@@ -11,6 +11,7 @@ in Preview.
 - [Traces](#traces)
 - [Layout and configuration](#layout-and-configuration)
 - [Templates](#templates)
+- [Run output](#run-output)
 - [Named-chart entries](#named-chart-entries)
 - [Frames](#frames)
 
@@ -64,6 +65,15 @@ It supplies default trace styles and layout settings to the renderer through
 figure JSON; it does not rewrite the chart's traces or flatten those defaults
 into its layout. `with-template` replaces an earlier template value.
 Eight supplied templates are described in [Styling](styling.md).
+
+## Run output
+
+A successful document evaluation returns `output:plot`:
+`[figure=json display=(list display-option:plot)]`. The figure contains the
+completed chart's renderer data; display options are retained separately
+for standalone HTML. The noun `%result` carries this output, while JSON
+result conversion exposes only its figure. See [Gall API](gall-api.md#results)
+and [Output](output.md).
 
 ## Named-chart entries
 

@@ -2,15 +2,18 @@
 
 `lib/plot-json.hoon` encodes and decodes plotly.js figure JSON. The document
 runner completes supported statistics before returning encoded figures
-through `%plot` result subscriptions.
-HTML builders, download routes, and browser image exports remain pending.
+and display options through `%plot` result subscriptions. The workbench
+downloads JSON and HTML prepared on the ship, and PNG/SVG images from the
+rendered preview. `lib/plot-sail.hoon` builds HTML fragments and pages.
 
 ## Contents
 
 - [Encoding](#encoding)
 - [Decoding](#decoding)
 - [Script-safe text](#script-safe-text)
-- [Planned downloads](#planned-downloads)
+- [Downloads](#downloads)
+- [HTML builders](#html-builders)
+- [Renderer bundles](#renderer-bundles)
 - [Keeping editable input](#keeping-editable-input)
 
 ## Encoding
@@ -95,19 +98,92 @@ Given a chart value, the complete expression is:
 Use `(en:json:html figure)` for ordinary JSON text when script embedding is
 not needed. Neither operation creates a download control.
 
-## Planned downloads
+## Downloads
 
-| Download | Preparation | Status |
-|---|---|---|
-| Figure JSON | Encode the chart on the ship | Encoder available; download route pending |
-| Standalone HTML | Build a Sail document on the ship | Pending |
-| PNG | Export a rendered preview in the browser | Pending |
-| SVG | Export a rendered preview in the browser | Pending |
+Use **JSON**, **HTML**, **PNG**, or **SVG** in the Preview heading after
+running a document or selecting a named chart.
+
+| Download | Preparation |
+|---|---|
+| Figure JSON | Ship-generated figure at `GET /apps/plot/export.json` |
+| Standalone HTML | Ship-generated Sail page at `GET /apps/plot/export.html` |
+| PNG | Browser image of the drawn chart |
+| SVG | Browser image of the drawn chart; some content may remain raster |
+
+JSON and HTML use the active document's last successful output, or the
+current named chart, with the requested theme. They do not run edited
+source. Named-chart exports complete statistics without changing the stored
+entry; use a chart scry to retrieve the original stored JSON. HTML preserves
+a document's display options; named charts use the default page options.
+
+Both GET routes accept `?theme=light` or `?theme=dark`, defaulting to light;
+the buttons send the current theme. They require an authenticated ship
+session and return attachments, or HTTP 204 when no exportable chart is
+selected. File names use the document name from its last successful run,
+`chart` for drafts, or the named chart's name. Images use `chart.png` and
+`chart.svg`. See [Gall API](gall-api.md#export-downloads).
 
 The full plotly.js runtime is served at `/apps/plot/plotly.js` and renders
 the workbench Preview pane. The web agent supplies a theme when the document
 has not chosen a template and preserves the last good figure on errors.
 See [Display options](display-options.md) and [Image export](image-export.md).
+
+## HTML builders
+
+Import `/+  sail=plot-sail`. `fragment` and `page` return HTML as `@t`:
+
+| Call | Product |
+|---|---|
+| `(fragment:sail id figure)` | Chart container and script-safe JSON data element; `id` is `@t`, `figure` is `json` |
+| `(page:sail figure display [name js])` | Complete HTML document with display options and the supplied renderer bundle |
+| `(bundle-for:sail figure)` | Bundle name as `@ta`, chosen from the figure's trace types |
+
+For `page`, `display` is `(list display-option:plot)`, `name` is the bundle
+name, and `js` is its source text as `@t`. Call `bundle-for` and supply the
+corresponding vendored bundle; the library does not fetch it. The HTTP export
+route performs that selection and supplies the text automatically.
+
+A fragment does not load or initialize the renderer. Give each fragment a
+distinct ID, load plotly.js, and run the fixed `init-js:sail` script after
+the fragments. It draws every container with a `data-plot-figure` attribute
+from its associated JSON element. A page includes this initialization
+script itself. Neither builder completes statistics or applies a theme;
+prepare the figure before calling it.
+
+Page display options set the charset (default `utf-8`), title, description
+metadata, favicon, additional head markup, and description below the chart.
+The last display option of each kind wins. `%plot-js-reference` defaults to
+`%inline`; `%link` references the ship's bundle URL, and `%none` omits the
+renderer script. See [Display options](display-options.md).
+
+Figures are embedded as script-safe JSON, so a title containing `</script>`
+remains data. Markup comes from Sail and initialization uses a fixed script.
+The figure and inline bundle are inserted into the rendered markup without
+converting those large texts to tapes.
+
+## Renderer bundles
+
+`bundle-for` checks trace types in both `data` and `frames`. It picks the
+smallest covering vendored plotly.js 4.3.1 partial, falling back to `full`
+when none covers every type. All five partials also support `scatter`.
+
+| Bundle | Additional trace types |
+|---|---|
+| `finance` | bar, histogram, funnel, waterfall, pie, funnelarea, indicator, ohlc, candlestick |
+| `cartesian` | bar, box, heatmap, histogram, histogram2d, histogram2dcontour, contour, scatterternary, violin, image, pie |
+| `geo` | scattergeo, choropleth |
+| `gl2d` | scattergl, splom, parcoords |
+| `gl3d` | scatter3d, surface, isosurface, volume, mesh3d, cone, streamtube |
+
+For example, scatter and pie together use `finance`, box uses `cartesian`,
+and a figure combining splom and sankey needs `full`. Selection uses the
+prepared figure, so statistical completion can affect the choice.
+Bundles are served at `/apps/plot/plotly/<name>.js`, including `full.js`.
+
+Default HTML embeds the selected renderer and figure, so charts requiring
+no other assets can open offline. Linked HTML needs the ship's runtime URL;
+custom head markup, images, or geographic resources may need additional
+assets even when the renderer is inline.
 
 ## Keeping editable input
 

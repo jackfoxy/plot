@@ -161,7 +161,8 @@ options replaces an earlier option of the same tag.
 `with-description` takes `marl` for the chart description. `with-head-tags`
 replaces the additional head markup; `with-additional-head-tags` appends
 new markup after existing markup. Both take `marl`. These store display
-settings; HTML generation is pending. See [Display options](display-options.md).
+settings used by `page:plot-sail` and the workbench HTML download.
+See [Display options](display-options.md).
 
 ## Colors and templates
 
@@ -183,8 +184,9 @@ are exposed through `templates:lib`; see [Styling](styling.md).
 
 `bin/schema/parity.json` accounts for all 106 `Chart` members. Attribute
 lists serve as styles, so corresponding `*Style` members share the same
-Hoon arm. `saveHtml` awaits the export work; `show` is omitted because the
-Preview pane renders charts; `withMathTex` is omitted because MathJax is not
+Hoon arm. `saveHtml` corresponds to `page:plot-sail` and the HTML download;
+`show` is omitted because the Preview pane renders charts; `withMathTex`
+is omitted because MathJax is not
 vendored. Of the 86 Plotly.NET convenience constructors, 42 are
 implemented and 44 remain pending. `quiver:lib` is an additional constructor
 for the plotly.js quiver trace, outside that parity count. Molds such as

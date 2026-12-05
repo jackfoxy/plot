@@ -1,11 +1,11 @@
 # Plot Reference
 
-Through Unit 10, Plot provides 47 typed trace families, 42 Plotly.NET
+Through Unit 11, Plot provides 47 typed trace families, 42 Plotly.NET
 constructors plus `quiver`, transforms, composition, templates, JSON encoding
 and decoding, and a workbench for editing, running, saving, and previewing documents.
 The runner completes supported statistics on the ship. Local agents can
-publish persistent named figures for live, read-only preview. Further
-constructors and dedicated chart downloads remain pending. Start
+publish persistent named figures for live, read-only preview. JSON, HTML,
+PNG, and SVG downloads are available; further constructors remain pending. Start
 with the [Users Guide](users-guide.md) for a chart-source example.
 
 ## Contents
@@ -22,8 +22,8 @@ with the [Users Guide](users-guide.md) for a chart-source example.
 - [Composition](reference/composition.md): combining charts, numbered subplots, and grids.
 - [Display options](reference/display-options.md): implemented standalone-document tags.
 - [Documents](reference/documents.md): editing and saving source, imports, evaluation limits, and diagnostics.
-- [Output](reference/output.md): JSON encoding, decoding, script-safe text, and planned downloads.
-- [Image export](reference/image-export.md): schema options and planned PNG/SVG exports.
+- [Output](reference/output.md): JSON encoding, decoding, downloads, Sail HTML builders, and renderer bundles.
+- [Image export](reference/image-export.md): PNG/SVG downloads and renderer image options.
 - [Gall API](reference/gall-api.md): document and named-chart commands, subscriptions, scries, JSON updates, and workbench HTTP routes.
 
 ## Credits

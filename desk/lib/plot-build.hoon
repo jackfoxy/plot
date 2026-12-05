@@ -110,10 +110,11 @@
 +|  %run
 ::
 ++  run
-  ::  compile and evaluate; the figure JSON, or located errors
+  ::  compile and evaluate; the figure JSON with the chart's display
+  ::  options, or located errors
   ::
   |=  [doc=prepared:plot imports=(list vase)]
-  ^-  (each json (list located:plot))
+  ^-  (each output:plot (list located:plot))
   =/  =path  path.source.doc
   =/  sub  (subject doc imports)
   =/  ton=tone  (mink [|.((slap sub code.doc)) %9 2 %0 1] refuse)
@@ -136,7 +137,7 @@
   =/  fig  (en-chart:pj (complete:stats u.chart))
   ?:  (gth (met 3 (en:json:html fig)) figure-max)
     [%| (fail path [1 1] 'the figure is larger than 8 MiB')]
-  [%& fig]
+  [%& fig display.u.chart]
 ::
 ++  subject
   ::  zuse, then each import, as Ford stacks them

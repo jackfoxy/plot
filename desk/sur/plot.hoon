@@ -223,11 +223,17 @@
   ::  %plot-update facts: one %result on /result/[uid], the rest on
   ::  /charts and /chart/[name]
   ::
-  $%  [%result uid=@ta result=(each json (list located))]
+  $%  [%result uid=@ta result=(each output (list located))]
       [%charts charts=(list chart-summary)]
       [%chart name=@ta entry=chart-entry]
       [%deleted name=@ta]
   ==
+::
++$  output
+  ::  a run's product: the completed figure, and the chart's display
+  ::  options, which the figure leaves out and a standalone page uses
+  ::
+  [figure=json display=(list display-option)]
 ::
 +$  located
   ::  one error, ready for the editor: 1-based row and column
@@ -329,9 +335,10 @@
 ::
 +$  run-request
   ::  an open POST /apps/plot/run: the Eyre request its result answers,
-  ::  the document tab it runs, and the theme to merge
+  ::  the document tab it runs, the theme to merge, and the name that
+  ::  downloads of its figure take
   ::
-  [eyre-id=@ta tab=@t =theme]
+  [eyre-id=@ta tab=@t =theme name=@t]
 ::
 +$  hold
   ::  an open long-poll request, answered at the next change or a
@@ -345,13 +352,13 @@
 +$  workbench
   ::  %plot-web's transient state, never saved. runs: open run requests
   ::  by uid; active: the tab the browser last showed, or named:<name>
-  ::  for a named chart; shown: each tab's last good figure, unthemed,
-  ::  newest first; holds: open long-polls by Eyre request; changes:
+  ::  for a named chart; shown: each tab's last good output, unthemed,
+  ::  with its download name, newest first; holds: open long-polls by Eyre request; changes:
   ::  named-chart changes seen since load
   ::
   $:  runs=(map @ta run-request)
       active=(unit @t)
-      shown=(list [tab=@t figure=json])
+      shown=(list [tab=@t =output name=@t])
       holds=(map @ta hold)
       changes=@ud
   ==

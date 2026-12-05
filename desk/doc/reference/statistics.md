@@ -126,16 +126,4 @@ Selected logarithm thresholds and powers of ten follow V8's values;
 computed fractional powers can differ in the final floating-point digit.
 Do not assume bit-identical JSON between original and completed charts.
 
-The Unit 7 development checks compared 38 original/completed figure cases
-with the vendored renderer, including bins, matrices, box statistics,
-shown points, violin density, axis ranges, categories, and bar gaps, with
-agreement to a relative tolerance of `1e-12`. This evidence covers the
-checked cases, not every schema option.
-
-The Unit 8 development checks added six cases covering default and requested
-contour counts, fixed z ranges, line coloring, integer-valued z, and point
-density. Levels, drawn paths, and z ranges matched the vendored renderer;
-the 38 Unit 7 cases continued to match. All 13 new constructor charts were
-also run through `%plot` and rendered offline in those development checks.
-
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

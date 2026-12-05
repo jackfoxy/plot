@@ -1,17 +1,17 @@
 # Image Export
 
-The Preview pane renders charts with the vendored plotly.js runtime.
-Dedicated Plot PNG/SVG download controls and image-producing agent actions
-remain pending. Renderer modebar behavior is separate from those planned
-controls; figure JSON encoding is available as a library operation.
+The **PNG** and **SVG** buttons in the Preview heading download an image
+of the rendered chart. Run a document or select a named chart first.
+Image generation happens in the browser through `Plotly.downloadImage`;
+there is no image-producing agent action or image scry.
 
 ## Contents
 
-- [Planned formats](#planned-formats)
+- [Formats](#formats)
 - [Image settings](#image-settings)
 - [Dimensions and retention](#dimensions-and-retention)
 
-## Planned formats
+## Formats
 
 | Format | Use |
 |---|---|
@@ -19,25 +19,30 @@ controls; figure JSON encoding is available as a library operation.
 | SVG | Scalable output; some rendered content may still be raster |
 
 An exported image does not retain hover, zoom, or trace selection. Keep the
-source chart separately for editing and future rendering.
+source chart separately for editing and future rendering. For an interactive
+copy, use **HTML** instead. The image buttons use the filenames `chart.png`
+and `chart.svg`, including for named charts.
 
 ## Image settings
 
 `config:plot` accepts `%to-image-button-options` with a
 `to-image-button-options:plot` payload. These settings can be attached with
-`with-config:lib` and are serialized into figure JSON; they do not establish
-which download controls Plot exposes.
+`with-config:lib` and are serialized into figure JSON for the renderer's
+modebar image control. The Preview heading's separate PNG/SVG buttons pass
+only their format and the filename `chart`; they do not use these options
+as application export settings.
 
 Its format enum includes `%png`, `%jpeg`, `%webp`, `%svg`, and `%full-json`.
-Those alternatives are schema coverage, not implemented Plot export features.
+The dedicated workbench image buttons expose PNG and SVG only.
 
 ## Dimensions and retention
 
-Choose dimensions that keep labels and markers readable. Plot has not wired
-export sizes or image retention into the application. Do not assume an image
-can be retrieved through a scry; no such path exists.
+The PNG/SVG buttons use the renderer's default export dimensions. There are
+no custom export-size controls, and images are downloaded to the browser
+rather than retained on the ship. Some trace families, including WebGL
+content, may appear as raster images inside an SVG.
 
-See [Output](output.md) for the planned distinction between ship-generated
+See [Output](output.md) for ship-generated
 JSON and HTML and browser-generated images.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

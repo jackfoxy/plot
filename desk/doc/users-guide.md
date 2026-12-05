@@ -2,13 +2,13 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 10, 42 Plotly.NET constructors plus `quiver` cover 2D, matrix,
+Through Unit 11, 42 Plotly.NET constructors plus `quiver` cover 2D, matrix,
 image, financial, derived, and domain charts. The workbench opens, edits,
 runs, saves, and previews Hoon documents; the runner computes supported
 histogram, contour, box, violin, and category-order calculations on the ship.
 Local agents can publish persistent named charts, which the workbench
-previews live and read-only. Further constructors and dedicated chart
-downloads remain pending.
+previews live and read-only. JSON, standalone HTML, PNG, and SVG downloads
+are available from Preview. Further constructors remain pending.
 
 ## Contents
 
@@ -161,8 +161,9 @@ script element. `(de-chart:pj figure)` returns either `[%& chart]` or
 Direct encoders serialize the chart as supplied; they do not compute
 statistics. To match the runner, import `/+  stats=plot-stats` and encode
 `(complete:stats chart)`. The figure contains data, layout, config, and
-optional frames. Document display options are excluded. This is a library
-interface; the app has no JSON download control yet. See [Output](reference/output.md).
+optional frames. Document display options are excluded from figure JSON.
+Use **JSON** in Preview to download the prepared figure instead of calling
+the encoder directly. See [Output](reference/output.md).
 
 ## Pokes and scries
 
@@ -171,7 +172,8 @@ noun `%plot-command` pokes. To run a document:
 
 1. Subscribe to `/result/[uid]` and wait for the watch acknowledgement.
 2. Submit `%run` with that request identifier, a document path, and its text.
-3. Receive one `%plot-update` fact containing figure JSON or diagnostics;
+3. Receive one `%plot-update` fact containing an `output:plot` (figure JSON
+   and display options) or diagnostics;
    the subscription then closes with a kick.
 
 The path identifies the document; submitting text does not save a file.
@@ -193,8 +195,9 @@ for payloads, settings, queue behavior, and errors.
 Open **Named charts** in the **Plot explorer** to see figures published by
 local agents. Select a chart to preview it; its name and revision appear
 in the status, and updates arrive live. This view is read-only: it does
-not load editable Hoon source. Select a document tab or use **Run** to
-return Preview to the document workflow.
+not load editable Hoon source. Use **Run**, or select a different document
+tab, to return Preview to the document workflow; selecting the tab that is
+already open does not.
 
 The publishing agent stores figure JSON with `%put`. `%patch` and
 `%add-traces` require the current revision; a conflicting update is refused
@@ -210,9 +213,9 @@ revision rules, and JSON update formats.
 
 ## Displaying and saving
 
-The chart's `display` field accepts document titles, descriptions, and runtime
-reference choices. These settings are implemented as data; HTML generation
-is pending. See [Display options](reference/display-options.md).
+The chart's `display` field supplies document titles, descriptions, and
+runtime reference choices for HTML downloads. Run the document again after
+changing these options. See [Display options](reference/display-options.md).
 
 Preview renders the returned figure with the desk's plotly.js runtime and
 resizes with its pane. Unless the document specifies a template, the ship
@@ -223,8 +226,27 @@ Tab switches, theme changes, and page reloads can redraw the last good
 figure without rerunning. The agent keeps one figure per tab for up to 16
 tabs; this cache is lost on agent reload. Save the document source for
 lasting edits. Named charts instead retain the publisher's figure JSON
-in `%plot` state. Dedicated JSON, standalone HTML, PNG, and SVG download
-controls remain pending. See [Output](reference/output.md)
+in `%plot` state.
+
+Use the buttons in the Preview heading to download the chart:
+
+| Button | Download |
+|---|---|
+| **JSON** | Figure data, layout, configuration, and optional frames, prepared on the ship |
+| **HTML** | Interactive page with the selected renderer embedded by default |
+| **PNG** | Raster image of the rendered chart |
+| **SVG** | Scalable image; some chart content may remain raster |
+
+JSON and HTML use the selected document's last successful run or the
+current named chart, with the workbench theme. Edits need a successful
+**Run** before they appear in downloads. HTML retains a document's display
+options; JSON does not. Named-chart downloads use the completed, themed
+figure without changing its stored revision.
+
+JSON/HTML filenames use the document's name, `chart` for a draft, or the
+named chart's name. Images use `chart.png` or `chart.svg`. Default HTML can
+open offline when the chart needs no additional assets; a linked renderer
+or external images still need their resources. See [Output](reference/output.md)
 and [Image export](reference/image-export.md).
 
 ## Troubleshooting
@@ -233,6 +255,9 @@ and [Image export](reference/image-export.md).
 |---|---|
 | Preview says No chart | Open or create a document and select Run; the tab has no cached successful figure. |
 | Preview stays unchanged after an error | The last good figure is kept; fix the reported source location and run again. |
+| Download contains earlier edits | Run successfully again; JSON/HTML use the last successful output. |
+| JSON/HTML button downloads nothing | Run a document or select an existing named chart; no exportable selection returns HTTP 204. |
+| Downloaded HTML cannot load its renderer | Use the default `%inline` reference for a portable renderer; `%link` needs the ship and `%none` needs a supplied runtime. |
 | Changing theme does not change the chart | A template explicitly set by the document takes precedence. |
 | Help cannot load the reference | The docs viewer must serve `/docs/d/plot/`. |
 | `%linez` or another unknown enum fails to type-check | Use a supported value, such as `%lines` in a scatter `%mode`. |

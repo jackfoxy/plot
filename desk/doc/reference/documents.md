@@ -1,9 +1,9 @@
 # Chart Documents
 
 The document runner compiles Hoon source on the ship, checks its chart
-product, and returns figure JSON through the Gall API. The workbench opens,
-edits, saves, runs, and previews these documents, with Run/Cancel controls
-and editor diagnostics.
+product, and returns figure JSON with display options through the Gall API.
+The workbench opens, edits, saves, runs, and previews these documents, with
+Run/Cancel controls and editor diagnostics.
 
 ## Contents
 
@@ -37,6 +37,8 @@ layout and template transforms:
 
 The source produces a chart noun. The runner checks that product, completes
 supported statistics on the ship, and encodes the result as figure JSON.
+It returns `output:plot`, containing that figure and the chart's display
+options, so an HTML download can retain document metadata and markup.
 Use `/+  lib=plot` for constructors and transforms and `/+  pj=plot-json` for encoding and
 decoding. Molds remain in `/-  plot`; there is no `sur/plotly.hoon`. See
 [Core library](core-library.md) and [Output](output.md).
@@ -109,10 +111,17 @@ switches, theme changes, and page reloads can redraw those figures without
 rerunning. This is transient preview state, cleared on agent reload;
 keep source files for persistence.
 
+Preview's **JSON** and **HTML** buttons download the last successful output
+with the workbench theme. HTML also uses that run's display options.
+**PNG** and **SVG** export the drawn chart in the browser. Run again before
+downloading edits; saving source alone does not update the output.
+See [Output](output.md).
+
 The separate **Named charts** view of the **Plot explorer** lists figures
 published by local agents. Selecting one previews it live and read-only;
 it does not replace the current document's source or create a Clay file.
-Run or select a document tab to return Preview to that document. Document
+Run, or select a different document tab, to return Preview to the documents;
+selecting the tab that is already open does not. Document
 runs do not publish named charts automatically. See [Gall API](gall-api.md)
 for named-chart publishing and the workbench HTTP routes.
 

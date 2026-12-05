@@ -13,6 +13,11 @@
 ::      /cancel    stop a tab's open run
 ::      /figure    the tab now shown: its last good figure, themed
 ::      /settings  %plot's settings, answered when %plot acks them
+::
+::    GET /export.json and /export.html download the chart shown (a
+::    document's last good figure or a named chart), themed by
+::    ?theme=; the page carries the smallest plotly.js bundle that draws
+::    it (lib/plot-sail.hoon). With nothing shown they answer 204.
 ::      /named     the named-chart listing as HTML, held until it
 ::                 changes or +hold-time
 ::      /watch     a named chart, completed and themed, held until its
@@ -27,7 +32,7 @@
 ::    Nothing here is saved: open requests do not survive a reload.
 ::
 /-  plot
-/+  default-agent, dbug, server
+/+  default-agent, dbug, server, sail=plot-sail
 /+  web=plot-web, ace-hoon=plot-ace-hoon, uhttp=urui-http, ufiles=urui-files
 /*  ace-core    %js   /web/ace/ace/js
 /*  ace-light   %js   /web/ace/theme-github/js
@@ -39,6 +44,11 @@
 /*  ace-vim     %js   /web/ace/keybinding-vim/js
 /*  ace-lic     %txt  /web/ace/license/txt
 /*  plotly-js   %js   /web/plotly/plotly/js
+/*  finance-js  %js   /web/plotly/finance/js
+/*  cartesian-js  %js   /web/plotly/cartesian/js
+/*  geo-js      %js   /web/plotly/geo/js
+/*  gl2d-js     %js   /web/plotly/gl2d/js
+/*  gl3d-js     %js   /web/plotly/gl3d/js
 /*  plotly-lic  %txt  /web/plotly/license/txt
 /*  docs-toc    %toc  /doc/toc
 |%
@@ -87,6 +97,12 @@
     :~  ['/app.js' js javascript:web]
         ['/app.css' 'text/css; charset=utf-8' css:web]
         ['/plotly.js' js plotly-js]
+        ['/plotly/full.js' js plotly-js]
+        ['/plotly/finance.js' js finance-js]
+        ['/plotly/cartesian.js' js cartesian-js]
+        ['/plotly/geo.js' js geo-js]
+        ['/plotly/gl2d.js' js gl2d-js]
+        ['/plotly/gl3d.js' js gl3d-js]
         ['/plotly-license.txt' text (of-wain:format plotly-lic)]
         ['/ace/ace.js' js ace-core]
         ['/ace/config.js' js ace-config-js:web]
@@ -211,17 +227,55 @@
   :-  (zing (turn open |=(id=@ta (answer id 200 stale:web))))
   bench(holds (roll open |=([id=@ta h=_holds.bench] (~(del by h) id))))
 ::
+++  bundle-js
+  |=  name=@ta
+  ^-  @t
+  ?+  name  plotly-js
+    %finance    finance-js
+    %cartesian  cartesian-js
+    %geo        geo-js
+    %gl2d       gl2d-js
+    %gl3d       gl3d-js
+  ==
+::
+++  exported
+  ::  the chart shown, themed: figure, display options, download name
+  ::
+  |=  [=bowl:gall bench=workbench:plot =theme:plot]
+  ^-  (unit [figure=json display=(list display-option:plot) name=@t])
+  =/  act  active.bench
+  ?~  act  ~
+  ?:  =('named:' (end [3 6] u.act))
+    =/  name  (rsh [3 6] u.act)
+    =/  entry  (named-chart bowl name)
+    ?~  entry  ~
+    `[(themed:web (completed:web figure.u.entry) theme) ~ name]
+  =/  hit  (skim shown.bench |=([t=@t *] =(t u.act)))
+  ?~  hit  ~
+  =/  =output:plot  output.i.hit
+  `[(themed:web figure.output theme) display.output name.i.hit]
+::
+++  download
+  ::  a file the browser saves, by Content-Disposition
+  ::
+  |=  [eyre-id=@ta type=@t name=@t body=@t]
+  ^-  (list card)
+  =/  disposition  (rap 3 ~['attachment; filename="' name '"'])
+  =/  headers  ~[['content-type' type] ['content-disposition' disposition]]
+  %+  give-simple-payload:app:server  eyre-id
+  [[200 headers] `(as-octs:mimes:html body)]
+::
 ++  finish
   ::  answer run uid with its result, if it is still open: stale unless
   ::  its tab is the one shown. A good figure is kept for the tab.
   ::
-  |=  [bench=workbench:plot uid=@ta out=(each json (list located:plot))]
+  |=  [bench=workbench:plot uid=@ta out=(each output:plot (list located:plot))]
   ^-  [(list card) workbench:plot]
   =/  req  (~(get by runs.bench) uid)
   ?~  req  [~ bench]
-  =/  [eyre-id=@ta tab=@t =theme:plot]  u.req
+  =/  [eyre-id=@ta tab=@t =theme:plot name=@t]  u.req
   =.  runs.bench  (~(del by runs.bench) uid)
-  =?  shown.bench  ?=(%& -.out)  (remember:web shown.bench tab p.out)
+  =?  shown.bench  ?=(%& -.out)  (remember:web shown.bench tab p.out name)
   ?.  =(`tab active.bench)  [(answer eyre-id 200 stale:web) bench]
   [(answer eyre-id 200 (run-reply:web out theme)) bench]
 --
@@ -266,7 +320,8 @@
   =/  raw=tape  (trip url.request.req)
   =/  query=(unit @ud)  (find "?" raw)
   =/  url=@t  (crip ?~(query raw (scag u.query raw)))
-  ?:  =(%'GET' method.request.req)  [(get eyre-id url) this]
+  ?:  =(%'GET' method.request.req)
+    [(get eyre-id url args:(parse-request-line:server url.request.req)) this]
   ?.  =(%'POST' method.request.req)
     [(respond eyre-id 404 'not found') this]
   =/  size  (met 3 base)
@@ -288,8 +343,23 @@
   ==
   ::
   ++  get
-    |=  [eyre-id=@ta url=@t]
+    |=  [eyre-id=@ta url=@t args=(list [key=@t value=@t])]
     ^-  (list card)
+    ?:  |(=((cat 3 base '/export.json') url) =((cat 3 base '/export.html') url))
+      =/  =theme:plot
+        ?:((lien args |=([k=@t v=@t] &(=('theme' k) =('dark' v)))) %dark %light)
+      =/  got  (exported bowl bench theme)
+      ?~  got
+        (give-simple-payload:app:server eyre-id [[204 ~] ~])
+      =/  [figure=json display=(list display-option:plot) name=@t]  u.got
+      ?:  =((cat 3 base '/export.json') url)
+        =/  body  (en:json:html figure)
+        =/  type  'application/json'
+        (download eyre-id type (cat 3 name '.json') body)
+      =/  bundle  (bundle-for:sail figure)
+      =/  html  (page:sail figure display [bundle (bundle-js bundle)])
+      =/  type  'text/html; charset=utf-8'
+      (download eyre-id type (cat 3 name '.html') html)
     ?:  (lien pages |=(suffix=@t =(url (cat 3 base suffix))))
       =/  type=@t  'text/html; charset=utf-8'
       =/  path  /(scot %p our.bowl)/plot/(scot %da now.bowl)/settings/noun
@@ -319,7 +389,11 @@
     =/  uid=@ta  (scot %uv (sham eny.bowl))
     =/  same  |=(r=run-request:plot =(tab tab.r))
     =^  old  runs.bench  (close our.bowl runs.bench same stale:web)
-    =.  runs.bench  (~(put by runs.bench) uid [eyre-id tab theme])
+    ::  downloads take the document's file name; a draft is a chart
+    =/  name=@t
+      ?.  &((gte (lent path) 3) =(%charts (snag 0 path)))  'chart'
+      (snag (sub (lent path) 2) path)
+    =.  runs.bench  (~(put by runs.bench) uid [eyre-id tab theme name])
     =.  active.bench  `tab
     =^  stale  bench  (settle bowl bench)
     :_  this
@@ -436,7 +510,7 @@
   ::
       [%run @ ~]
     =/  uid  i.t.wire
-    =/  out=(unit (each json (list located:plot)))
+    =/  out=(unit (each output:plot (list located:plot)))
       ?+  -.sign  ~
           %watch-ack
         ?~  p.sign  ~

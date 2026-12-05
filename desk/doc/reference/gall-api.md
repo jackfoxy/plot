@@ -75,8 +75,14 @@ See [Documents](documents.md) for imports, product checks, and limits.
 
 | `update:plot` payload | Meaning |
 |---|---|
-| `[%result uid [%& figure]]` | Success; `figure` is a `json` noun |
+| `[%result uid [%& output]]` | Success; `output:plot` is `[figure=json display=(list display-option:plot)]` |
 | `[%result uid [%| errors]]` | Failure; `errors` is `(list located:plot)` |
+
+A successful noun result contains both the completed figure and the source
+chart's display options. Consumers reading the noun must extract `figure`
+from `output`; the success payload is no longer a bare `json` noun.
+The `%plot-update` JSON conversion still emits only `figure` for success,
+without `display`. `%plot-web` keeps display options for HTML downloads.
 
 A poke acknowledgement is not the evaluation result. Queue refusal,
 replacement, and cancellation are also delivered as failure results.
@@ -111,10 +117,11 @@ It is not a total wall-clock deadline for queueing and import reads.
 
 ## Workbench HTTP API
 
-All seven routes are POSTs under `/apps/plot`, served by `%plot-web` with an
-authenticated local ship session. Send JSON with
-`Content-Type: application/json`. These routes support the browser workflow;
-the noun Gall protocol above remains available to other local agents.
+The seven POST routes below and two export GET routes are under
+`/apps/plot`, served by `%plot-web` with an authenticated local ship session.
+For POSTs, send JSON with `Content-Type: application/json`. These routes
+support the browser workflow; the noun Gall protocol above remains
+available to other local agents.
 
 | Route | Request fields | Effect |
 |---|---|---|
@@ -167,14 +174,44 @@ timeout is separate from the evaluation CPU limit.
 
 `/figure` replies with `figure` and `message` fields: a themed figure with
 `"Ready"`, or null with `"No chart"`. It does not evaluate the document.
-The web agent retains one last successful figure for each of up to 16 tabs,
-including successful results received while a tab is inactive. Tab switches,
-theme changes, and page reloads can reuse those figures. The cache is
+The web agent retains one last successful output and download name for each
+of up to 16 tabs, including successful results received while a tab is
+inactive. Tab switches, theme changes, and page reloads can reuse those
+figures. The cache is
 transient and is cleared when `%plot-web` reloads.
 
 When a figure has no `layout.template`, the ship supplies the `plotly`
 template in light mode or `dark` in dark mode. An explicit document template
 is left intact. Preview rendering and resizing happen in the browser.
+
+### Export downloads
+
+| GET route | Successful response |
+|---|---|
+| `/export.json` | Figure JSON, `Content-Type: application/json` |
+| `/export.html` | Sail-built page, `Content-Type: text/html; charset=utf-8` |
+
+Both accept `?theme=light` or `?theme=dark`; only `dark` selects dark mode,
+otherwise light is used. They export the web agent's active selection:
+the document's last successful output, or the current named chart. They
+take no tab, name, or source parameter and do not rerun source. Named-chart
+exports complete statistics and apply the theme without altering storage.
+An explicit figure template takes precedence over the requested theme.
+
+Success is HTTP 200 with `Content-Disposition: attachment`. The filename
+is the document basename recorded at its last successful run, `chart` for
+drafts, or the named chart's name, followed by `.json` or `.html`. No active
+selection, no cached output for that document, or a missing named chart
+returns HTTP 204 with no body. Authentication failures return 403.
+
+HTML uses the cached document display options, or an empty display list
+for a named chart. It defaults to an inline renderer, selecting the smallest
+covering vendored bundle. `%plot-js-reference` can instead request a linked
+renderer or none. JSON contains only the figure, without display options.
+See [Output](output.md) for the HTML library and bundle selection.
+
+PNG/SVG buttons export the browser's drawn chart; there are no corresponding
+HTTP image-export routes.
 
 ### Document files
 
@@ -293,8 +330,10 @@ an explicit width, supply this JSON value as the patch:
 `[%patch ~.sales 1 patch]` applies it only if `sales` is still at revision 1.
 `data` arrays replace as a whole; use `%add-traces` to append instead.
 `%add-traces` treats absent `data` as an empty array and validates the
-resulting figure. A patch that removes required structure or replaces the
-figure with an unreadable value is refused.
+resulting figure. No figure key is required: a patch such as
+`{"data":null}` is accepted and leaves a figure without traces. A change is
+refused only when the result no longer decodes as a figure, for example a
+value of the wrong type or an unknown trace type.
 
 Use `[%put ~.sales figure]` to publish a parsed figure, then inspect its
 revision through a watch or scry before patching. Refusals arrive as failed
@@ -344,6 +383,10 @@ converted Gall updates and chart scries, not workbench HTTP replies.
 | `charts` | `charts`: array of `{name, rev, created, updated}` summaries |
 | `chart` | `name`, `rev`, `created`, `updated`, `figure` |
 | `deleted` | `name` |
+
+Successful result JSON omits the noun output's display options. Chart
+updates still contain the stored figure, without statistical completion
+or workbench theming.
 
 `created` and `updated` are Unix timestamps in milliseconds. Result errors
 are objects with `path` (a string), `row`, `column`, and `text`. For a chart

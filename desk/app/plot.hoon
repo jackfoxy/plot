@@ -23,7 +23,7 @@
 +$  card  card:agent:gall
 ::
 ++  result
-  |=  [uid=@ta out=(each json (list located:plot))]
+  |=  [uid=@ta out=(each output:plot (list located:plot))]
   ^-  (list card)
   =/  =path  /result/[uid]
   :~  [%give %fact ~[path] %plot-update !>(`update:plot`[%result uid out])]

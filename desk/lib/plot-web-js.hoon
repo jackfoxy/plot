@@ -146,6 +146,19 @@
     });
     runtime.shortcuts.register('run', run);
     runButton.addEventListener('click', run);
+    //  files come from the ship; images need the drawn chart
+    for (const format of ['json', 'html']) {
+      byId(`plot-export-${format}`).addEventListener('click', () => {
+        window.location.href =
+          `${config.appId.base}/export.${format}?theme=${theme()}`;
+      });
+    }
+    for (const format of ['png', 'svg']) {
+      byId(`plot-export-${format}`).addEventListener('click', () => {
+        if (!preview.data) return;
+        Plotly.downloadImage(preview, {format, filename: 'chart'});
+      });
+    }
     namedTree.addEventListener('click', (event) => {
       const button = event.target.closest('[data-name]');
       if (button) watchNamed(button.dataset.name, 0);

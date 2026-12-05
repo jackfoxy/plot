@@ -145,7 +145,7 @@
     :*  type+s+'result'
         uid+s+uid.u
         ok+b+?=(%& -.out)
-        ?:  ?=(%& -.out)  ~[figure+p.out]
+        ?:  ?=(%& -.out)  ~[figure+figure.p.out]
         :_  ~
         :-  %errors
         :-  %a

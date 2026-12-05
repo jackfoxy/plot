@@ -6,9 +6,7 @@
     "Invisible": "invisible",
     "SingleStack": "single-stack",
     "combine": "combine",
-    "saveHtml": {
-      "omit": "unit 11: standalone HTML is built on the ship and downloaded"
-    },
+    "saveHtml": "page",
     "setAAxis": "set-a-axis",
     "setAngularAxis": "set-angular-axis",
     "setAxis": "set-axis",

@@ -57,11 +57,39 @@ expire idle after 25 seconds. The web agent completes and themes named
 figures for read-only preview without changing stored JSON. Unknown HTTP
 routes are rejected; the page, API, and assets require authentication.
 
+Runs return `output:plot`: completed figure JSON and the chart's display
+options. Noun `%result` facts carry this pair; JSON updates and HTTP run
+replies expose only the figure. `%plot-web` caches the output and download
+name for each document tab. GET `/apps/plot/export.json` and `/export.html`
+export the active document's last good output or current named chart,
+themed, as attachments; no exportable selection returns 204. Both accept
+`?theme=light` or `?theme=dark`, defaulting to light.
+
+`lib/plot-sail.hoon` owns `fragment`, `page`, the fixed `init-js`, and
+`bundle-for`. Sail builds the markup; script-safe figure JSON and the inline
+runtime are inserted afterward without converting large texts to tapes.
+The page honors display options and defaults to an inline renderer.
+Bundle selection covers trace types in the figure and its frames, choosing
+the smallest of the unmodified finance, cartesian, geo, gl2d, and gl3d
+partials in `desk/web/plotly/`, or the full runtime. The bundle URLs under
+`/apps/plot/plotly/` are cached static assets. The workbench still loads the
+full runtime. Preview's PNG/SVG controls call `Plotly.downloadImage` in the
+browser; JSON/HTML downloads are built on the ship.
+
+Ship-side statistics are checked against plotly.js's own calculations:
+development scripts, kept outside this repository, build original and
+completed figures on a fake ship and draw both with the vendored bundle
+offline.
+Through Unit 8, 44 cases (bins, matrices, contour levels and drawn paths,
+box statistics and shown points, violin density, axis ranges, categories,
+bar gaps, z ranges) agree to a relative tolerance of `1e-12`. This covers
+the checked cases, not every schema option.
+
 Agent state is unversioned: `on-load` keeps saved charts and settings when
 they fit the mold, otherwise starts with defaults. Active and queued jobs
 are transient and cleared on agent reload. `%plot-web` keeps one last good
-figure for each of up to 16 tabs in memory. Browser page reloads can redraw
-these figures; reloading the agent clears them. See the desk's document
+output and download name for each of up to 16 tabs in memory. Browser page
+reloads can redraw these figures; reloading the agent clears them. See the desk's document
 and Gall API references for limits and result delivery.
 
 Urui source is copied, not symlinked. Update it using the upstream sync tool;

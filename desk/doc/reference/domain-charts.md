@@ -122,8 +122,11 @@ each inner list is a column, not a row. Keep column lengths equal.
 =/  headings  ^-  header:plot
   ~[[%values %t ~['Fruit' 'Orders']]]
 =/  columns  ^-  table-cells:plot
-  :~  [%values %val2 ~[~[[%t 'Apples'] [%t 'Pears']]
-                       ~[[%n .~12] [%n .~8]]]]
+  :~  :-  %values
+      :-  %val2
+      :~  ~[[%t 'Apples'] [%t 'Pears']]
+          ~[[%n .~12] [%n .~8]]
+      ==
   ==
 (table:lib headings columns ~)
 ```
