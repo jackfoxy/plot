@@ -15,7 +15,8 @@ behavior and leaves unsupported cases for the renderer.
 ## When calculations run
 
 The document runner checks the chart product, calls `complete:plot-stats`,
-then encodes the completed chart. This pass runs under the evaluation CPU
+then encodes the completed chart and applies map network settings. This
+completion pass runs under the evaluation CPU
 limit and applies to manually assembled traces as well as constructors.
 The resulting figure can contain different trace types from the source.
 
@@ -27,8 +28,9 @@ useful when you want plotly.js to calculate the original trace itself.
 
 Named-chart publishing stores validated JSON as supplied. When a named chart
 is previewed, `%plot-web` separately decodes it, completes supported
-statistics, re-encodes it, and applies the theme. The stored figure and
-revision do not change. This preview path does not use the document runner's
+statistics, re-encodes it, applies map network settings, and then themes it.
+The stored figure and revision do not change. This preview path does not
+use the document runner's
 configurable CPU limit; a caught completion failure falls back to the stored
 figure. See [Gall API](gall-api.md#named-chart-long-polls).
 
@@ -51,7 +53,7 @@ applies to supported statistical traces elsewhere in a combined chart.
 | `%histogram` | `%bar` with bin centers, sizes, aggregated values, and bin-range hover text; default bar gap zero where applicable |
 | `%histogram-2d` | `%heatmap` with a binned z matrix and x/y origin and step |
 | `%histogram-2d-contour` | `%contour` with a binned matrix, including the contour calculation's extra edge bins |
-| `%contour` | Automatic levels resolved to `%contours` start/end/size, with `%auto-contour` off |
+| `%contour`, `%contour-carpet` | Automatic levels resolved to `%contours` start/end/size, with `%auto-contour` off |
 | `%box-plot` | Quartiles, fences, notch span, mean, and standard deviation, with shown points grouped per box |
 | `%violin` | Bandwidth and span set explicitly, with `%span-mode %manual`; the renderer still computes the density |
 | Axis category order by value | `%category-order %array` and an explicit `%category-array` |
@@ -77,6 +79,10 @@ or `%z-min`/`%z-max` according to `%z-auto`; `%n-contours` guides spacing
 and defaults to 15 when absent or zero. It is not a guarantee of exactly
 that many drawn levels. The result has `%auto-contour |` and explicit
 `%contours` `%start`, `%end`, and `%size` values.
+
+The same level calculation applies to supported `%contour-carpet` traces.
+Geo and tile-map constructors add no statistical pass; map preparation
+after encoding supplies blank styles and checks network settings instead.
 
 Box calculations support the linear, inclusive, and exclusive quartile
 methods, fences, notch spans, mean, and standard deviation. Eligible

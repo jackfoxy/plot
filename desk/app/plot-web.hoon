@@ -5,6 +5,13 @@
 ::    cache with auth required, set again on every load. doc.toc is
 ::    answered here so it carries the docs hash. %plot binds no routes.
 ::
+::    GET /glyphs/{fontstack}/{range}.pbf serves the desk's map glyphs
+::    (lib/plot-map.hoon points map styles here), the first font of the
+::    stack the desk has; a range the desk lacks is answered empty.
+::    Figures go out drawn offline unless %plot's settings allow the
+::    network; a geo figure's reply says so, and the browser then loads
+::    /plotly/geo-assets.js once.
+::
 ::    POST routes, JSON in and out:
 ::      /files     the urui file wire: chart documents under /charts
 ::      /run       run the editor's text; held open until the run's
@@ -32,7 +39,7 @@
 ::    Nothing here is saved: open requests do not survive a reload.
 ::
 /-  plot
-/+  default-agent, dbug, server, sail=plot-sail
+/+  default-agent, dbug, server, sail=plot-sail, maps=plot-map
 /+  web=plot-web, ace-hoon=plot-ace-hoon, uhttp=urui-http, ufiles=urui-files
 /*  ace-core    %js   /web/ace/ace/js
 /*  ace-light   %js   /web/ace/theme-github/js
@@ -49,6 +56,7 @@
 /*  geo-js      %js   /web/plotly/geo/js
 /*  gl2d-js     %js   /web/plotly/gl2d/js
 /*  gl3d-js     %js   /web/plotly/gl3d/js
+/*  geo-assets  %js   /web/plotly/geo-assets/js
 /*  plotly-lic  %txt  /web/plotly/license/txt
 /*  docs-toc    %toc  /doc/toc
 |%
@@ -103,6 +111,7 @@
         ['/plotly/geo.js' js geo-js]
         ['/plotly/gl2d.js' js gl2d-js]
         ['/plotly/gl3d.js' js gl3d-js]
+        ['/plotly/geo-assets.js' js geo-assets]
         ['/plotly-license.txt' text (of-wain:format plotly-lic)]
         ['/ace/ace.js' js ace-core]
         ['/ace/config.js' js ace-config-js:web]
@@ -198,7 +207,7 @@
     =/  entry  (named-chart bowl name.hold)
     ?~  entry  `(deleted-reply:web name.hold)
     ?:  (gte rev.hold rev.u.entry)  ~
-    `(chart-reply:web name.hold u.entry theme.hold)
+    `(chart-reply:web name.hold u.entry theme.hold (network bowl))
   ==
 ::
 ++  settle
@@ -239,21 +248,50 @@
   ==
 ::
 ++  exported
-  ::  the chart shown, themed: figure, display options, download name
+  ::  the chart shown, drawn offline and themed: figure, display
+  ::  options, download name; or why it cannot be drawn
   ::
   |=  [=bowl:gall bench=workbench:plot =theme:plot]
-  ^-  (unit [figure=json display=(list display-option:plot) name=@t])
+  ^-  (unit (each [figure=json display=(list display-option:plot) name=@t] @t))
   =/  act  active.bench
   ?~  act  ~
+  =/  net  (network bowl)
   ?:  =('named:' (end [3 6] u.act))
     =/  name  (rsh [3 6] u.act)
     =/  entry  (named-chart bowl name)
     ?~  entry  ~
-    `[(themed:web (completed:web figure.u.entry) theme) ~ name]
+    =/  got  (served:web (completed:web figure.u.entry) theme net)
+    ?:  ?=(%| -.got)  `[%| p.got]
+    `[%& p.got ~ name]
   =/  hit  (skim shown.bench |=([t=@t *] =(t u.act)))
   ?~  hit  ~
   =/  =output:plot  output.i.hit
-  `[(themed:web figure.output theme) display.output name.i.hit]
+  =/  got  (served:web figure.output theme net)
+  ?:  ?=(%| -.got)  `[%| p.got]
+  `[%& p.got display.output name.i.hit]
+::
+++  network
+  ::  %plot's map network settings: remote tiles, remote symbols
+  ::
+  |=  =bowl:gall
+  ^-  [tiles=? symbols=?]
+  =/  path  /(scot %p our.bowl)/plot/(scot %da now.bowl)/settings/noun
+  =/  now=settings:plot
+    (fall (mole |.(.^(settings:plot %gx path))) *settings:plot)
+  [remote-tiles remote-symbols]:now
+::
+++  glyph-file
+  ::  a glyph range from the desk, or empty
+  ::
+  |=  [=bowl:gall rest=@t]
+  ^-  octs
+  =/  want  (glyph:web rest)
+  ?~  want  [0 0]
+  =/  =path
+    :~  (scot %p our.bowl)  %plot  (scot %da now.bowl)
+        %web  %glyphs  font.u.want  range.u.want  %pbf
+    ==
+  (fall (mole |.(.^(octs %cx path))) [0 0])
 ::
 ++  download
   ::  a file the browser saves, by Content-Disposition
@@ -269,7 +307,11 @@
   ::  answer run uid with its result, if it is still open: stale unless
   ::  its tab is the one shown. A good figure is kept for the tab.
   ::
-  |=  [bench=workbench:plot uid=@ta out=(each output:plot (list located:plot))]
+  |=  $:  bench=workbench:plot
+          net=[tiles=? symbols=?]
+          uid=@ta
+          out=(each output:plot (list located:plot))
+      ==
   ^-  [(list card) workbench:plot]
   =/  req  (~(get by runs.bench) uid)
   ?~  req  [~ bench]
@@ -277,7 +319,7 @@
   =.  runs.bench  (~(del by runs.bench) uid)
   =?  shown.bench  ?=(%& -.out)  (remember:web shown.bench tab p.out name)
   ?.  =(`tab active.bench)  [(answer eyre-id 200 stale:web) bench]
-  [(answer eyre-id 200 (run-reply:web out theme)) bench]
+  [(answer eyre-id 200 (run-reply:web out theme net)) bench]
 --
 %-  agent:dbug
 =|  [files=(unit pending:ufiles) bench=workbench:plot]
@@ -351,13 +393,15 @@
       =/  got  (exported bowl bench theme)
       ?~  got
         (give-simple-payload:app:server eyre-id [[204 ~] ~])
-      =/  [figure=json display=(list display-option:plot) name=@t]  u.got
+      ?:  ?=(%| -.u.got)  (respond eyre-id 409 p.u.got)
+      =/  [figure=json display=(list display-option:plot) name=@t]  p.u.got
       ?:  =((cat 3 base '/export.json') url)
         =/  body  (en:json:html figure)
         =/  type  'application/json'
         (download eyre-id type (cat 3 name '.json') body)
       =/  bundle  (bundle-for:sail figure)
-      =/  html  (page:sail figure display [bundle (bundle-js bundle)])
+      =/  geo=(unit @t)  ?.((needs-geo:maps figure) ~ `geo-assets)
+      =/  html  (page:sail figure display [bundle (bundle-js bundle)] geo)
       =/  type  'text/html; charset=utf-8'
       (download eyre-id type (cat 3 name '.html') html)
     ?:  (lien pages |=(suffix=@t =(url (cat 3 base suffix))))
@@ -373,6 +417,11 @@
       =/  hash  (mole |.(.^(@uvI %cz (en-beam byk.bowl /doc))))
       %+  give-simple-payload:app:server  eyre-id
       (docs-versioned:uhttp payload hash)
+    =/  glyphs  (cat 3 base '/glyphs/')
+    ?:  =(glyphs (end [3 (met 3 glyphs)] url))
+      =/  body  (glyph-file bowl (rsh [3 (met 3 glyphs)] url))
+      %+  give-simple-payload:app:server  eyre-id
+      (respond:uhttp 200 'application/x-protobuf' body)
     ::  Cache misses (a query string, or before the cache is set) land here.
     =/  asset  (asset-route:uhttp base url assets)
     ?~  asset  (respond eyre-id 404 'not found')
@@ -422,7 +471,9 @@
     =.  active.bench  `tab.u.got
     =^  stale  bench  (settle bowl bench)
     :_  this
-    (weld stale (answer eyre-id 200 (figure-reply:web shown.bench u.got)))
+    =/  net  (network bowl)
+    =/  reply  (figure-reply:web shown.bench tab.u.got theme.u.got net)
+    (weld stale (answer eyre-id 200 reply))
   ::
   ++  hold-named
     |=  [eyre-id=@ta body=json]
@@ -523,14 +574,14 @@
         `result.update
       ==
     ?~  out  `this
-    =^  cards  bench  (finish bench uid u.out)
+    =^  cards  bench  (finish bench (network bowl) uid u.out)
     [cards this]
   ::
       [%start @ ~]
     ?.  ?=(%poke-ack -.sign)  `this
     ?~  p.sign  `this
     =/  out  [%| ~[[/ 1 1 'Plot refused the run']]]
-    =^  cards  bench  (finish bench i.t.wire out)
+    =^  cards  bench  (finish bench (network bowl) i.t.wire out)
     [cards this]
   ::
       [%stop @ ~]  `this
@@ -554,7 +605,7 @@
     =/  uid  i.t.wire
     ?.  (~(has by runs.bench) uid)  `this
     =/  out  [%| ~[[/ 1 1 'no result: the run timed out']]]
-    =^  cards  bench  (finish bench uid out)
+    =^  cards  bench  (finish bench (network bowl) uid out)
     [[(plot-command /stop/[uid] our.bowl [%cancel uid]) cards] this]
   =/  taken=(unit outcome:ufiles)
     (take:ufiles file-policy:web bowl wire sign-arvo files)

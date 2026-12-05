@@ -151,11 +151,11 @@
     },
     "BubbleGeo": {
       "unit": "14",
-      "arm": null
+      "arm": "bubble-geo"
     },
     "BubbleMapbox": {
       "unit": "14",
-      "arm": null
+      "arm": "bubble-map"
     },
     "BubblePolar": {
       "unit": "13",
@@ -179,11 +179,11 @@
     },
     "ChoroplethMap": {
       "unit": "14",
-      "arm": null
+      "arm": "choropleth"
     },
     "ChoroplethMapbox": {
       "unit": "14",
-      "arm": null
+      "arm": "choropleth-map"
     },
     "Column": {
       "unit": "7",
@@ -203,7 +203,7 @@
     },
     "DensityMapbox": {
       "unit": "14",
-      "arm": null
+      "arm": "density-map"
     },
     "Doughnut": {
       "unit": "9",
@@ -263,11 +263,11 @@
     },
     "LineGeo": {
       "unit": "14",
-      "arm": null
+      "arm": "line-geo"
     },
     "LineMapbox": {
       "unit": "14",
-      "arm": null
+      "arm": "line-map"
     },
     "LinePolar": {
       "unit": "13",
@@ -323,11 +323,11 @@
     },
     "PointGeo": {
       "unit": "14",
-      "arm": null
+      "arm": "point-geo"
     },
     "PointMapbox": {
       "unit": "14",
-      "arm": null
+      "arm": "point-map"
     },
     "PointPolar": {
       "unit": "13",
@@ -367,11 +367,11 @@
     },
     "ScatterGeo": {
       "unit": "14",
-      "arm": null
+      "arm": "scatter-geo"
     },
     "ScatterMapbox": {
       "unit": "14",
-      "arm": null
+      "arm": "scatter-map"
     },
     "ScatterPolar": {
       "unit": "13",

@@ -100,8 +100,9 @@
 ++  plot-dark
   ::  the workbench's dark theme: Plotly.NET's dark template, which
   ::  styles only the Cartesian axes, carried in its colors to every
-  ::  subplot (scene, polar, ternary, smith, geo, map), the colorbars,
-  ::  and the trace parts plotly otherwise draws in #444 or white
+  ::  subplot (scene, polar, ternary, smith, geo), the colorbars, and
+  ::  the trace parts plotly otherwise draws in #444 or white. Tile
+  ::  maps get their dark background from +shade in lib/plot-map.hoon.
   ::
   ^-  template:plot
   [dark-traces dark-full-layout]
@@ -445,8 +446,7 @@
               [%lat-axis ~[[%grid-color mist]]]
               [%lon-axis ~[[%grid-color mist]]]
           ==
-      ::
-        [%map 1 ~[[%style %dark]]]
+
       ::
         :+  %polar  1
           ^-  polar:plot

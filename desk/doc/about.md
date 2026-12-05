@@ -11,6 +11,9 @@ Plotly.NET is MIT licensed; its notice is in
 The plotly.js runtime (4.3.1) is MIT licensed. See the
 [plotly.js project](https://github.com/plotly/plotly.js).
 
+Bundled Open Sans map glyphs come from OpenMapTiles' font collection and
+retain their Apache 2.0 license in `desk/web/glyphs/license.txt`.
+
 Built with [urui](https://github.com/jackfoxy/urui).
 
 Plot application code is MIT licensed. Bundled dependencies retain their own

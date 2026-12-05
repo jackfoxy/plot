@@ -104,5 +104,7 @@ confirm metadata before release; no remote or published desk is created.
 ## License and credits
 
 Original Plot code: [MIT](LICENSE). The chart molds are translated from
-[Plotly.NET](https://plotly.net/) and the plotly.js schema, both MIT. See
-[THIRD_PARTY.md](THIRD_PARTY.md) for bundled dependencies and their licenses.
+[Plotly.NET](https://plotly.net/) and the plotly.js schema, both MIT. The
+bundled plotly.js runtime and geo assets are MIT; the bundled Open Sans map
+glyphs are Apache-2.0. See [THIRD_PARTY.md](THIRD_PARTY.md) for bundled
+dependencies and their licenses.

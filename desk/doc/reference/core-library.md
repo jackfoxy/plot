@@ -1,9 +1,11 @@
 # Core Library
 
 Import molds with `/-  plot` and the core library with `/+  lib=plot`.
-The public library exposes `lib/plot-3d.hoon`, built on `lib/plot-domain.hoon`,
-then `lib/plot-2d.hoon` and `lib/plot-core.hoon`. 3D, domain, and 2D
-constructors, core transforms, and templates share the same `lib` import.
+The public library exposes `lib/plot-map.hoon`, built on `lib/plot-polar.hoon`,
+then `lib/plot-3d.hoon`, `lib/plot-domain.hoon`, `lib/plot-2d.hoon`, and
+`lib/plot-core.hoon`. All constructors, core transforms, and templates
+share the same `lib` import. Map preparation helpers are described in
+[Geo and map charts](geo-and-map-charts.md#library-preparation).
 See [Data and chart types](data-and-chart-types.md) for constructor signatures. Import `/+  pj=plot-json` separately for
 [serialization](output.md), and `/+  stats=plot-stats` for explicit
 [statistical completion](statistics.md) outside the document runner.
@@ -192,8 +194,8 @@ lists serve as styles, so corresponding `*Style` members share the same
 Hoon arm. `saveHtml` corresponds to `page:plot-sail` and the HTML download;
 `show` is omitted because the Preview pane renders charts; `withMathTex`
 is omitted because MathJax is not
-vendored. Of the 86 Plotly.NET convenience constructors, 52 are
-implemented and 34 remain pending. `quiver:lib` is an additional constructor
+vendored. Of the 86 Plotly.NET convenience constructors, 84 are
+implemented; Venn and UpSet remain pending. `quiver:lib` is an additional constructor
 for the plotly.js quiver trace, outside that parity count. Molds such as
 `scatter:plot` describe trace attributes, while constructors return complete `chart:plot` values.
 

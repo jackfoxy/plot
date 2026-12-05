@@ -353,8 +353,8 @@
   ::  %plot-web's transient state, never saved. runs: open run requests
   ::  by uid; active: the tab the browser last showed, or named:<name>
   ::  for a named chart; shown: each tab's last good output, unthemed,
-  ::  with its download name, newest first; holds: open long-polls by Eyre request; changes:
-  ::  named-chart changes seen since load
+  ::  with its download name, newest first; holds: open long-polls by
+  ::  Eyre request; changes: named-chart changes seen since load
   ::
   $:  runs=(map @ta run-request)
       active=(unit @t)
@@ -698,7 +698,7 @@
       [%custom-data p=data]
       [%feature-id-key p=@t]
       [%geo p=@ud]
-      [%geo-json p=val]
+      [%geo-json p=json]
       [%hover-info p=(list hover-info:sp)]
       [%hover-label p=hoverlabel]
       [%hover-template p=(many @t)]
@@ -744,7 +744,7 @@
       [%color-scale p=scale]
       [%custom-data p=data]
       [%feature-id-key p=@t]
-      [%geo-json p=val]
+      [%geo-json p=json]
       [%hover-info p=(list hover-info:sp)]
       [%hover-label p=hoverlabel]
       [%hover-template p=(many @t)]
@@ -2001,7 +2001,7 @@
       [%fill p=fill:sp]
       [%fill-color p=color]
       [%geo p=@ud]
-      [%geo-json p=val]
+      [%geo-json p=json]
       [%hover-info p=(list hover-info:sp)]
       [%hover-label p=hoverlabel]
       [%hover-template p=(many @t)]

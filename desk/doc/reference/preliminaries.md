@@ -1,7 +1,7 @@
 # Preliminaries
 
-Units 1–12 are complete: the chart data model, serializer, core library,
-document runner, workbench, 52 Plotly.NET constructors plus `quiver`, and
+Units 1–14 are complete: the chart data model, serializer, core library,
+document runner, workbench, 84 Plotly.NET constructors plus `quiver`, and
 supported ship-side statistics are available. Named figures can be stored,
 updated, watched, and previewed live. JSON, HTML, PNG, and SVG downloads
 and Sail HTML builders are available. Further constructors and data import
@@ -22,7 +22,7 @@ remain pending.
 | Attribute-to-renderer mapping table | Implemented in `lib/plot-table.hoon` |
 | Core transforms, composition, and templates | Implemented in `lib/plot-core.hoon` and `lib/plot-theme.hoon`; imported through `lib/plot.hoon` |
 | Chart JSON encoder and decoder | Implemented in `lib/plot-json.hoon` |
-| 2D, domain, and 3D constructors | 52 of 86 Plotly.NET constructors plus `quiver` in `lib/plot-2d.hoon`, `lib/plot-domain.hoon`, and `lib/plot-3d.hoon`, exposed by `lib/plot.hoon`; 34 further Plotly.NET constructors pending |
+| Chart constructors | 84 of 86 Plotly.NET constructors plus `quiver`, exposed by `lib/plot.hoon`; Venn and UpSet remain pending |
 | Histogram, contour-level, box, violin, and category-order precomputations | Implemented for supported cases in `lib/plot-stats.hoon`; called by the runner before encoding |
 | Document evaluation, queue, cancellation, CPU limits, diagnostics | Implemented in `lib/plot-build.hoon` and `lib/plot-job.hoon` |
 | `%run`, `%cancel`, `%settings`, `/result/[uid]`, `/x/settings` | Implemented in `%plot`; noun command/update marks and settings scry |
@@ -30,6 +30,7 @@ remain pending.
 | Workbench editor, document file API, Run/Cancel, preview, settings | Implemented through `%plot-web` and urui; Named charts view previews published figures live and read-only |
 | JSON and HTML downloads | Ship-built GET routes; `lib/plot-sail.hoon` builds fragments/pages and selects a covering renderer bundle |
 | PNG and SVG downloads | Preview buttons export the rendered chart in the browser |
+| Geo and tile maps | Constructors, bundled geo assets, blank map styles, local glyphs, and active remote tile/symbol settings |
 | Data import | Pending |
 | Browser page and Help documentation integration | Implemented; page built per GET with current settings |
 

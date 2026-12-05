@@ -31,6 +31,10 @@ statistics pass. To match document-runner output, import
 This can change trace types, such as histogram to bar, and supply explicit
 contour levels while preserving the supported renderer calculation. See [Statistics](statistics.md).
 
+For maps, the runner also applies `offline:plot-map` after encoding, using
+the remote tile/symbol settings. Plain encoders leave map styles and URLs
+as supplied. See [Geo and map charts](geo-and-map-charts.md#library-preparation).
+
 Both produce `data`, `layout`, and `config`, plus `frames` when nonempty.
 The chart's `display` field is excluded. The table-driven encoder maps
 trace tags, attribute names, enums, flag lists, colors, scales, and subplot
@@ -115,6 +119,8 @@ current named chart, with the requested theme. They do not run edited
 source. Named-chart exports complete statistics without changing the stored
 entry; use a chart scry to retrieve the original stored JSON. HTML preserves
 a document's display options; named charts use the default page options.
+Both export routes recheck current map settings and prepare blank map
+styles before theming. A refusal returns HTTP 409 with a text reason.
 
 Both GET routes accept `?theme=light` or `?theme=dark`, defaulting to light;
 the buttons send the current theme. They require an authenticated ship
@@ -135,19 +141,28 @@ Import `/+  sail=plot-sail`. `fragment` and `page` return HTML as `@t`:
 | Call | Product |
 |---|---|
 | `(fragment:sail id figure)` | Chart container and script-safe JSON data element; `id` is `@t`, `figure` is `json` |
-| `(page:sail figure display [name js])` | Complete HTML document with display options and the supplied renderer bundle |
+| `(page:sail figure display [name js] geo)` | Complete HTML document with display options and the supplied renderer bundle |
 | `(bundle-for:sail figure)` | Bundle name as `@ta`, chosen from the figure's trace types |
 
 For `page`, `display` is `(list display-option:plot)`, `name` is the bundle
-name, and `js` is its source text as `@t`. Call `bundle-for` and supply the
+name, and `js` is its source text as `@t`. The fourth argument, `geo`, is
+`(unit @t)`: `~` for no geographic assets, or the asset source text wrapped
+in a unit for a geo figure. Call `bundle-for` and supply the
 corresponding vendored bundle; the library does not fetch it. The HTTP export
 route performs that selection and supplies the text automatically.
+
+When `geo` is present, `%inline` embeds those assets and `%link` references
+`/apps/plot/plotly/geo-assets.js`. Both insert `geo-glue:sail` between the
+assets and renderer bundle. `%none` omits both scripts; the containing page
+must provide the renderer and any needed geographic assets. The builder
+does not infer or fetch `geo` from the figure.
 
 A fragment does not load or initialize the renderer. Give each fragment a
 distinct ID, load plotly.js, and run the fixed `init-js:sail` script after
 the fragments. It draws every container with a `data-plot-figure` attribute
 from its associated JSON element. A page includes this initialization
-script itself. Neither builder completes statistics or applies a theme;
+script itself. Neither builder completes statistics, prepares map styles,
+checks map network settings, or applies a theme;
 prepare the figure before calling it.
 
 Page display options set the charset (default `utf-8`), title, description
@@ -183,8 +198,12 @@ Bundles are served at `/apps/plot/plotly/<name>.js`, including `full.js`.
 Default HTML embeds the selected renderer and figure, so charts requiring
 no other assets can open offline. Linked HTML refers to the bundle by a
 path with no host, so it draws only when served from the ship to a
-logged-in browser, not as a downloaded file. Custom head markup, images, or geographic resources may need additional
-assets even when the renderer is inline.
+logged-in browser, not as a downloaded file. Geo exports now include their
+geographic assets alongside the renderer and can draw offline in inline
+mode. Blank tile maps without text can also draw offline; map text still
+uses the ship-relative glyph route and does not work from a downloaded file.
+Remote tiles, symbols, GeoJSON URLs, and resources in custom markup are
+not embedded. See [Geo and map charts](geo-and-map-charts.md#preview-and-export).
 
 ## Keeping editable input
 
@@ -198,7 +217,7 @@ state, without saving Hoon source or display options.
 `%put`, `%patch`, and `%add-traces` validate figures but store the supplied
 JSON without statistical completion or theming. Chart scries and Gall
 updates return that stored form. The named-chart workbench preview completes
-supported statistics and applies a theme on the ship without changing the
+supported statistics, applies map settings, and themes the result without changing the
 stored entry. See [Gall API](gall-api.md) for publishing, reading, and watching
 named charts, or for submitting a source document and receiving a figure.
 

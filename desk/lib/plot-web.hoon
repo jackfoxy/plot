@@ -4,13 +4,13 @@
 ::    session; Plot supplies the Chart store, the Run and Cancel
 ::    controls, the preview host and its Settings fields. Requests and
 ::    replies of %plot-web's POST routes are built here, ready for the
-::    browser: figures completed with the workbench theme, errors as the
-::    editor's diagnostic.
+::    browser: figures completed with the workbench theme and drawn
+::    offline (+served), errors as the editor's diagnostic.
 ::
 /-  urui, plot
 /+  shell=urui-shell, ucss=urui-css, ujs=urui-js, ufiles=urui-files
 /+  ucfg=urui-config, uace=urui-ace, pj=plot-json, pt=plot-theme
-/+  job=plot-job, pjs=plot-web-js, stats=plot-stats
+/+  job=plot-job, pjs=plot-web-js, stats=plot-stats, maps=plot-map
 |%
 +|  %config
 ::
@@ -448,13 +448,19 @@
   ::  a run's answer: the themed figure, or every error as text and the
   ::  first located one as the editor's diagnostic
   ::
-  |=  [out=(each output:plot (list located:plot)) =theme:plot]
+  |=  $:  out=(each output:plot (list located:plot))
+          =theme:plot
+          net=[tiles=? symbols=?]
+      ==
   ^-  json
   ?:  ?=(%& -.out)
+    =/  got  (served figure.p.out theme net)
+    ?:  ?=(%| -.got)  (message 'error' p.got)
     %-  pairs:enjs:format
     :~  status+s+'ok'
         message+s+'Done'
-        figure+(themed figure.p.out theme)
+        figure+p.got
+        geo+b+(needs-geo:maps p.got)
     ==
   =/  errors=(list located:plot)  p.out
   =/  first=(list located:plot)  (skip errors |=(e=located:plot =(/ path.e)))
@@ -488,12 +494,18 @@
 ++  figure-reply
   ::  a tab's last good figure, themed, or null
   ::
-  |=  [shown=(list [tab=@t =output:plot name=@t]) tab=@t =theme:plot]
+  |=  $:  shown=(list [tab=@t =output:plot name=@t])
+          tab=@t
+          =theme:plot
+          net=[tiles=? symbols=?]
+      ==
   ^-  json
   =/  hit  (skim shown |=([t=@t *] =(t tab)))
   %-  pairs:enjs:format
   ?~  hit  ~[figure+~ message+s+'No chart']
-  ~[figure+(themed figure.output.i.hit theme) message+s+'Ready']
+  =/  got  (served figure.output.i.hit theme net)
+  ?:  ?=(%| -.got)  ~[figure+~ message+s+p.got]
+  ~[figure+p.got message+s+'Ready' geo+b+(needs-geo:maps p.got)]
 ::
 ++  list-reply
   ::  the named-chart listing, as Sail, and the change it reflects
@@ -527,14 +539,21 @@
 ++  chart-reply
   ::  a named chart, completed and themed for the preview
   ::
-  |=  [name=@ta entry=chart-entry:plot =theme:plot]
+  |=  $:  name=@ta
+          entry=chart-entry:plot
+          =theme:plot
+          net=[tiles=? symbols=?]
+      ==
   ^-  json
   =/  rev=@t  (crip (a-co:co rev.entry))
+  =/  got  (served (completed figure.entry) theme net)
+  ?:  ?=(%| -.got)  (message 'error' (rap 3 ~[name ': ' p.got]))
   %-  pairs:enjs:format
   :~  status+s+'ok'
       rev+(numb:enjs:format rev.entry)
       message+s+(rap 3 ~[name ', revision ' rev ', live'])
-      figure+(themed (completed figure.entry) theme)
+      figure+p.got
+      geo+b+(needs-geo:maps p.got)
   ==
 ::
 ++  deleted-reply
@@ -580,5 +599,89 @@
   =/  tpl=template:plot  ?-(theme %light plotly:pt, %dark plot-dark:pt)
   =/  encoded=json  (~(template en:pj & tables:pj) tpl)
   =.  p.layout  (~(put by p.layout) 'template' encoded)
-  o+(~(put by p.figure) 'layout' layout)
+  =/  done=json  o+(~(put by p.figure) 'layout' layout)
+  ?:(?=(%light theme) done (shade:maps done '#37373d'))
+::
+++  served
+  ::  a figure as the browser gets it: drawn offline unless the
+  ::  settings allow the network, then themed; or why it cannot be
+  ::
+  |=  [figure=json =theme:plot net=[tiles=? symbols=?]]
+  ^-  (each json @t)
+  =/  got  (offline:maps figure net)
+  ?:  ?=(%| -.got)  [%| why.p.got]
+  [%& (themed p.got theme)]
+::
++|  %glyphs
+::
+++  glyph-fonts
+  ::  the Open Sans glyph sets on the desk, under /web/glyphs
+  ::
+  ^-  (list @ta)
+  ~[%open-sans-regular %open-sans-bold %open-sans-italic %open-sans-bold-italic]
+::
+++  glyph-ranges
+  ::  the glyph ranges on the desk: Latin, Latin Extended, punctuation
+  ::
+  ^-  (list @ta)
+  ~['0-255' '256-511' '8192-8447']
+::
+++  glyph
+  ::  a glyph request, `fontstack/range.pbf` after /glyphs/, as the desk
+  ::  file that answers it: the first font of the stack the desk has,
+  ::  else the first font's weight and slant in Open Sans; ~ for a
+  ::  range the desk lacks, which the route answers empty
+  ::
+  |=  rest=@t
+  ^-  (unit [font=@ta range=@ta])
+  =/  text=tape  (trip rest)
+  =/  slash  (find "/" (flop text))
+  ?~  slash  ~
+  =/  cut  (sub (lent text) +(u.slash))
+  =/  stack=tape  (fall (de-urlt:html (scag cut text)) (scag cut text))
+  =/  file=tape  (slag +(cut) text)
+  ?.  =(".pbf" (slag (sub (lent file) (min 4 (lent file))) file))  ~
+  =/  range=@ta  (crip (scag (sub (lent file) 4) file))
+  ?~  (find ~[range] glyph-ranges)  ~
+  =/  names=(list tape)
+    %+  turn  (split stack ',')
+    trim-space
+  =/  kebab
+    |=  n=tape
+    ^-  @ta
+    (rap 3 (turn (cass n) |=(c=@tD ^-(@t ?:(=(' ' c) '-' c)))))
+  =/  have=(list @ta)
+    (skim (turn names kebab) |=(f=@ta ?=(^ (find ~[f] glyph-fonts))))
+  ?^  have  `[i.have range]
+  =/  first=tape  ?~(names "" i.names)
+  =/  has  |=(w=tape ?=(^ (find w first)))
+  =/  bold  |((has "Bold") (has "Black") (has "Semibold"))
+  =/  italic  (has "Italic")
+  =/  font=@ta
+    ?:  &(bold italic)  %open-sans-bold-italic
+    ?:  bold  %open-sans-bold
+    ?:  italic  %open-sans-italic
+    %open-sans-regular
+  `[font range]
+::
+++  split
+  |=  [t=tape sep=@t]
+  ^-  (list tape)
+  =|  out=(list tape)
+  =|  cur=tape
+  |-  ^-  (list tape)
+  ?~  t  (flop [(flop cur) out])
+  ?:  =(sep i.t)  $(t t.t, out [(flop cur) out], cur ~)
+  $(t t.t, cur [i.t cur])
+::
+++  trim-space
+  |=  t=tape
+  ^-  tape
+  =/  drop
+    |=  t=tape
+    ^-  tape
+    ?~  t  ~
+    ?.  =(' ' i.t)  t
+    $(t t.t)
+  (flop (drop (flop (drop t))))
 --

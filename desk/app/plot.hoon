@@ -54,8 +54,9 @@
 ++  step
   ::  one tick's work on the active job
   ::
-  |=  [=bowl:gall limit=@dr run=jobs:plot]
+  |=  [=bowl:gall =settings:plot run=jobs:plot]
   ^-  [(list card) jobs:plot]
+  =/  limit  limit.settings
   =.  run  (activate:job run)
   =/  active  active.run
   ?~  active  [~ run]
@@ -82,7 +83,8 @@
     [cards run(next-token +(token), active `[job %reading doc token ~])]
   ::
       %ready
-    =/  out  ~>(%jinx.limit (run:build doc.work imports.work))
+    =/  net  [remote-tiles remote-symbols]:settings
+    =/  out  ~>(%jinx.limit (run:build doc.work imports.work net))
     [(result uid.job out) run(active ~)]
   ==
 ::
@@ -225,7 +227,7 @@
     =/  limit  limit.settings.saved
     =/  [done=(list card) stepped=jobs:plot]
       ?^  aborted.next  (judge now.bowl limit next)
-      (step bowl limit next)
+      (step bowl settings.saved next)
     =/  [more=(list card) last=jobs:plot]  (wake now.bowl stepped)
     [(weld done more) this(run last)]
   ::

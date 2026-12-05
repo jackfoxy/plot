@@ -1,6 +1,6 @@
 # Plot Reference
 
-Through Unit 12, Plot provides 47 typed trace families, 52 Plotly.NET
+Through Unit 14, Plot provides 47 typed trace families, 84 Plotly.NET
 constructors plus `quiver`, transforms, composition, templates, JSON encoding
 and decoding, and a workbench for editing, running, saving, and previewing documents.
 The runner completes supported statistics on the ship. Local agents can
@@ -14,9 +14,10 @@ with the [Users Guide](users-guide.md) for a chart-source example.
 - [Chart molds](reference/chart-molds.md): exact chart fields, traces, templates, and frames.
 - [Core library](reference/core-library.md): imports, transforms, merge rules, and callable arms.
 - [Values and data](reference/values-and-data.md): arrays, missing values, colors, and axis references.
-- [Data and chart types](reference/data-and-chart-types.md): 53 constructor signatures, all 47 trace tags, and chart choices.
+- [Data and chart types](reference/data-and-chart-types.md): 85 constructor signatures, all 47 trace tags, and chart choices.
 - [Domain charts](reference/domain-charts.md): pies, hierarchies, parallel dimensions, Sankey, tables, and indicators.
 - [3D charts](reference/3d-charts.md): points, paths, surfaces, meshes, vector/scalar fields, and scene cameras.
+- [Geo and map charts](reference/geo-and-map-charts.md): geographic projections, tile maps, GeoJSON, network settings, and local glyphs.
 - [Statistics](reference/statistics.md): ship-side precomputations, renderer fallbacks, and direct-library use.
 - [Bar and column charts](reference/bar-and-column-charts.md): orientation, grouping, and stacking.
 - [Styling](reference/styling.md): title, axis, marker, line, and template transforms.

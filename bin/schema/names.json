@@ -80,7 +80,10 @@
     "UpdateMenuButton.args2",
     "SliderStep.args",
     "Config.locales",
-    "Layout.computed"
+    "Layout.computed",
+    "scatter-geo.geojson",
+    "choropleth.geojson",
+    "choropleth-map.geojson"
   ],
   "reserved": [
     "list",

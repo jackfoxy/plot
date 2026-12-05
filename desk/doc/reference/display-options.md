@@ -44,7 +44,8 @@ appends to it. These markup helpers take `marl`.
 The export selects the smallest vendored bundle covering the figure and
 its frames, or `full` if no partial covers them. The Preview pane continues
 to use the full runtime at `/apps/plot/plotly.js`. Inline HTML includes the
-renderer and figure, but does not embed other resources referenced by
+renderer, figure, and any supplied geo assets, but does not embed map
+glyphs or other resources referenced by
 custom markup or chart data. Linked HTML names the bundle by a path with
 no host, so it loads only when the page is served from the ship to a
 logged-in browser; a downloaded linked page opened as a file has no
@@ -64,8 +65,12 @@ again after changing them. Named charts have no display list and use page
 defaults. Display options do not change the workbench page itself.
 
 For library use, import `/+  sail=plot-sail` and call
-`(page:sail figure display [name js])` with the renderer bundle's name and
-source text. The page includes the chart followed by its description.
+`(page:sail figure display [name js] geo)` with the renderer bundle's name and
+source text. `geo` is `(unit @t)`: geographic asset text in a unit for geo
+charts, or `~` otherwise. The export route supplies this automatically.
+Inline/linked pages put geo assets and the fixed glue script before the
+renderer; `%none` leaves those resources to the containing page.
+The page includes the chart followed by its description.
 An omitted charset defaults to `utf-8`; an omitted document title is empty.
 The last option of each tag wins. See [Output](output.md#html-builders) for
 fragments, initialization, and bundle selection.

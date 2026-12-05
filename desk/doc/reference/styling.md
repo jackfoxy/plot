@@ -108,7 +108,7 @@ See [Core library](core-library.md) for the complete list of transforms.
 | `transparent` | Transparent background |
 | `transparent-mirrored` | Transparent with mirrored axes |
 | `plotly` | Plotly.NET's Plotly defaults |
-| `plot-dark` | Plot's dark theme: `dark` extended to every subplot and colorbar |
+| `plot-dark` | Plot's dark template: `dark` extended to scenes, polar/ternary/Smith/geo subplots, and colorbars |
 
 For example, apply `(with-template:lib plotly:templates:lib)` in a pipeline.
 The template is serialized under `layout.template`; the renderer resolves
@@ -126,6 +126,13 @@ subplots, colorbars, range sliders and selectors, slider and menu defaults,
 annotation arrows, shapes, error bars, connectors, Sankey links, gauges,
 carpet axes, and tables. Use it with `with-template:lib` to keep a dark
 look outside the workbench.
+
+Tile-map backgrounds are handled separately: the workbench shades Plot's
+blank map style dark when it applies the automatic dark theme. The
+`plot-dark` template does not select a remote map style. An explicit figure
+template bypasses automatic theme application, including blank-map shading.
+Use `shade:lib` when preparing a blank map directly; see
+[Geo and map charts](geo-and-map-charts.md#library-preparation).
 
 `plotly:colorways:templates:lib` and `fslab:colorways:templates:lib` return
 `(list color:plot)` palettes. Use one in a layout `%colorway` attribute.

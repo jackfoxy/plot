@@ -1,8 +1,9 @@
 ::  plot-web-js: the workbench's browser glue
 ::
 ::    Only what needs the browser: Plotly.react and resize, the Run,
-::    Cancel and auto-run timer, posting requests, and re-posting the
-::    named-chart long-polls. Every reply comes from %plot-web ready to
+::    Cancel and auto-run timer, posting requests, re-posting the
+::    named-chart long-polls, and loading the geo assets once a reply
+::    says its figure needs them. Every reply comes from %plot-web ready to
 ::    apply: a themed figure, the editor's diagnostic, the status text,
 ::    the listing's HTML, or `stale` for one to ignore.
 ::
@@ -25,6 +26,24 @@
     const settingsState = byId('plot-settings-state');
     const namedTree = byId('named-tree');
     const config = window.urui.config;
+    //  the geo assets set window.Plotly while they load; keep our own
+    const plotly = window.Plotly;
+    let geoAssets = null;
+    const loadGeo = () => geoAssets ??= new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = `${config.appId.base}/plotly/geo-assets.js`;
+      script.onload = () => {
+        window.PlotlyGeoAssets = window.Plotly;
+        window.Plotly = plotly;
+        resolve();
+      };
+      script.onerror = () => {
+        window.Plotly = plotly;
+        geoAssets = null;
+        resolve();
+      };
+      document.head.append(script);
+    });
     let timer;
     let watching = null;
 
@@ -52,14 +71,15 @@
         gl?.getExtension('WEBGL_lose_context')?.loseContext();
       }
     };
-    const draw = (figure) => {
+    const draw = async (figure, geo) => {
+      if (figure && geo) await loadGeo();
       const canvases = [...preview.querySelectorAll('canvas')];
       if (!figure) {
-        Plotly.purge(preview);
+        plotly.purge(preview);
         release(canvases);
         return;
       }
-      Plotly.react(preview, figure).finally(() => release(canvases));
+      plotly.react(preview, figure).finally(() => release(canvases));
     };
     const activeTab = () => runtime.documents.active('chart');
 
@@ -69,7 +89,7 @@
         theme: theme()
       });
       if (reply.status === 'error') return;
-      draw(reply.figure);
+      draw(reply.figure, reply.geo);
       previewStatus.textContent = reply.message;
     }
 
@@ -100,7 +120,7 @@
         return;
       }
       problem.hidden = true;
-      draw(reply.figure);
+      draw(reply.figure, reply.geo);
       watchNamed(name, reply.rev);
     }
 
@@ -125,7 +145,7 @@
       problem.textContent = problem.hidden ? '' : reply.message;
       editor.setDiagnostic(reply.diagnostic);
       if (reply.figure) {
-        draw(reply.figure);
+        draw(reply.figure, reply.geo);
         previewStatus.textContent = 'Ready';
       }
     }
@@ -172,7 +192,7 @@
     for (const format of ['png', 'svg']) {
       byId(`plot-export-${format}`).addEventListener('click', () => {
         if (!preview.data) return;
-        Plotly.downloadImage(preview, {format, filename: 'chart'});
+        plotly.downloadImage(preview, {format, filename: 'chart'});
       });
     }
     namedTree.addEventListener('click', (event) => {
@@ -187,7 +207,7 @@
       field.addEventListener('change', saveSettings);
     }
     new ResizeObserver(() => {
-      if (preview.data) Plotly.Plots.resize(preview);
+      if (preview.data) plotly.Plots.resize(preview);
     }).observe(preview);
     window.urui.boot({});
   })();

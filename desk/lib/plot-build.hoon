@@ -10,7 +10,10 @@
 ::    applies the %jinx CPU limit around +prepare and +run.
 ::
 ::    The figure is completed on the ship (lib/plot-stats.hoon):
-::    histograms binned, box and violin statistics, category orders.
+::    histograms binned, box and violin statistics, category orders;
+::    and its maps drawn offline unless the settings allow the network
+::    (+offline in lib/plot-map.hoon), else refused at the term the
+::    document wrote.
 ::
 ::    Errors come back located at a row and column. The body is compiled
 ::    without source-location hints, so loops run in constant memory and
@@ -21,7 +24,7 @@
 ::    named from lib/plot-table.hoon instead.
 ::
 /-  plot
-/+  pj=plot-json, stats=plot-stats
+/+  pj=plot-json, stats=plot-stats, maps=plot-map
 |%
 +|  %limits
 ::
@@ -113,7 +116,7 @@
   ::  compile and evaluate; the figure JSON with the chart's display
   ::  options, or located errors
   ::
-  |=  [doc=prepared:plot imports=(list vase)]
+  |=  [doc=prepared:plot imports=(list vase) net=[tiles=? symbols=?]]
   ^-  (each output:plot (list located:plot))
   =/  =path  path.source.doc
   =/  sub  (subject doc imports)
@@ -137,7 +140,11 @@
   =/  fig  (en-chart:pj (complete:stats u.chart))
   ?:  (gth (met 3 (en:json:html fig)) figure-max)
     [%| (fail path [1 1] 'the figure is larger than 8 MiB')]
-  [%& fig display.u.chart]
+  =/  drawn  (offline:maps fig net)
+  ?:  ?=(%| -.drawn)
+    =/  at  ?~(term.p.drawn [1 1] (find-value text.source.doc u.term.p.drawn))
+    [%| (fail path at why.p.drawn)]
+  [%& p.drawn display.u.chart]
 ::
 ++  subject
   ::  zuse, then each import, as Ford stacks them
@@ -354,6 +361,21 @@
   |-  ^-  hair
   ?~  lines  [1 1]
   =/  at  (find needle (trip i.lines))
+  ?^  at  [row +(u.at)]
+  $(lines t.lines, row +(row))
+::
+++  find-value
+  ::  where a value first appears in the source, as %term or 'text'
+  ::
+  |=  [text=@t value=@t]
+  ^-  hair
+  =/  lines  (to-wain:format text)
+  =/  needles=(list tape)  ~[(trip (cat 3 '%' value)) "'{(trip value)}'"]
+  =/  row  1
+  |-  ^-  hair
+  ?~  lines  [1 1]
+  =/  line  (trip i.lines)
+  =/  at  (roll needles |=([n=tape a=(unit @ud)] ?^(a a (find n line))))
   ?^  at  [row +(u.at)]
   $(lines t.lines, row +(row))
 ::

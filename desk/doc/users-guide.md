@@ -2,9 +2,10 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 12, 52 Plotly.NET constructors plus `quiver` cover 2D, matrix,
-image, financial, derived, domain, and 3D charts. The workbench opens, edits,
-runs, saves, and previews Hoon documents; the runner computes supported
+Through Unit 14, 84 Plotly.NET constructors plus `quiver` cover 2D, matrix,
+image, financial, derived, domain, 3D, polar, Smith, ternary, carpet,
+and geographic/map charts. The workbench opens, edits, runs, saves, and
+previews Hoon documents; the runner computes supported
 histogram, contour, box, violin, and category-order calculations on the ship.
 Local agents can publish persistent named charts, which the workbench
 previews live and read-only. JSON, standalone HTML, PNG, and SVG downloads
@@ -15,6 +16,7 @@ are available from Preview. Further constructors remain pending.
 - [Getting started](#getting-started)
 - [Your first chart](#your-first-chart)
 - [Choosing a chart](#choosing-a-chart)
+- [Maps](#maps)
 - [Preparing data](#preparing-data)
 - [Styling and comparing series](#styling-and-comparing-series)
 - [Encoding a figure](#encoding-a-figure)
@@ -45,7 +47,9 @@ Run evaluates the current editor text without saving it. **Cancel** stops
 an outstanding run when the agent can process the request. An error keeps
 the last successful preview. Settings (**F2**) offers auto-run after edits,
 a CPU limit in whole seconds from 1 to 60, and map network preferences.
-The map preferences are stored for future map support.
+Remote tile styles and non-circle map symbols each require their Settings
+option. Both default off; blank maps and desk-hosted text glyphs work
+without them.
 
 Help (**F1**) loads this desk's documentation through `/docs/d/plot/` when
 the docs viewer is available, with About content as a fallback.
@@ -111,6 +115,8 @@ See [Documents](reference/documents.md).
 | How can I draw a triangular surface? | `mesh-3d:lib` | Vertices and optional triangle indices |
 | How does a 3D vector field flow? | `cone:lib` or `stream-tube:lib` | x/y/z positions and u/v/w components |
 | Where does a scalar field reach a value? | `volume:lib` or `iso-surface:lib` | Grid coordinates and scalar values |
+| Where are locations on a geographic projection? | `point-geo:lib`, `line-geo:lib`, or `choropleth:lib` | Longitude/latitude or location IDs and values |
+| How can I show locations on a tile map? | `point-map:lib`, `choropleth-map:lib`, or `density-map:lib` | Longitude/latitude or GeoJSON features and values |
 
 Constructors take data first and an attribute list last; `~` means no extra
 options. Use `bubble:lib` for sized markers, `range:lib` for bounds around
@@ -130,6 +136,27 @@ indicator data, and [Bar and column charts](reference/bar-and-column-charts.md).
 3D panels. These charts render with WebGL and support the usual downloads.
 See [3D charts](reference/3d-charts.md) for complete source examples and
 data-shape guidance.
+
+## Maps
+
+Geo charts use bundled geographic assets; tile maps start with a blank
+background and local text glyphs. Both take longitude before latitude.
+Use `with-geo:lib` for projections and `with-map:lib` for map center, zoom,
+and style. `choropleth:lib` colors geographic locations;
+`choropleth-map:lib` colors supplied GeoJSON features on a tile map.
+
+In **Settings** (**F2**), **Remote tile styles** permits a chosen remote
+basemap, map sources, or GeoJSON URL. **Remote map symbols** permits marker
+icons other than circles. Neither is needed for default blank maps with
+text labels. A chart requesting a disabled resource is refused with a
+message identifying the required setting; document errors include a source
+location when available. The same settings apply to named previews and
+JSON/HTML downloads.
+
+Inline HTML exports embed geo assets. Map text glyphs remain ship-hosted,
+so labels that work in Preview may be absent from HTML opened from disk.
+Only the bundled glyph ranges are available locally. See
+[Geo and map charts](reference/geo-and-map-charts.md) for examples and limits.
 
 ## Preparing data
 
@@ -175,6 +202,10 @@ statistics. To match the runner, import `/+  stats=plot-stats` and encode
 optional frames. Document display options are excluded from figure JSON.
 Use **JSON** in Preview to download the prepared figure instead of calling
 the encoder directly. See [Output](reference/output.md).
+
+Map figures also pass through `offline:lib` in the runner and workbench;
+plain encoding does not supply blank map styles or check network settings.
+See [Geo and map charts](reference/geo-and-map-charts.md#library-preparation).
 
 ## Pokes and scries
 
@@ -269,6 +300,9 @@ and [Image export](reference/image-export.md).
 | Preview stays unchanged after an error | The last good figure is kept; fix the reported source location and run again. |
 | Download contains earlier edits | Run successfully again; JSON/HTML use the last successful output. |
 | JSON/HTML button downloads nothing | Run a document or select an existing named chart; no exportable selection returns HTTP 204. |
+| Map requests Remote tile styles or Remote map symbols | Enable the named setting if desired, or use a blank style, inline GeoJSON, and circle markers. |
+| Map export returns HTTP 409 | The selected figure conflicts with current map network settings. |
+| Map text is missing | Check the bundled glyph ranges; exported HTML opened from disk cannot reach the ship's glyph route. |
 | Downloaded HTML cannot load its renderer | Use the default `%inline` reference for a portable renderer; `%link` works only when the page is served from the ship, and `%none` needs a supplied runtime. |
 | Changing theme does not change the chart | A template explicitly set by the document takes precedence. |
 | A subplot or colorbar stays light in dark mode | The document sets a template, such as `dark`, which styles only Cartesian axes; remove it to use the workbench theme, or use `plot-dark:templates:lib`. |

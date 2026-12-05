@@ -17,9 +17,12 @@
 ::    the desk that draws every trace type in a figure, else the full
 ::    one. A partial bundle draws scatter besides its listed types.
 ::
+::    A geo figure's page carries plotly's geo assets before the bundle,
+::    with +geo-glue between them, so its maps draw without the network.
+::
 ::  Example:
 ::    =/  b  (bundle-for fig)
-::    (page fig display [b js-of-b])
+::    (page fig display [b js-of-b] ~)
 ::
 /-  plot
 /+  pj=plot-json
@@ -109,11 +112,12 @@
 ++  page
   ::  a standalone HTML document of a figure; `bundle` is the plotly.js
   ::  name and text that %inline (the default) puts in the page and
-  ::  %link refers to
+  ::  %link refers to; `geo`, the geo assets for a geo figure
   ::
   |=  $:  figure=json
           display=(list display-option:plot)
           bundle=[name=@ta js=@t]
+          geo=(unit @t)
       ==
   ^-  @t
   =/  title=@t  (fall (bind (option display %document-title) text-of) '')
@@ -129,7 +133,18 @@
   =/  reference=?(%link %inline %none)
     (fall (bind (option display %plot-js-reference) reference-of) %inline)
   =/  bundle-url=tape  "/apps/plot/plotly/{(trip name.bundle)}.js"
+  =/  geo-url=tape  "/apps/plot/plotly/geo-assets.js"
+  =/  glue=manx  ;script: {(trip geo-glue)}
+  =/  assets=marl
+    ?~  geo  ~
+    ?-  reference
+      %none    ~
+      %inline  ~[;script#plot-geo; glue]
+      %link    ~[;script(src "{geo-url}"); glue]
+    ==
   =/  script=marl
+    %+  weld  assets
+    ^-  marl
     ?-  reference
       %none    ~
       %inline  ~[;script#plot-js;]
@@ -159,7 +174,17 @@
     ~[[(figure-tag "plot-chart-figure") (script-safe:pj figure)]]
   =?  fills  ?=(%inline reference)
     [['<script id="plot-js">' js.bundle] fills]
+  =?  fills  &(?=(%inline reference) ?=(^ geo))
+    [['<script id="plot-geo">' (need geo)] fills]
   (fill text fills)
+::
+++  geo-glue
+  ::  plotly.js 4.3.1's geo assets set window.Plotly, where the bundle
+  ::  looks for window.PlotlyGeoAssets; move them there before the
+  ::  bundle sets window.Plotly
+  ::
+  ^-  @t
+  'window.PlotlyGeoAssets = window.Plotly;'
 ::
 ++  init-js
   ::  draws every chart container on the page from its JSON

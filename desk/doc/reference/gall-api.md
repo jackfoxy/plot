@@ -88,7 +88,8 @@ A poke acknowledgement is not the evaluation result. Queue refusal,
 replacement, and cancellation are also delivered as failure results.
 Results are not retained for replay: subscribe before submitting, and do
 not automatically resubscribe after the terminal kick. A successful run
-returns a figure after ship-side statistical completion, without storing
+returns a figure after ship-side statistical completion and map preparation,
+without storing
 a named chart. Histogram and other supported statistical traces can have
 precomputed forms in that figure; see [Statistics](statistics.md). When called through the
 workbench, `%plot-web` prepares that figure for Preview.
@@ -105,8 +106,8 @@ current settings when it is built. There is no settings-change subscription.
 |---|---|---|---|
 | `auto-run` | `?` | `|` | Enables workbench runs after editor changes |
 | `limit` | `@dr` | `~s5` | CPU limit; accepted range `~s1` through `~m1`, inclusive |
-| `remote-tiles` | `?` | `|` | Stored for future map network controls |
-| `remote-symbols` | `?` | `|` | Stored for future map network controls |
+| `remote-tiles` | `?` | `|` | Allows named/URL map styles, remote style sources/sprites, map-layer sources, and GeoJSON URLs |
+| `remote-symbols` | `?` | `|` | Allows scatter-map marker symbols other than `circle` |
 
 For example, `[%settings [| ~s10 | |]]` sets a ten-second limit and leaves
 all flags off. The command replaces the whole settings value. Invalid
@@ -115,9 +116,15 @@ have no result subscription. The limit applies to the runner's parse step
 and its compile/evaluate/encode step, including statistical completion.
 It is not a total wall-clock deadline for queueing and import reads.
 
+The map settings apply during document evaluation and again when serving
+cached figures, named previews, and exports. Missing map styles and
+`white-bg` become blank styles with desk-hosted glyphs. Named-chart storage
+does not apply these settings; a stored figure may be refused for display.
+See [Geo and map charts](geo-and-map-charts.md#network-settings) for scope.
+
 ## Workbench HTTP API
 
-The seven POST routes below and two export GET routes are under
+The seven POST routes below, export GET routes, and glyph/asset GETs are under
 `/apps/plot`, served by `%plot-web` with an authenticated local ship session.
 For POSTs, send JSON with `Content-Type: application/json`. These routes
 support the browser workflow; the noun Gall protocol above remains
@@ -156,14 +163,18 @@ requests return 403. An evaluation failure is a run reply with
 
 | Reply fields | Meaning |
 |---|---|
-| `status: "ok"`, `message`, `figure` | Successful run; figure is ready to render |
-| `status: "error"`, `message`, `diagnostic` | Failure; diagnostic is null or `{line, column, message}` |
+| `status: "ok"`, `message`, `figure`, `geo` | Successful run; figure is ready to render, with a boolean geo-asset requirement |
+| `status: "error"`, `message`, optional `diagnostic` | Failure; diagnostic is null or `{line, column, message}` when supplied |
 | `status: "cancelled"`, `message` | Cancelled run |
 | `status: "stale"` | Superseded run or a result for a tab no longer shown; do not apply it |
 
 Diagnostic coordinates are 1-based. The message contains the errors as
 text; the diagnostic contains the first located error. The browser keeps
 the last good figure when a run fails.
+
+Map refusals from the runner carry located diagnostics. A refusal while
+preparing an otherwise successful result in `%plot-web` returns only
+`status: "error"` and `message`, without a diagnostic.
 
 `/run` stays open until a result, a newer run for the same tab, cancellation,
 client disconnect, or a five-minute timeout. `%plot-web` handles the Gall
@@ -173,7 +184,10 @@ is also answered `stale`. This filtering happens on the ship. The HTTP
 timeout is separate from the evaluation CPU limit.
 
 `/figure` replies with `figure` and `message` fields: a themed figure with
-`"Ready"`, or null with `"No chart"`. It does not evaluate the document.
+`"Ready"`, or null with `"No chart"`. A figure refused by current map
+settings also returns null, with the refusal reason as `message`. Successful
+figure replies include `geo`, a boolean indicating whether to load the geo
+assets. It does not evaluate the document.
 The web agent retains one last successful output and download name for each
 of up to 16 tabs, including successful results received while a tab is
 inactive. Tab switches, theme changes, and page reloads can reuse those
@@ -195,7 +209,8 @@ Both accept `?theme=light` or `?theme=dark`; only `dark` selects dark mode,
 otherwise light is used. They export the web agent's active selection:
 the document's last successful output, or the current named chart. They
 take no tab, name, or source parameter and do not rerun source. Named-chart
-exports complete statistics and apply the theme without altering storage.
+exports complete statistics, apply map settings, and theme the result
+without altering storage.
 An explicit figure template takes precedence over the requested theme.
 
 Success is HTTP 200 with `Content-Disposition: attachment`. The filename
@@ -203,15 +218,36 @@ is the document basename recorded at its last successful run, `chart` for
 drafts, or the named chart's name, followed by `.json` or `.html`. No active
 selection, no cached output for that document, or a missing named chart
 returns HTTP 204 with no body. Authentication failures return 403.
+A map refused by current network settings returns HTTP 409 with a
+plain-text reason instead of an attachment.
 
 HTML uses the cached document display options, or an empty display list
 for a named chart. It defaults to an inline renderer, selecting the smallest
 covering vendored bundle. `%plot-js-reference` can instead request a linked
 renderer or none. JSON contains only the figure, without display options.
+Geo HTML includes the geo assets before the renderer, inline or linked to
+match that choice. Map glyphs are not embedded in HTML.
 See [Output](output.md) for the HTML library and bundle selection.
 
 PNG/SVG buttons export the browser's drawn chart; there are no corresponding
 HTTP image-export routes.
+
+### Geographic assets and glyphs
+
+GET `/plotly/geo-assets.js` serves the cached, vendored geographic assets.
+The browser loads it once when a figure reply's `geo` flag is true; the
+flag is based on geo trace types in the top-level `data` array. It is a
+workbench reply field, not part of figure JSON or `%plot-update` JSON.
+
+GET `/glyphs/{fontstack}/{range}.pbf` returns `application/x-protobuf`
+glyph data from the desk. URL-encode the comma-separated font stack. The
+route selects the first bundled font in that stack, otherwise an Open Sans
+fallback based on the first font's weight/slant. Bundled faces are Regular,
+Bold, Italic, and Bold Italic; ranges are `0-255`, `256-511`, and
+`8192-8447`. Unsupported ranges or missing files return HTTP 200 with an
+empty body. The route requires the same authenticated ship session as the
+other workbench routes; glyphs are read from Clay rather than the static
+Eyre asset cache.
 
 ### Document files
 
@@ -244,10 +280,13 @@ POST `/watch` with a chart name, the revision already displayed, and a theme:
 ```
 
 Revision 0 requests the current figure. A successful response contains
-`status: "ok"`, `rev`, `message`, and `figure`. Repeat with the returned
+`status: "ok"`, `rev`, `message`, `figure`, and `geo`. Repeat with the returned
 revision to wait for updates. A missing or deleted chart returns
 `status: "deleted"` and a message. A newer `/watch`, a document shown through
 `/figure`, or a document run makes an older chart watch `stale`.
+A map refused by current settings returns `status: "error"` and a message,
+without a figure or revision. After changing settings, select the chart
+again to restart its watch.
 
 Both routes return `status: "idle"` after 25 seconds without an answer;
 repeat the poll with the same counter/revision. Stop applying responses
@@ -255,9 +294,11 @@ when `stale` is received. A client disconnect removes its held request.
 These HTTP long-polls differ from the persistent Gall subscriptions below.
 
 For `/watch`, `%plot-web` decodes the stored figure, runs supported
-statistical completion, re-encodes it, and applies the workbench theme.
+statistical completion, re-encodes it, applies map settings, and then the
+workbench theme.
 This does not alter the stored figure or its revision. If decoding or the
-guarded completion fails, the original stored figure is used for theming.
+guarded completion fails, the original stored figure still goes through
+map preparation before theming.
 The document runner's configurable CPU limit is not applied by this preview
 path. Stored JSON, Gall updates, and scries therefore need not match the
 completed figure shown in Preview.

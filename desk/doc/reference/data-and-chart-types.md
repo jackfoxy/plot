@@ -1,6 +1,6 @@
 # Data and Chart Types
 
-Plot defines 47 trace variants and 53 constructors: 52 from Plotly.NET plus
+Plot defines 47 trace variants and 85 constructors: 84 from Plotly.NET plus
 `quiver`. Import
 `/-  plot` for molds and `/+  lib=plot` for constructors. The workbench
 previews their chart products; trace attributes remain available directly
@@ -104,6 +104,38 @@ argument is the indicated trace attribute list, or `~` for no extra options.
 | `(stream-tube x y z u v w opts)` | `stream-tube:plot` | Tubes through a sampled vector field; starting points in `%starts` |
 | `(volume x y z value opts)` | `volume:plot` | Scalar `value` data at grid coordinates |
 | `(iso-surface x y z value opts)` | `iso-surface:plot` | Surfaces of equal scalar `value` on a grid |
+| `(scatter-polar r theta mode opts)` | `scatter-polar:plot` | Polar scatter with supplied mode flags |
+| `(point-polar r theta opts)` | `scatter-polar:plot` | Polar markers |
+| `(line-polar r theta opts)` | `scatter-polar:plot` | Polar lines |
+| `(spline-polar r theta opts)` | `scatter-polar:plot` | Polar lines with spline shape |
+| `(bubble-polar r theta sizes opts)` | `scatter-polar:plot` | Polar markers sized by `(list @rd)` |
+| `(bar-polar r theta opts)` | `bar-polar:plot` | Bars of length r at each angle |
+| `(scatter-smith real imag mode opts)` | `scatter-smith:plot` | Normalized impedances with supplied mode |
+| `(point-smith real imag opts)` | `scatter-smith:plot` | Smith markers |
+| `(line-smith real imag opts)` | `scatter-smith:plot` | Smith lines |
+| `(bubble-smith real imag sizes opts)` | `scatter-smith:plot` | Smith markers sized by `(list @rd)` |
+| `(scatter-ternary a b c mode opts)` | `scatter-ternary:plot` | Three components with supplied mode |
+| `(point-ternary a b c opts)` | `scatter-ternary:plot` | Ternary markers |
+| `(line-ternary a b c opts)` | `scatter-ternary:plot` | Ternary lines |
+| `(bubble-ternary a b c sizes opts)` | `scatter-ternary:plot` | Ternary markers sized by `(list @rd)` |
+| `(carpet id opts)` | `carpet:plot` | Named carpet; a/b/x/y coordinates in options |
+| `(scatter-carpet a b mode id opts)` | `scatter-carpet:plot` | Scatter on the named carpet |
+| `(point-carpet a b id opts)` | `scatter-carpet:plot` | Carpet markers |
+| `(line-carpet a b id opts)` | `scatter-carpet:plot` | Carpet lines |
+| `(spline-carpet a b id opts)` | `scatter-carpet:plot` | Carpet lines with spline shape |
+| `(bubble-carpet a b sizes id opts)` | `scatter-carpet:plot` | Carpet markers sized by `(list @rd)` |
+| `(contour-carpet z id opts)` | `contour-carpet:plot` | Contours on the named carpet; a/b in options or from the carpet |
+| `(scatter-geo lon lat mode opts)` | `scatter-geo:plot` | Geographic points/lines with supplied mode |
+| `(point-geo lon lat opts)` | `scatter-geo:plot` | Geographic markers |
+| `(line-geo lon lat opts)` | `scatter-geo:plot` | Geographic lines |
+| `(bubble-geo lon lat sizes opts)` | `scatter-geo:plot` | Geographic markers sized by `(list @rd)` |
+| `(choropleth locations z opts)` | `choropleth:plot` | Values by location on a geo subplot |
+| `(scatter-map lon lat mode opts)` | `scatter-map:plot` | Tile-map points/lines with supplied mode |
+| `(point-map lon lat opts)` | `scatter-map:plot` | Tile-map markers |
+| `(line-map lon lat opts)` | `scatter-map:plot` | Tile-map lines |
+| `(bubble-map lon lat sizes opts)` | `scatter-map:plot` | Tile-map markers sized by `(list @rd)` |
+| `(choropleth-map locations z geojson opts)` | `choropleth-map:plot` | Values by GeoJSON feature on a tile map |
+| `(density-map lon lat opts)` | `density-map:plot` | Density from positions; weights and radius in options |
 
 `orientation` is `%v` or `%h`; `mode` is `(list mode:sp:plot)`. A scatterplot
 matrix dimension supplies its `%values` and optionally a `%label`.
@@ -116,6 +148,18 @@ Their coordinate, vector, and scalar-value arguments use `data:plot`;
 the `value` argument of `indicator` remains a single `@rd`. Use
 `with-scene:lib` for scene axes and camera settings. See [3D charts](3d-charts.md)
 for matrix, mesh, and grid inputs, scene styling, and examples.
+
+Polar r/theta, Smith real/imaginary parts, ternary a/b/c, carpet coordinates,
+and geographic lon/lat/locations/z use `data:plot`. Carpet `id` is `@t`;
+combine the base carpet with traces referring to that same ID. Ternary
+totals use `%sum` in options. Polar, Smith, and ternary layout settings use
+their corresponding `with-` subplot transforms.
+
+Map coordinates are longitude first, then latitude. `choropleth` is the geo
+constructor corresponding to Plotly.NET's `ChoroplethMap`; `choropleth-map`
+corresponds to `ChoroplethMapbox`. Its `geojson` argument is a `json` noun.
+See [Geo and map charts](geo-and-map-charts.md) for examples, map network
+settings, local text glyphs, and export limits.
 
 Options merge into the constructor's attributes: nested objects merge;
 scalars and arrays replace. For example, a `%line` color retains a spline's
@@ -138,9 +182,8 @@ Constructors return chart nouns; derived constructors also prepare their
 series and layout. The separate histogram, contour-level, box, violin, and
 category-order completion pass happens when running a document or through
 an explicit `complete:plot-stats` call. See [Statistics](statistics.md).
-The remaining 34 Plotly.NET constructors cover polar/Smith/ternary/carpet,
-geo/map, and composite helpers; their trace molds are already usable where
-present. `quiver` is additional to the 52 implemented Plotly.NET constructors.
+Only the Venn and UpSet Plotly.NET constructors remain pending.
+`quiver` is additional to the 84 implemented Plotly.NET constructors.
 Domain and 3D constructors add no new statistical completion step.
 
 ## Trace families

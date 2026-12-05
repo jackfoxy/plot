@@ -16,8 +16,9 @@ rendering, resize, and control wiring. Chart transforms, serialization,
 document compilation, and queue operations live in separate libraries;
 `sur/plot.hoon` owns their domain molds.
 
-`lib/plot.hoon` exposes `plot-3d`, built on `plot-domain`, then `plot-2d`
-and `plot-core`: 52 Plotly.NET constructors plus `quiver`, and the existing
+`lib/plot.hoon` exposes `plot-map`, built on `plot-polar`, `plot-3d`,
+`plot-domain`, `plot-2d`, and `plot-core`: 84 Plotly.NET constructors plus
+`quiver`, and the existing
 transforms and templates. All are reached through `/+  lib=plot`.
 `plot-domain` adds 11 domain constructors with no new statistical
 completion pass; plotly.js renders their supplied data and layout.
@@ -25,6 +26,10 @@ completion pass; plotly.js renders their supplied data and layout.
 Scene and camera overrides use the existing `with-scene` transform; vector
 fields, meshes, and scalar fields are rendered without new ship-side
 calculations. The typed data and options are passed through to plotly.js.
+`plot-polar` adds 21 polar, Smith, ternary, and carpet constructors;
+`plot-map` adds 11 geo/tile-map constructors. `contour-carpet` uses the
+existing contour-level completion. Map constructors leave the basemap
+style to `offline:plot-map` rather than choosing remote OpenStreetMap tiles.
 Constructor options merge into defaults as typed trace attributes.
 `plot-build` calls
 `complete:plot-stats` after its chart product check and before JSON encoding,
@@ -35,6 +40,22 @@ residual-series construction happen in their constructor gates; image
 constructors convert `argb:plot` pixel rows into RGBA data. The serializer
 alone does not run the completion pass. See `desk/doc/reference/statistics.md`
 for scope and fallbacks.
+
+After encoding, `plot-build` calls `offline:plot-map` with the current
+remote tile/symbol settings. It reports refusals as located errors, searching
+for the first matching `%term` or quoted value, with a 1:1 fallback.
+`served:plot-web` rechecks cached and named figures and export downloads
+before theming. Named storage stays unchanged. Missing/white-bg map styles
+become blank styles with the desk glyph URL. The blank style includes an
+unused GeoJSON source because plotly.js 4.3.1 drops an empty `sources`
+object during `Plotly.react`, which MapLibre then rejects. `shade:plot-map`
+recolors that style for the automatic dark theme; `plot-dark` supplies no
+remote map style. These checks inspect top-level traces and map layout,
+not arbitrary embedded scripts or every browser request.
+
+`scatter-geo`, `choropleth`, and `choropleth-map` have `json` `%geo-json`
+attributes, generated from `bin/schema/names.json`, so callers can supply
+whole FeatureCollections. Keep those mappings in the schema inputs.
 
 The browser draw helper records Preview's canvases before `Plotly.react`
 or `Plotly.purge`. After replacement or clearing, it releases detached
@@ -85,6 +106,23 @@ partials in `desk/web/plotly/`, or the full runtime. The bundle URLs under
 `/apps/plot/plotly/` are cached static assets. The workbench still loads the
 full runtime. Preview's PNG/SVG controls call `Plotly.downloadImage` in the
 browser; JSON/HTML downloads are built on the ship.
+
+`page:plot-sail` takes a fourth argument, `(unit @t)`, for geo assets. Geo
+HTML puts those assets and `geo-glue` before the renderer, inline or linked.
+The unmodified `plotly-geo-assets.js` is vendored as
+`desk/web/plotly/geo-assets.js`, cached at `/apps/plot/plotly/geo-assets.js`.
+Workbench figure replies carry a `geo` boolean; JS loads the assets on the
+first geo figure, retaining the renderer reference while the asset script
+replaces `window.Plotly`, then restores it and sets `window.PlotlyGeoAssets`.
+
+GET `/apps/plot/glyphs/{fontstack}/{range}.pbf` reads glyph octets from Clay
+through `mar/pbf.hoon`. `glyph:plot-web` resolves the font stack to the
+bundled Open Sans faces and ranges; missing ranges/files return empty
+HTTP 200 responses. Glyphs are unmodified third-party assets in
+`desk/web/glyphs/` with their Apache 2.0 license. They are not embedded in
+HTML exports, so map text in a downloaded file cannot reach the glyph
+route. Geo HTML and default blank maps without text can render offline.
+Export refusals under current map settings return HTTP 409 with text.
 
 Ship-side statistics are checked against plotly.js's own calculations:
 development scripts, kept outside this repository, build original and

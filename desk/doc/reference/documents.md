@@ -37,6 +37,9 @@ layout and template transforms:
 
 The source produces a chart noun. The runner checks that product, completes
 supported statistics on the ship, and encodes the result as figure JSON.
+It then prepares map styles and checks map resources against the remote
+tile/symbol settings. A refused resource produces a located error, using a
+matching source value when possible and row 1, column 1 otherwise.
 It returns `output:plot`, containing that figure and the chart's display
 options, so an HTML download can retain document metadata and markup.
 Use `/+  lib=plot` for constructors and transforms and `/+  pj=plot-json` for encoding and
@@ -61,7 +64,7 @@ revision for the run, so they cannot mix revisions during evaluation.
 Documents cannot scry ship data. There is no supplied ship clock, entropy,
 or arbitrary data-source access; put data in the source for now. A document
 must produce a value that fits `chart:plot`, not an HTML page, figure JSON,
-or a gate waiting for arguments. The 52 Plotly.NET constructors plus
+or a gate waiting for arguments. The 84 Plotly.NET constructors plus
 `quiver:lib` return charts and accept trace attribute lists for optional
 settings; see
 [Data and chart types](data-and-chart-types.md). Raw trace construction
@@ -101,7 +104,7 @@ while keeping the last good figure. The ship rejects superseded or
 inactive-tab results as `stale`, so they do not overwrite the current view.
 
 Settings offers auto-run after edits, a CPU limit of 1–60 whole seconds,
-and stored remote tile/symbol preferences for future map support. The page
+and active controls for remote tile styles and map symbols. The page
 is built per GET with current settings. Figure templates are selected on
 the ship: `plotly` for light mode or `plot-dark` for dark mode, unless the document
 already supplies a template.

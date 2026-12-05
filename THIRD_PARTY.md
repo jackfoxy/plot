@@ -20,6 +20,14 @@
   `plotly-gl3d.min.js` vendored unmodified as `finance.js`, `cartesian.js`,
   `geo.js`, `gl2d.js` and `gl3d.js` in `desk/web/plotly/` (renamed only);
   same license.
+- plotly.js 4.3.1 geographic assets: `dist/plotly-geo-assets.js` vendored
+  unmodified as `desk/web/plotly/geo-assets.js` (renamed only); same MIT
+  license as the runtime, in `LICENSES/plotly-js.txt`.
+- Open Sans map glyphs: Regular, Bold, Italic, and Bold Italic, ranges
+  `0-255`, `256-511`, and `8192-8447`, from `fonts.openmaptiles.org`,
+  vendored unmodified under `desk/web/glyphs/`. The Open Sans Apache 2.0
+  license from `openmaptiles/fonts` is preserved in
+  `desk/web/glyphs/license.txt` and `LICENSES/open-sans-glyphs.txt`.
 
 The root MIT license applies to original Plot code, not a relicensing of
 these third-party components.
