@@ -16,11 +16,15 @@ rendering, resize, and control wiring. Chart transforms, serialization,
 document compilation, and queue operations live in separate libraries;
 `sur/plot.hoon` owns their domain molds.
 
-`lib/plot.hoon` exposes `plot-domain`, built on `plot-2d`, built on
-`plot-core`: 42 Plotly.NET constructors plus `quiver`, and the existing
+`lib/plot.hoon` exposes `plot-3d`, built on `plot-domain`, then `plot-2d`
+and `plot-core`: 52 Plotly.NET constructors plus `quiver`, and the existing
 transforms and templates. All are reached through `/+  lib=plot`.
 `plot-domain` adds 11 domain constructors with no new statistical
 completion pass; plotly.js renders their supplied data and layout.
+`plot-3d` adds ten constructors, each with scene 1 and a perspective camera.
+Scene and camera overrides use the existing `with-scene` transform; vector
+fields, meshes, and scalar fields are rendered without new ship-side
+calculations. The typed data and options are passed through to plotly.js.
 Constructor options merge into defaults as typed trace attributes.
 `plot-build` calls
 `complete:plot-stats` after its chart product check and before JSON encoding,
@@ -31,6 +35,12 @@ residual-series construction happen in their constructor gates; image
 constructors convert `argb:plot` pixel rows into RGBA data. The serializer
 alone does not run the completion pass. See `desk/doc/reference/statistics.md`
 for scope and fallbacks.
+
+The browser draw helper records Preview's canvases before `Plotly.react`
+or `Plotly.purge`. After replacement or clearing, it releases detached
+canvases' WebGL contexts with `WEBGL_lose_context` when available. This
+prevents removed 3D scenes from retaining contexts across tab switches;
+connected canvases are left intact.
 
 `%plot` handles local `%run`, `%cancel`, and `%settings` commands and sends
 noun `%plot-update` results on `/result/[uid]`. Watch before poking. The

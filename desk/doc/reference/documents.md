@@ -61,7 +61,7 @@ revision for the run, so they cannot mix revisions during evaluation.
 Documents cannot scry ship data. There is no supplied ship clock, entropy,
 or arbitrary data-source access; put data in the source for now. A document
 must produce a value that fits `chart:plot`, not an HTML page, figure JSON,
-or a gate waiting for arguments. The 42 Plotly.NET constructors plus
+or a gate waiting for arguments. The 52 Plotly.NET constructors plus
 `quiver:lib` return charts and accept trace attribute lists for optional
 settings; see
 [Data and chart types](data-and-chart-types.md). Raw trace construction

@@ -2,8 +2,8 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 11, 42 Plotly.NET constructors plus `quiver` cover 2D, matrix,
-image, financial, derived, and domain charts. The workbench opens, edits,
+Through Unit 12, 52 Plotly.NET constructors plus `quiver` cover 2D, matrix,
+image, financial, derived, domain, and 3D charts. The workbench opens, edits,
 runs, saves, and previews Hoon documents; the runner computes supported
 histogram, contour, box, violin, and category-order calculations on the ship.
 Local agents can publish persistent named charts, which the workbench
@@ -106,6 +106,11 @@ See [Documents](reference/documents.md).
 | How do several dimensions relate? | `parallel-coord:lib` or `parallel-categories:lib` | Dimension attribute lists |
 | How do quantities flow between nodes? | `sankey:lib` | Nodes and indexed links |
 | How can I show exact values or a headline metric? | `table:lib` or `indicator:lib` | Header/cell columns, or a number and display modes |
+| How do measurements relate in three dimensions? | `point-3d:lib`, `line-3d:lib`, or `bubble-3d:lib` | x/y/z coordinates; per-point sizes for bubbles |
+| How does height vary across a grid? | `surface:lib` | Rows of heights; optional x/y coordinates |
+| How can I draw a triangular surface? | `mesh-3d:lib` | Vertices and optional triangle indices |
+| How does a 3D vector field flow? | `cone:lib` or `stream-tube:lib` | x/y/z positions and u/v/w components |
+| Where does a scalar field reach a value? | `volume:lib` or `iso-surface:lib` | Grid coordinates and scalar values |
 
 Constructors take data first and an attribute list last; `~` means no extra
 options. Use `bubble:lib` for sized markers, `range:lib` for bounds around
@@ -119,6 +124,12 @@ points on a density contour. See [Data and chart types](reference/data-and-chart
 for all constructor signatures and examples,
 [Domain charts](reference/domain-charts.md) for hierarchy, flow, table, and
 indicator data, and [Bar and column charts](reference/bar-and-column-charts.md).
+
+3D constructors create scene 1 with a perspective camera. Use
+`with-scene:lib` to set its axes and camera, and `grid:lib` for separate
+3D panels. These charts render with WebGL and support the usual downloads.
+See [3D charts](reference/3d-charts.md) for complete source examples and
+data-shape guidance.
 
 ## Preparing data
 
@@ -260,6 +271,8 @@ and [Image export](reference/image-export.md).
 | JSON/HTML button downloads nothing | Run a document or select an existing named chart; no exportable selection returns HTTP 204. |
 | Downloaded HTML cannot load its renderer | Use the default `%inline` reference for a portable renderer; `%link` works only when the page is served from the ship, and `%none` needs a supplied runtime. |
 | Changing theme does not change the chart | A template explicitly set by the document takes precedence. |
+| 3D scene stays light in dark mode | The supplied dark template has no scene styling; set scene background and axis colors explicitly. |
+| X/y axis labels do not change on a 3D chart | Set `%x-axis` and `%y-axis` inside `with-scene:lib`; Cartesian axis transforms target other axes. |
 | Help cannot load the reference | The docs viewer must serve `/docs/d/plot/`. |
 | `%linez` or another unknown enum fails to type-check | Use a supported value, such as `%lines` in a scatter `%mode`. |
 | `point:plot` or `column:plot` cannot be found | Import `/+  lib=plot` and use `point:lib` or `column:lib`; `/-  plot` supplies molds. |
@@ -283,4 +296,5 @@ and [Image export](reference/image-export.md).
 - [Reference](reference.md): molds, core transforms, serialization, and pending features.
 - [Chart molds](reference/chart-molds.md): exact chart fields and trace wrappers.
 - [Values and data](reference/values-and-data.md): arrays, missing values, colors, and references.
+- [3D charts](reference/3d-charts.md): 3D data shapes, scene styling, cameras, and examples.
 - [About Plot](about.md): credits and licensing.

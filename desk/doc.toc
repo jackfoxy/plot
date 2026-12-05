@@ -6,6 +6,7 @@
   /values-and-data/md        Values and Data
   /data-and-chart-types/md   Data and Chart Types
   /domain-charts/md          Domain Charts
+  /3d-charts/md              3D Charts
   /statistics/md            Statistics
   /bar-and-column-charts/md  Bar and Column Charts
   /styling/md                Styling

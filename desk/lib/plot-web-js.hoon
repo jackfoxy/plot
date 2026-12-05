@@ -41,9 +41,25 @@
     const theme = () =>
       document.documentElement.dataset.effectiveTheme === 'dark'
         ? 'dark' : 'light';
+    //  plotly removes a WebGL scene's canvas but leaves its context
+    //  live, and the browser allows only a few; release each one
+    //  whose canvas left the preview
+    const release = (canvases) => {
+      for (const canvas of canvases) {
+        if (canvas.isConnected) continue;
+        const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl')
+          ?? canvas.getContext('experimental-webgl');
+        gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      }
+    };
     const draw = (figure) => {
-      if (figure) Plotly.react(preview, figure);
-      else Plotly.purge(preview);
+      const canvases = [...preview.querySelectorAll('canvas')];
+      if (!figure) {
+        Plotly.purge(preview);
+        release(canvases);
+        return;
+      }
+      Plotly.react(preview, figure).finally(() => release(canvases));
     };
     const activeTab = () => runtime.documents.active('chart');
 

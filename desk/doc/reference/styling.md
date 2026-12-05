@@ -34,6 +34,11 @@ For example, this transform labels the first x axis:
 
 Apply the returned gate to a chart, or include it in `pipe:lib`.
 
+For 3D charts, set `%x-axis`, `%y-axis`, and `%z-axis` inside the scene
+with `with-scene:lib`. `with-z-axis:lib` also targets a scene, while
+`with-x-axis:lib` and `with-y-axis:lib` target Cartesian axes. Camera and
+aspect settings belong in the scene too; see [3D charts](3d-charts.md#scenes-and-cameras).
+
 ## Trace styling
 
 Scatter `%mode` is a list of mode flags. `%name` identifies the series and
@@ -111,6 +116,10 @@ merging its contents. No template is attached automatically to a manually
 constructed chart by the core library. The workbench adds the `plotly`
 template in light mode or `dark` in dark mode only when `layout.template`
 is absent. An explicit document template is preserved across theme changes.
+
+The supplied `dark` template has no scene-specific styling. A 3D scene can
+retain renderer defaults in dark mode; use `with-scene:lib` to set its
+`%bg-color` and nested axis colors explicitly.
 
 `plotly:colorways:templates:lib` and `fslab:colorways:templates:lib` return
 `(list color:plot)` palettes. Use one in a layout `%colorway` attribute.

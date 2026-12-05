@@ -1,6 +1,6 @@
 # Data and Chart Types
 
-Plot defines 47 trace variants and 43 constructors: 42 from Plotly.NET plus
+Plot defines 47 trace variants and 53 constructors: 52 from Plotly.NET plus
 `quiver`. Import
 `/-  plot` for molds and `/+  lib=plot` for constructors. The workbench
 previews their chart products; trace attributes remain available directly
@@ -29,6 +29,11 @@ for every family.
 | `violin:plot` | Sample observations | Distribution shape |
 | `heatmap:plot` | `%z` matrix, optional `%x` and `%y` | Values represented by color |
 | `contour:plot` | Coordinates and a value matrix | Contour lines or regions |
+| `scatter-3d:plot` | Aligned `%x`, `%y`, and `%z` data | 3D points, paths, and bubbles |
+| `surface:plot` | `%z` matrix, optional `%x` and `%y` | Heights over a grid |
+| `mesh-3d:plot` | Vertex coordinates, optional `%i`/`%j`/`%k` indices | Triangular surfaces |
+| `cone:plot`, `stream-tube:plot` | Positions and u/v/w vector components | 3D vector fields |
+| `volume:plot`, `iso-surface:plot` | Flattened grid coordinates and scalar values | 3D scalar fields |
 
 A point plot uses `%scatter` with `[%mode ~[%markers]]`; a line plot uses
 `[%mode ~[%lines]]`. Bubble sizes belong in the scatter `%marker` settings.
@@ -40,7 +45,7 @@ A point plot uses `%scatter` with `[%mode ~[%markers]]`; a line plot uses
 
 Every call below returns `chart:plot`. Qualify arms with `:lib`; `x`, `y`,
 `values`, `samples`, `upper`, `lower`, `z`, `open`, `high`, `low`, `close`,
-`reference`, `u`, and `v` are `data:plot` (some constructors require narrower
+`reference`, `u`, `v`, and `w` are `data:plot` (some constructors require narrower
 forms, described below). The final `opts`
 argument is the indicated trace attribute list, or `~` for no extra options.
 
@@ -89,12 +94,28 @@ argument is the indicated trace attribute list, or `~` for no extra options.
 | `(sankey nodes links opts)` | `sankey:plot` | Flow diagram from `sankey-nodes:plot` and `sankey-links:plot` |
 | `(table header cells opts)` | `table:plot` | Table from `header:plot` and `table-cells:plot` |
 | `(indicator value mode opts)` | `indicator:plot` | `@rd` value with `(list indicator-mode:sp:plot)` display flags |
+| `(scatter-3d x y z mode opts)` | `scatter-3d:plot` | 3D scatter with supplied mode flags |
+| `(point-3d x y z opts)` | `scatter-3d:plot` | 3D markers |
+| `(line-3d x y z opts)` | `scatter-3d:plot` | 3D lines |
+| `(bubble-3d x y z sizes opts)` | `scatter-3d:plot` | 3D markers with `(list @rd)` sizes |
+| `(surface z opts)` | `surface:plot` | Surface heights as `%rd2` rows; x/y coordinates in options |
+| `(mesh-3d x y z opts)` | `mesh-3d:plot` | Vertices; triangle indices in `%i`, `%j`, `%k` options |
+| `(cone x y z u v w opts)` | `cone:plot` | Vectors at x/y/z positions |
+| `(stream-tube x y z u v w opts)` | `stream-tube:plot` | Tubes through a sampled vector field; starting points in `%starts` |
+| `(volume x y z value opts)` | `volume:plot` | Scalar `value` data at grid coordinates |
+| `(iso-surface x y z value opts)` | `iso-surface:plot` | Surfaces of equal scalar `value` on a grid |
 
 `orientation` is `%v` or `%h`; `mode` is `(list mode:sp:plot)`. A scatterplot
 matrix dimension supplies its `%values` and optionally a `%label`.
 Hierarchy `labels` and `parents` are `data:plot`, normally `%t` lists.
 See [Domain charts](domain-charts.md) for examples, nested style options,
 and the data relationships required by the eleven domain constructors.
+
+All ten 3D constructors initialize scene 1 with a perspective camera.
+Their coordinate, vector, and scalar-value arguments use `data:plot`;
+the `value` argument of `indicator` remains a single `@rd`. Use
+`with-scene:lib` for scene axes and camera settings. See [3D charts](3d-charts.md)
+for matrix, mesh, and grid inputs, scene styling, and examples.
 
 Options merge into the constructor's attributes: nested objects merge;
 scalars and arrays replace. For example, a `%line` color retains a spline's
@@ -117,10 +138,10 @@ Constructors return chart nouns; derived constructors also prepare their
 series and layout. The separate histogram, contour-level, box, violin, and
 category-order completion pass happens when running a document or through
 an explicit `complete:plot-stats` call. See [Statistics](statistics.md).
-The remaining 44 Plotly.NET constructors cover 3D, polar/Smith/ternary/carpet,
+The remaining 34 Plotly.NET constructors cover polar/Smith/ternary/carpet,
 geo/map, and composite helpers; their trace molds are already usable where
-present. `quiver` is additional to the 42 implemented Plotly.NET constructors.
-Domain constructors add no new statistical completion step.
+present. `quiver` is additional to the 52 implemented Plotly.NET constructors.
+Domain and 3D constructors add no new statistical completion step.
 
 ## Trace families
 

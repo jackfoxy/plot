@@ -143,7 +143,7 @@
     },
     "Bubble3D": {
       "unit": "12",
-      "arm": null
+      "arm": "bubble-3d"
     },
     "BubbleCarpet": {
       "unit": "13",
@@ -191,7 +191,7 @@
     },
     "Cone": {
       "unit": "12",
-      "arm": null
+      "arm": "cone"
     },
     "Contour": {
       "unit": "8",
@@ -247,7 +247,7 @@
     },
     "IsoSurface": {
       "unit": "12",
-      "arm": null
+      "arm": "iso-surface"
     },
     "Line": {
       "unit": "7",
@@ -255,7 +255,7 @@
     },
     "Line3D": {
       "unit": "12",
-      "arm": null
+      "arm": "line-3d"
     },
     "LineCarpet": {
       "unit": "13",
@@ -283,7 +283,7 @@
     },
     "Mesh3D": {
       "unit": "12",
-      "arm": null
+      "arm": "mesh-3d"
     },
     "OHLC": {
       "unit": "8",
@@ -311,7 +311,7 @@
     },
     "Point3D": {
       "unit": "12",
-      "arm": null
+      "arm": "point-3d"
     },
     "PointCarpet": {
       "unit": "13",
@@ -359,7 +359,7 @@
     },
     "Scatter3D": {
       "unit": "12",
-      "arm": null
+      "arm": "scatter-3d"
     },
     "ScatterCarpet": {
       "unit": "13",
@@ -423,7 +423,7 @@
     },
     "StreamTube": {
       "unit": "12",
-      "arm": null
+      "arm": "stream-tube"
     },
     "Sunburst": {
       "unit": "9",
@@ -431,7 +431,7 @@
     },
     "Surface": {
       "unit": "12",
-      "arm": null
+      "arm": "surface"
     },
     "Table": {
       "unit": "9",
@@ -455,7 +455,7 @@
     },
     "Volume": {
       "unit": "12",
-      "arm": null
+      "arm": "volume"
     },
     "Waterfall": {
       "unit": "8",

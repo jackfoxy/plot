@@ -25,6 +25,10 @@ the later value, and display options replace by tag.
 `(map-traces:lib gate)` applies a trace-to-trace gate to every trace.
 Combining charts does not assign them new axes; use a grid for that.
 
+3D constructors all initialize scene 1. Combining their charts overlays
+the traces in that scene and merges camera settings; a grid assigns
+separate scenes. See [3D charts](3d-charts.md#scenes-and-cameras).
+
 ## Numbered subplots
 
 | Layout attribute | Payload after subplot number |

@@ -1,9 +1,9 @@
 # Core Library
 
 Import molds with `/-  plot` and the core library with `/+  lib=plot`.
-The public library exposes `lib/plot-domain.hoon`, built on `lib/plot-2d.hoon`,
-which is built on `lib/plot-core.hoon`. Domain and 2D constructors, core
-transforms, and templates remain available through the same `lib` import.
+The public library exposes `lib/plot-3d.hoon`, built on `lib/plot-domain.hoon`,
+then `lib/plot-2d.hoon` and `lib/plot-core.hoon`. 3D, domain, and 2D
+constructors, core transforms, and templates share the same `lib` import.
 See [Data and chart types](data-and-chart-types.md) for constructor signatures. Import `/+  pj=plot-json` separately for
 [serialization](output.md), and `/+  stats=plot-stats` for explicit
 [statistical completion](statistics.md) outside the document runner.
@@ -113,6 +113,11 @@ Each listed `with-` arm has a corresponding `set-` arm. Calls take
 geographic subplot `n`. Subplot transforms change layout settings; use
 trace attributes or `grid` to assign traces to those subplots.
 
+The 3D constructors initialize scene 1 with a perspective camera. Style its
+x/y axes inside `scene:plot`; `with-x-axis` and `with-y-axis` change
+Cartesian axes. `with-z-axis` changes the z axis of the numbered scene.
+See [3D charts](3d-charts.md#scenes-and-cameras) for camera and scene examples.
+
 ## Trace transforms
 
 These apply to every trace whose mold supports the target attribute.
@@ -187,8 +192,8 @@ lists serve as styles, so corresponding `*Style` members share the same
 Hoon arm. `saveHtml` corresponds to `page:plot-sail` and the HTML download;
 `show` is omitted because the Preview pane renders charts; `withMathTex`
 is omitted because MathJax is not
-vendored. Of the 86 Plotly.NET convenience constructors, 42 are
-implemented and 44 remain pending. `quiver:lib` is an additional constructor
+vendored. Of the 86 Plotly.NET convenience constructors, 52 are
+implemented and 34 remain pending. `quiver:lib` is an additional constructor
 for the plotly.js quiver trace, outside that parity count. Molds such as
 `scatter:plot` describe trace attributes, while constructors return complete `chart:plot` values.
 
