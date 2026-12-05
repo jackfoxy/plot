@@ -1,9 +1,10 @@
 ::  plot-theme: Plotly.NET's chart templates (Templates/ChartTemplates.fs)
 ::
 ::    light, light-mirrored, dark, dark-mirrored, fslab, transparent,
-::    transparent-mirrored and plotly, with their colorways. Attach one
-::    with +with-template. Plotly.NET's heatmapgl defaults are dropped
-::    with that trace, and its mapbox style becomes the tile map's.
+::    transparent-mirrored and plotly, with their colorways, and Plot's
+::    own plot-dark, the workbench's dark theme. Attach one with
+::    +with-template. Plotly.NET's heatmapgl defaults are dropped with
+::    that trace, and its mapbox style becomes the tile map's.
 ::
 /-  plot
 |%
@@ -96,6 +97,15 @@
   ^-  template:plot
   [plotly-traces plotly-layout]
 ::
+++  plot-dark
+  ::  the workbench's dark theme: Plotly.NET's dark template, which
+  ::  styles only the Cartesian axes, carried in its colors to every
+  ::  subplot (scene, polar, ternary, smith, geo, map), the colorbars,
+  ::  and the trace parts plotly otherwise draws in #444 or white
+  ::
+  ^-  template:plot
+  [dark-traces dark-full-layout]
+::
 +|  %parts
 ::
 ++  hex  |=(a=@ux ^-(color:plot [%hex a]))
@@ -128,24 +138,30 @@
 ++  dark-layout
   |=  extra=linear-axis:plot
   ^-  layout:plot
-  =/  axis=linear-axis:plot
-    %+  weld
-      ^-  linear-axis:plot
-      :~  [%line-color [%rgb 204 204 204]]
-          [%zero-line-color [%rgb 204 204 204]]
-          [%grid-color (rgba 204 204 204 .~0.3)]
-          [%tick-color (rgba 204 204 204 .~0.5)]
-          [%ticks %inside]
-          [%show-line &]
-          [%zero-line &]
-      ==
-    extra
+  =/  axis  (dark-cartesian extra)
   :~  [%paper-bg-color %rgb 55 55 61]
       [%plot-bg-color %rgb 55 55 61]
       [%font ~[[%color %one %rgb 204 204 204]]]
       [%x-axis 1 axis]
       [%y-axis 1 axis]
   ==
+::
+++  dark-cartesian
+  ::  Plotly.NET's dark x and y axis, with `extra`
+  ::
+  |=  extra=linear-axis:plot
+  ^-  linear-axis:plot
+  %+  weld
+    ^-  linear-axis:plot
+    :~  [%line-color [%rgb 204 204 204]]
+        [%zero-line-color [%rgb 204 204 204]]
+        [%grid-color (rgba 204 204 204 .~0.3)]
+        [%tick-color (rgba 204 204 204 .~0.5)]
+        [%ticks %inside]
+        [%show-line &]
+        [%zero-line &]
+    ==
+  extra
 ::
 ++  sequential
   ::  plotly's sequential scale (plasma)
@@ -342,5 +358,200 @@
       :~  [%cells ~[[%fill ~[[%color %one (hex 0xeb.f0f8)]]] [%line line]]]
           [%header ~[[%fill ~[[%color %one (hex 0xc8.d4e3)]]] [%line line]]]
       ==
+  ==
+::
++|  %dark
+::
+++  night  `color:plot`[%rgb 55 55 61]
+++  fog  `color:plot`[%rgb 204 204 204]
+++  mist  (rgba 204 204 204 .~0.3)
+++  haze  (rgba 204 204 204 .~0.5)
+++  land  `color:plot`[%rgb 78 78 86]
+::
+++  dark-axis
+  ::  a polar, ternary or carpet axis in the dark colors
+  ::
+  ^-  linear-axis:plot
+  ~[[%grid-color mist] [%line-color fog] [%tick-color haze]]
+::
+++  dark-scene-axis
+  ^-  linear-axis:plot
+  :~  [%background-color night]
+      [%grid-color mist]
+      [%line-color fog]
+      [%show-background &]
+      [%tick-color haze]
+      [%zero-line-color fog]
+  ==
+::
+++  dark-full-layout
+  ^-  layout:plot
+  =/  base  (dark-layout ~)
+  =/  angular=angular-axis:plot
+    ~[[%grid-color mist] [%line-color fog] [%tick-color haze]]
+  =/  radial=radial-axis:plot
+    ~[[%grid-color mist] [%line-color fog] [%tick-color haze]]
+  =/  real=real-axis:plot
+    ~[[%grid-color mist] [%line-color fog] [%tick-color haze]]
+  =/  imaginary=imaginary-axis:plot
+    ~[[%grid-color mist] [%line-color fog] [%tick-color haze]]
+  =/  x=linear-axis:plot
+    %-  dark-cartesian
+    :~  :-  %range-slider
+        ~[[%bg-color night] [%border-color haze] [%border-width 1]]
+      ::
+        :-  %range-selector
+        :~  [%bg-color land]
+            [%active-color (rgba 204 204 204 .~0.4)]
+            [%border-color haze]
+        ==
+    ==
+  =/  fg=json  s+'rgb(204,204,204)'
+  =/  defaults=json
+    (pairs:enjs:format ~[arrowcolor+fg arrowhead+n+'0' arrowwidth+n+'1'])
+  =/  shapes=json
+    (pairs:enjs:format ~[line+(pairs:enjs:format ~[color+fg])])
+  =/  sliders=json
+    %-  pairs:enjs:format
+    :~  bgcolor+s+'rgb(78,78,86)'
+        bordercolor+s+'rgba(204,204,204,0.5)'
+        activebgcolor+s+'rgb(110,110,120)'
+        tickcolor+s+'rgba(204,204,204,0.5)'
+    ==
+  =/  menus=json
+    %-  pairs:enjs:format
+    :~  bgcolor+s+'rgb(78,78,86)'
+        bordercolor+s+'rgba(204,204,204,0.5)'
+    ==
+  ;:  weld
+    (skip base |=(a=layout-attr:plot ?=([%x-axis %1 *] a)))
+    ^-  layout:plot
+    :~  [%x-axis 1 x]
+        [%color-axis 1 ~[[%color-bar bar0]]]
+      ::
+        :+  %geo  1
+          ^-  geo:plot
+          :~  [%bg-color night]
+              [%coast-line-color haze]
+              [%country-color mist]
+              [%frame-color haze]
+              [%lake-color night]
+              [%land-color land]
+              [%ocean-color night]
+              [%river-color night]
+              [%show-lakes &]
+              [%show-land &]
+              [%subunit-color mist]
+              [%lat-axis ~[[%grid-color mist]]]
+              [%lon-axis ~[[%grid-color mist]]]
+          ==
+      ::
+        [%map 1 ~[[%style %dark]]]
+      ::
+        :+  %polar  1
+          ^-  polar:plot
+          :~  [%angular-axis angular]
+              [%radial-axis radial]
+              [%bg-color night]
+          ==
+      ::
+        :+  %scene  1
+          ^-  scene:plot
+          :~  [%x-axis dark-scene-axis]
+              [%y-axis dark-scene-axis]
+              [%z-axis dark-scene-axis]
+              [%bg-color night]
+          ==
+      ::
+        :+  %smith  1
+          ^-  smith:plot
+          :~  [%real-axis real]
+              [%imaginary-axis imaginary]
+              [%bg-color night]
+          ==
+      ::
+        :+  %ternary  1
+          ^-  ternary:plot
+          :~  [%a-axis dark-axis]
+              [%b-axis dark-axis]
+              [%c-axis dark-axis]
+              [%bg-color night]
+          ==
+      ::
+        [%raw 'annotationdefaults' defaults]
+        [%raw 'shapedefaults' shapes]
+        [%raw 'sliderdefaults' sliders]
+        [%raw 'updatemenudefaults' menus]
+    ==
+  ==
+::
+++  dark-traces
+  ^-  (list trace:plot)
+  =/  error=error:plot  ~[[%color fog]]
+  =/  carpet-axis=linear-axis:plot
+    :~  [%color fog]
+        [%end-line-color fog]
+        [%grid-color mist]
+        [%line-color fog]
+        [%minor-grid-color (rgba 204 204 204 .~0.15)]
+        [%start-line-color fog]
+    ==
+  =/  marker-bar=marker:plot  ~[[%color-bar bar0]]
+  =/  edge=line:plot  ~[[%color %one haze]]
+  =/  table-line=line:plot  ~[[%color %one night]]
+  =/  head=table-fill:plot  ~[[%color %one (hex 0x2a.3f5f)]]
+  :~  [%bar ~[[%x-error error] [%y-error error]]]
+      [%scatter ~[[%marker marker-bar] [%x-error error] [%y-error error]]]
+      [%carpet ~[[%a-axis carpet-axis] [%b-axis carpet-axis]]]
+      [%choropleth ~[[%color-bar bar0]]]
+      [%cone ~[[%color-bar bar0]]]
+      [%contour ~[[%color-bar bar0]]]
+      [%contour-carpet ~[[%color-bar bar0]]]
+      [%density-map ~[[%color-bar bar0]]]
+      [%choropleth-map ~[[%color-bar bar0]]]
+      [%funnel ~[[%connector ~[[%line edge]]]]]
+      [%heatmap ~[[%color-bar bar0]]]
+      [%histogram ~[[%x-error error] [%y-error error]]]
+      [%histogram-2d ~[[%color-bar bar0]]]
+      [%histogram-2d-contour ~[[%color-bar bar0]]]
+    ::
+      :-  %indicator
+      ^-  indicator:plot
+      :~  :-  %gauge
+          :~  [%border-color haze]
+              [%axis ~[[%tick-color haze]]]
+          ==
+      ==
+    ::
+      [%iso-surface ~[[%color-bar bar0]]]
+      [%mesh-3d ~[[%color-bar bar0]]]
+      [%parallel-coord ~[[%line ~[[%color-bar bar0]]]]]
+    ::
+      :-  %sankey
+      ^-  sankey:plot
+      :~  [%link ~[[%color %one (rgba 204 204 204 .~0.25)]]]
+          [%node ~[[%line ~[[%color %one night]]]]]
+      ==
+    ::
+      [%scatter-3d ~[[%line ~[[%color-bar bar0]]] [%marker marker-bar]]]
+      [%scatter-carpet ~[[%marker marker-bar]]]
+      [%scatter-geo ~[[%marker marker-bar]]]
+      [%scatter-gl ~[[%marker marker-bar]]]
+      [%scatter-map ~[[%marker marker-bar]]]
+      [%scatter-polar ~[[%marker marker-bar]]]
+      [%scatter-polar-gl ~[[%marker marker-bar]]]
+      [%scatter-smith ~[[%marker marker-bar]]]
+      [%scatter-ternary ~[[%marker marker-bar]]]
+      [%stream-tube ~[[%color-bar bar0]]]
+      [%surface ~[[%color-bar bar0]]]
+    ::
+      :-  %table
+      ^-  table:plot
+      :~  [%cells ~[[%fill ~[[%color %one land]]] [%line table-line]]]
+          [%header ~[[%fill head] [%line table-line]]]
+      ==
+    ::
+      [%volume ~[[%color-bar bar0]]]
+      [%waterfall ~[[%connector ~[[%line edge]]]]]
   ==
 --

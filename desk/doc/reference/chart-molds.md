@@ -64,7 +64,7 @@ Attach it with `[%template template-value]` in the layout or
 It supplies default trace styles and layout settings to the renderer through
 figure JSON; it does not rewrite the chart's traces or flatten those defaults
 into its layout. `with-template` replaces an earlier template value.
-Eight supplied templates are described in [Styling](styling.md).
+Nine supplied templates are described in [Styling](styling.md).
 
 ## Run output
 

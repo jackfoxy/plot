@@ -181,7 +181,7 @@ figures. The cache is
 transient and is cleared when `%plot-web` reloads.
 
 When a figure has no `layout.template`, the ship supplies the `plotly`
-template in light mode or `dark` in dark mode. An explicit document template
+template in light mode or `plot-dark` in dark mode. An explicit document template
 is left intact. Preview rendering and resizing happen in the browser.
 
 ### Export downloads

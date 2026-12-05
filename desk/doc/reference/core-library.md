@@ -182,7 +182,7 @@ See [Display options](display-options.md).
 | `(from-color-scale-values values)` | `colors:plot` from `(list @rd)` |
 
 Named colorscales and custom stops use `scale:plot`; see
-[Values and data](values-and-data.md). The eight templates and two colorways
+[Values and data](values-and-data.md). The nine templates and two colorways
 are exposed through `templates:lib`; see [Styling](styling.md).
 
 ## Plotly.NET correspondence

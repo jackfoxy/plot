@@ -156,8 +156,8 @@ scalar settings replace earlier values. Available `set-` arms replace the
 target object entirely. See [Styling](reference/styling.md).
 
 Use `combine:lib` to combine charts on shared axes, or `grid:lib` and
-`single-stack:lib` to arrange charts in panels. Eight templates are available
-through `templates:lib`, including `light`, `dark`, and `plotly`. See
+`single-stack:lib` to arrange charts in panels. Nine templates are available
+through `templates:lib`, including `light`, `dark`, `plotly`, and `plot-dark`. See
 [Composition](reference/composition.md) and [Core library](reference/core-library.md).
 
 ## Encoding a figure
@@ -230,7 +230,7 @@ changing these options. See [Display options](reference/display-options.md).
 
 Preview renders the returned figure with the desk's plotly.js runtime and
 resizes with its pane. Unless the document specifies a template, the ship
-adds the `plotly` template in light mode or `dark` in dark mode. Explicit
+adds the `plotly` template in light mode or `plot-dark` in dark mode. Explicit
 document templates take precedence over the workbench theme.
 
 Tab switches, theme changes, and page reloads can redraw the last good
@@ -271,7 +271,7 @@ and [Image export](reference/image-export.md).
 | JSON/HTML button downloads nothing | Run a document or select an existing named chart; no exportable selection returns HTTP 204. |
 | Downloaded HTML cannot load its renderer | Use the default `%inline` reference for a portable renderer; `%link` works only when the page is served from the ship, and `%none` needs a supplied runtime. |
 | Changing theme does not change the chart | A template explicitly set by the document takes precedence. |
-| 3D scene stays light in dark mode | The supplied dark template has no scene styling; set scene background and axis colors explicitly. |
+| A subplot or colorbar stays light in dark mode | The document sets a template, such as `dark`, which styles only Cartesian axes; remove it to use the workbench theme, or use `plot-dark:templates:lib`. |
 | X/y axis labels do not change on a 3D chart | Set `%x-axis` and `%y-axis` inside `with-scene:lib`; Cartesian axis transforms target other axes. |
 | Help cannot load the reference | The docs viewer must serve `/docs/d/plot/`. |
 | `%linez` or another unknown enum fails to type-check | Use a supported value, such as `%lines` in a scatter `%mode`. |

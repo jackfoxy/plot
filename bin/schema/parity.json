@@ -131,7 +131,7 @@
     },
     "BarPolar": {
       "unit": "13",
-      "arm": null
+      "arm": "bar-polar"
     },
     "BoxPlot": {
       "unit": "7",
@@ -147,7 +147,7 @@
     },
     "BubbleCarpet": {
       "unit": "13",
-      "arm": null
+      "arm": "bubble-carpet"
     },
     "BubbleGeo": {
       "unit": "14",
@@ -159,15 +159,15 @@
     },
     "BubblePolar": {
       "unit": "13",
-      "arm": null
+      "arm": "bubble-polar"
     },
     "BubbleSmith": {
       "unit": "13",
-      "arm": null
+      "arm": "bubble-smith"
     },
     "BubbleTernary": {
       "unit": "13",
-      "arm": null
+      "arm": "bubble-ternary"
     },
     "Candlestick": {
       "unit": "8",
@@ -175,7 +175,7 @@
     },
     "Carpet": {
       "unit": "13",
-      "arm": null
+      "arm": "carpet"
     },
     "ChoroplethMap": {
       "unit": "14",
@@ -199,7 +199,7 @@
     },
     "ContourCarpet": {
       "unit": "13",
-      "arm": null
+      "arm": "contour-carpet"
     },
     "DensityMapbox": {
       "unit": "14",
@@ -259,7 +259,7 @@
     },
     "LineCarpet": {
       "unit": "13",
-      "arm": null
+      "arm": "line-carpet"
     },
     "LineGeo": {
       "unit": "14",
@@ -271,15 +271,15 @@
     },
     "LinePolar": {
       "unit": "13",
-      "arm": null
+      "arm": "line-polar"
     },
     "LineSmith": {
       "unit": "13",
-      "arm": null
+      "arm": "line-smith"
     },
     "LineTernary": {
       "unit": "13",
-      "arm": null
+      "arm": "line-ternary"
     },
     "Mesh3D": {
       "unit": "12",
@@ -315,7 +315,7 @@
     },
     "PointCarpet": {
       "unit": "13",
-      "arm": null
+      "arm": "point-carpet"
     },
     "PointDensity": {
       "unit": "8",
@@ -331,15 +331,15 @@
     },
     "PointPolar": {
       "unit": "13",
-      "arm": null
+      "arm": "point-polar"
     },
     "PointSmith": {
       "unit": "13",
-      "arm": null
+      "arm": "point-smith"
     },
     "PointTernary": {
       "unit": "13",
-      "arm": null
+      "arm": "point-ternary"
     },
     "Range": {
       "unit": "7",
@@ -363,7 +363,7 @@
     },
     "ScatterCarpet": {
       "unit": "13",
-      "arm": null
+      "arm": "scatter-carpet"
     },
     "ScatterGeo": {
       "unit": "14",
@@ -375,15 +375,15 @@
     },
     "ScatterPolar": {
       "unit": "13",
-      "arm": null
+      "arm": "scatter-polar"
     },
     "ScatterSmith": {
       "unit": "13",
-      "arm": null
+      "arm": "scatter-smith"
     },
     "ScatterTernary": {
       "unit": "13",
-      "arm": null
+      "arm": "scatter-ternary"
     },
     "Spline": {
       "unit": "7",
@@ -395,11 +395,11 @@
     },
     "SplineCarpet": {
       "unit": "13",
-      "arm": null
+      "arm": "spline-carpet"
     },
     "SplinePolar": {
       "unit": "13",
-      "arm": null
+      "arm": "spline-polar"
     },
     "Splom": {
       "unit": "7",

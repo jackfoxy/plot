@@ -158,9 +158,10 @@ let the grid helper relocate the settings. See [Composition](composition.md).
 
 3D charts render with WebGL in Preview. The workbench releases WebGL
 contexts whose canvases are removed when a chart is replaced or cleared.
-The supplied dark template does not set scene styling, so scene defaults
-can remain light. Set scene background and axis colors explicitly when
-needed; see [Styling](styling.md).
+In dark mode the workbench's `plot-dark` template styles scenes, their
+axes, and colorbars. Plotly.NET's `dark` template, applied by a document,
+styles only Cartesian axes: a scene then has no background planes and grid
+lines close to the page color. See [Styling](styling.md).
 
 The usual JSON, HTML, PNG, and SVG downloads apply. A figure containing only
 these 3D traces uses the `gl3d` bundle for HTML export; mixed families may

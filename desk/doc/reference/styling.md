@@ -96,7 +96,7 @@ See [Core library](core-library.md) for the complete list of transforms.
 
 ## Templates
 
-`templates:lib` exposes eight typed templates from `lib/plot-theme.hoon`:
+`templates:lib` exposes nine typed templates from `lib/plot-theme.hoon`:
 
 | Template arm | Appearance |
 |---|---|
@@ -108,18 +108,24 @@ See [Core library](core-library.md) for the complete list of transforms.
 | `transparent` | Transparent background |
 | `transparent-mirrored` | Transparent with mirrored axes |
 | `plotly` | Plotly.NET's Plotly defaults |
+| `plot-dark` | Plot's dark theme: `dark` extended to every subplot and colorbar |
 
 For example, apply `(with-template:lib plotly:templates:lib)` in a pipeline.
 The template is serialized under `layout.template`; the renderer resolves
 its defaults. `with-template` replaces the existing template rather than
 merging its contents. No template is attached automatically to a manually
 constructed chart by the core library. The workbench adds the `plotly`
-template in light mode or `dark` in dark mode only when `layout.template`
+template in light mode or `plot-dark` in dark mode only when `layout.template`
 is absent. An explicit document template is preserved across theme changes.
 
-The supplied `dark` template has no scene-specific styling. A 3D scene can
-retain renderer defaults in dark mode; use `with-scene:lib` to set its
-`%bg-color` and nested axis colors explicitly.
+Plotly.NET's `dark` template styles only the paper, the font, and the first
+Cartesian axes; 3D scenes, polar, ternary, Smith, and geographic subplots,
+colorbars, and carpet and table parts keep the renderer's light defaults.
+`plot-dark` keeps `dark`'s colors and Cartesian axes and also styles those
+subplots, colorbars, range sliders and selectors, slider and menu defaults,
+annotation arrows, shapes, error bars, connectors, Sankey links, gauges,
+carpet axes, and tables. Use it with `with-template:lib` to keep a dark
+look outside the workbench.
 
 `plotly:colorways:templates:lib` and `fslab:colorways:templates:lib` return
 `(list color:plot)` palettes. Use one in a layout `%colorway` attribute.

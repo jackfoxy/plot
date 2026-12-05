@@ -2,11 +2,11 @@
 ::
 ::    +complete rewrites a chart into the precomputed forms plotly.js
 ::    draws the same (plan section 3.6): a histogram as bars, a 2D
-::    histogram as a heatmap or contour of its bins, a contour with its
-::    automatic levels as start, end and size, a box plot as its
-::    statistics with only the points it shows, a violin with its
-::    bandwidth and span set, and an axis ordered by value as an
-::    explicit category array. Each is a port of the plotly.js 4.3.1
+::    histogram as a heatmap or contour of its bins, a contour or carpet
+::    contour with its automatic levels as start, end and size, a box
+::    plot as its statistics with only the points it shows, a violin
+::    with its bandwidth and span set, and an axis ordered by value as
+::    an explicit category array. Each is a port of the plotly.js 4.3.1
 ::    calc step, run in IEEE round-to-nearest (+rn) as JavaScript is.
 ::
 ::    A case the port does not cover exactly is left to plotly.js, as
@@ -1071,14 +1071,15 @@
 +|  %contour
 ::
 ++  contour-levels
-  ::  setContours: a contour's automatic levels, sent as start, end and
-  ::  size with autocontour off. Left to plotly where its colors then
-  ::  differ (heatmap coloring), for constraints, and for z that is
-  ::  not a matrix of numbers.
+  ::  setContours: a contour's or carpet contour's automatic levels,
+  ::  sent as start, end and size with autocontour off (contourcarpet
+  ::  calc runs the same step on the same z). Left to plotly where its
+  ::  colors then differ (heatmap coloring), for constraints, and for z
+  ::  that is not a matrix of numbers.
   ::
   |=  t=trace:plot
   ^-  (unit trace:plot)
-  ?.  ?=(%contour -.t)  ~
+  ?.  ?=(?(%contour %contour-carpet) -.t)  ~
   =/  a=(list *)  +.t
   =/  cont=(list *)  ;;((list *) (fall (attr %contours a) ~))
   =/  auto  (flag %auto-contour a)
@@ -1117,7 +1118,7 @@
   =/  own=(list *)
     ~[[%auto-contour |] [%contours (weld cont levels)]]
   =/  kept  (without ~[%auto-contour %contours] a)
-  `;;(trace:plot [%contour (weld kept own)])
+  `;;(trace:plot [-.t (weld kept own)])
 ::
 +|  %box
 ::

@@ -568,8 +568,8 @@
 ::
 ++  themed
   ::  a figure completed for the workbench theme: Plotly.NET's default
-  ::  template in light, its dark template in dark, unless the document
-  ::  chose a template
+  ::  template in light, +plot-dark in dark, unless the document chose
+  ::  a template
   ::
   |=  [figure=json =theme:plot]
   ^-  json
@@ -577,7 +577,7 @@
   =/  layout=json  (~(gut by p.figure) 'layout' o+~)
   ?.  ?=([%o *] layout)  figure
   ?:  (~(has by p.layout) 'template')  figure
-  =/  tpl=template:plot  ?-(theme %light plotly:pt, %dark dark:pt)
+  =/  tpl=template:plot  ?-(theme %light plotly:pt, %dark plot-dark:pt)
   =/  encoded=json  (~(template en:pj & tables:pj) tpl)
   =.  p.layout  (~(put by p.layout) 'template' encoded)
   o+(~(put by p.figure) 'layout' layout)

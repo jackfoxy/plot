@@ -103,7 +103,7 @@ inactive-tab results as `stale`, so they do not overwrite the current view.
 Settings offers auto-run after edits, a CPU limit of 1–60 whole seconds,
 and stored remote tile/symbol preferences for future map support. The page
 is built per GET with current settings. Figure templates are selected on
-the ship: `plotly` for light mode or `dark` for dark mode, unless the document
+the ship: `plotly` for light mode or `plot-dark` for dark mode, unless the document
 already supplies a template.
 
 The web agent retains one last good figure for each of up to 16 tabs. Tab
