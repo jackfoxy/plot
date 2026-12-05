@@ -37,7 +37,7 @@ appends to it. These markup helpers take `marl`.
 
 | Value | Behavior |
 |---|---|
-| `%link` | Load `/apps/plot/plotly/<bundle>.js` from the ship |
+| `%link` | Load `/apps/plot/plotly/<bundle>.js`, a path without a host |
 | `%inline` | Embed the selected renderer; default when the option is absent |
 | `%none` | Omit the renderer script; provide plotly.js before initialization |
 
@@ -45,8 +45,10 @@ The export selects the smallest vendored bundle covering the figure and
 its frames, or `full` if no partial covers them. The Preview pane continues
 to use the full runtime at `/apps/plot/plotly.js`. Inline HTML includes the
 renderer and figure, but does not embed other resources referenced by
-custom markup or chart data. Linked HTML needs access to the ship's runtime
-URL; it is not a portable offline file.
+custom markup or chart data. Linked HTML names the bundle by a path with
+no host, so it loads only when the page is served from the ship to a
+logged-in browser; a downloaded linked page opened as a file has no
+renderer.
 
 ## Document and chart titles
 

@@ -181,8 +181,9 @@ prepared figure, so statistical completion can affect the choice.
 Bundles are served at `/apps/plot/plotly/<name>.js`, including `full.js`.
 
 Default HTML embeds the selected renderer and figure, so charts requiring
-no other assets can open offline. Linked HTML needs the ship's runtime URL;
-custom head markup, images, or geographic resources may need additional
+no other assets can open offline. Linked HTML refers to the bundle by a
+path with no host, so it draws only when served from the ship to a
+logged-in browser, not as a downloaded file. Custom head markup, images, or geographic resources may need additional
 assets even when the renderer is inline.
 
 ## Keeping editable input

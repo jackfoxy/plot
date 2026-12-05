@@ -15,6 +15,11 @@
   MIT license in `LICENSES/plotly-js.txt`.
 - plotly.js 4.3.1 runtime: `dist/plotly.min.js` vendored unmodified as
   `desk/web/plotly/plotly.js` (renamed only), license beside it.
+- plotly.js 4.3.1 partial bundles: `dist/plotly-finance.min.js`,
+  `plotly-cartesian.min.js`, `plotly-geo.min.js`, `plotly-gl2d.min.js` and
+  `plotly-gl3d.min.js` vendored unmodified as `finance.js`, `cartesian.js`,
+  `geo.js`, `gl2d.js` and `gl3d.js` in `desk/web/plotly/` (renamed only);
+  same license.
 
 The root MIT license applies to original Plot code, not a relicensing of
 these third-party components.

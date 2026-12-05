@@ -245,8 +245,9 @@ figure without changing its stored revision.
 
 JSON/HTML filenames use the document's name, `chart` for a draft, or the
 named chart's name. Images use `chart.png` or `chart.svg`. Default HTML can
-open offline when the chart needs no additional assets; a linked renderer
-or external images still need their resources. See [Output](reference/output.md)
+open offline when the chart needs no additional assets. A linked renderer
+loads only when the page is served from the ship to a logged-in browser, not
+from a downloaded file; external images still need their resources. See [Output](reference/output.md)
 and [Image export](reference/image-export.md).
 
 ## Troubleshooting
@@ -257,7 +258,7 @@ and [Image export](reference/image-export.md).
 | Preview stays unchanged after an error | The last good figure is kept; fix the reported source location and run again. |
 | Download contains earlier edits | Run successfully again; JSON/HTML use the last successful output. |
 | JSON/HTML button downloads nothing | Run a document or select an existing named chart; no exportable selection returns HTTP 204. |
-| Downloaded HTML cannot load its renderer | Use the default `%inline` reference for a portable renderer; `%link` needs the ship and `%none` needs a supplied runtime. |
+| Downloaded HTML cannot load its renderer | Use the default `%inline` reference for a portable renderer; `%link` works only when the page is served from the ship, and `%none` needs a supplied runtime. |
 | Changing theme does not change the chart | A template explicitly set by the document takes precedence. |
 | Help cannot load the reference | The docs viewer must serve `/docs/d/plot/`. |
 | `%linez` or another unknown enum fails to type-check | Use a supported value, such as `%lines` in a scatter `%mode`. |

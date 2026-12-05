@@ -37,8 +37,9 @@ The dedicated workbench image buttons expose PNG and SVG only.
 
 ## Dimensions and retention
 
-The PNG/SVG buttons use the renderer's default export dimensions. There are
-no custom export-size controls, and images are downloaded to the browser
+The PNG/SVG buttons pass no size, so an image has the chart's drawn size in
+Preview, or the layout's width and height when the chart sets them. There
+are no custom export-size controls, and images are downloaded to the browser
 rather than retained on the ship. Some trace families, including WebGL
 content, may appear as raster images inside an SVG.
 
