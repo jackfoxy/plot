@@ -11,6 +11,7 @@ in Preview.
 - [Traces](#traces)
 - [Layout and configuration](#layout-and-configuration)
 - [Templates](#templates)
+- [Named-chart entries](#named-chart-entries)
 - [Frames](#frames)
 
 ## Chart
@@ -63,6 +64,15 @@ It supplies default trace styles and layout settings to the renderer through
 figure JSON; it does not rewrite the chart's traces or flatten those defaults
 into its layout. `with-template` replaces an earlier template value.
 Eight supplied templates are described in [Styling](styling.md).
+
+## Named-chart entries
+
+Named charts store figure JSON rather than a `chart:plot` noun.
+`chart-entry:plot` is `[figure=json rev=@ud created=@da updated=@da]`;
+`chart-summary:plot` is `[name=@ta rev=@ud created=@da updated=@da]`.
+The revision increments on accepted updates and is not a schema version.
+`update:plot` carries chart entries, listings of summaries, deletions, and
+document results. See [Gall API](gall-api.md#named-chart-storage).
 
 ## Frames
 

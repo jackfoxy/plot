@@ -25,6 +25,13 @@ explicit library use, import `/+  stats=plot-stats` and call
 with `en-chart:pj` after importing `/+  pj=plot-json`. Plain encoding remains
 useful when you want plotly.js to calculate the original trace itself.
 
+Named-chart publishing stores validated JSON as supplied. When a named chart
+is previewed, `%plot-web` separately decodes it, completes supported
+statistics, re-encodes it, and applies the theme. The stored figure and
+revision do not change. This preview path does not use the document runner's
+configurable CPU limit; a caught completion failure falls back to the stored
+figure. See [Gall API](gall-api.md#named-chart-long-polls).
+
 Some constructors also derive data while building the chart: `pareto:lib`
 sorts values and calculates cumulative percentages; `residual:lib` builds
 observation/reference triplets; `annotated-heatmap:lib` creates annotations.

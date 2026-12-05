@@ -1,9 +1,10 @@
 ::  plot-web-js: the workbench's browser glue
 ::
 ::    Only what needs the browser: Plotly.react and resize, the Run,
-::    Cancel and auto-run timer, and posting requests. Every reply comes
-::    from %plot-web ready to apply: a themed figure, the editor's
-::    diagnostic, the status text, or `stale` for one to ignore.
+::    Cancel and auto-run timer, posting requests, and re-posting the
+::    named-chart long-polls. Every reply comes from %plot-web ready to
+::    apply: a themed figure, the editor's diagnostic, the status text,
+::    the listing's HTML, or `stale` for one to ignore.
 ::
 |%
 ++  app-js
@@ -22,8 +23,10 @@
     const remoteTiles = byId('plot-remote-tiles');
     const remoteSymbols = byId('plot-remote-symbols');
     const settingsState = byId('plot-settings-state');
+    const namedTree = byId('named-tree');
     const config = window.urui.config;
     let timer;
+    let watching = null;
 
     const post = (route, body) => fetch(`${config.appId.base}/${route}`, {
       method: 'POST',
@@ -54,8 +57,40 @@
       previewStatus.textContent = reply.message;
     }
 
+    //  long-polls %plot-web answers at the next change: the listing,
+    //  drawn on the ship, and the named chart shown, which it answers
+    //  stale once another chart or a document is shown
+    async function listNamed(since) {
+      const reply = await post('named', {since});
+      if (reply.status === 'error') {
+        setTimeout(() => listNamed(since), 5000);
+        return;
+      }
+      if (reply.status === 'ok') {
+        namedTree.innerHTML = reply.html;
+        namedTree.setAttribute('aria-busy', 'false');
+      }
+      listNamed(reply.since ?? since);
+    }
+
+    async function watchNamed(name, rev) {
+      watching = name;
+      const reply = await post('watch', {name, rev, theme: theme()});
+      if (reply.status === 'stale') return;
+      if (reply.status === 'idle') return watchNamed(name, rev);
+      previewStatus.textContent = reply.message;
+      if (reply.status !== 'ok') {
+        watching = null;
+        return;
+      }
+      problem.hidden = true;
+      draw(reply.figure);
+      watchNamed(name, reply.rev);
+    }
+
     async function run() {
       clearTimeout(timer);
+      watching = null;
       const tab = activeTab();
       if (!tab) return;
       const editor = runtime.documents.editor('chart');
@@ -90,10 +125,11 @@
     }
 
     const runtime = window.urui.runtime({
-      onTheme: () => show(),
+      onTheme: () => (watching ? watchNamed(watching, 0) : show()),
       documents: {chart: {
         afterActivate: () => {
           clearTimeout(timer);
+          watching = null;
           runStatus.textContent = 'Ready';
           cancelButton.disabled = true;
           problem.hidden = true;
@@ -110,6 +146,11 @@
     });
     runtime.shortcuts.register('run', run);
     runButton.addEventListener('click', run);
+    namedTree.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-name]');
+      if (button) watchNamed(button.dataset.name, 0);
+    });
+    listNamed(null);
     cancelButton.addEventListener('click', () => {
       post('cancel', {tab: activeTab()?.id ?? ''});
     });

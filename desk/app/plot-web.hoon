@@ -13,6 +13,14 @@
 ::      /cancel    stop a tab's open run
 ::      /figure    the tab now shown: its last good figure, themed
 ::      /settings  %plot's settings, answered when %plot acks them
+::      /named     the named-chart listing as HTML, held until it
+::                 changes or +hold-time
+::      /watch     a named chart, completed and themed, held until its
+::                 next revision or +hold-time; it becomes the chart shown
+::
+::    Named charts come from %plot's /charts subscription; each change
+::    answers the holds it concerns. A hold for a chart no longer shown
+::    is answered stale, as a superseded run is.
 ::
 ::    A run's result is dropped, and its request answered stale, when a
 ::    newer run of its tab replaced it or another tab is now shown.
@@ -41,6 +49,8 @@
 ++  text  'text/plain; charset=utf-8'
 ::
 ++  run-timeout  ~m5
+::
+++  hold-time  ~s25
 ::
 ++  respond
   |=  [eyre-id=@ta status=@ud body=@t]
@@ -138,6 +148,69 @@
     (malt (skip ~(tap by runs) |=([@ta req=run-request:plot] (pick req))))
   [cards kept]
 ::
+++  listing
+  ::  %plot's named charts, or none when it does not answer
+  ::
+  |=  =bowl:gall
+  ^-  (list chart-summary:plot)
+  =/  =path  /(scot %p our.bowl)/plot/(scot %da now.bowl)/charts/noun
+  =/  got  (mole |.(.^(update:plot %gx path)))
+  ?.  ?=([~ %charts *] got)  ~
+  charts.u.got
+::
+++  named-chart
+  |=  [=bowl:gall name=@ta]
+  ^-  (unit chart-entry:plot)
+  =/  =path
+    /(scot %p our.bowl)/plot/(scot %da now.bowl)/chart/[name]/noun
+  =/  got  (mole |.(.^(update:plot %gx path)))
+  ?.  ?=([~ %chart *] got)  ~
+  `entry.u.got
+::
+++  hold-reply
+  ::  what a hold answers now, or ~ to keep it open
+  ::
+  |=  [=bowl:gall bench=workbench:plot =hold:plot]
+  ^-  (unit json)
+  ?-    -.hold
+      %list
+    ?:  =(since.hold `changes.bench)  ~
+    `(list-reply:web changes.bench (listing bowl))
+  ::
+      %chart
+    ?.  =(`(cat 3 'named:' name.hold) active.bench)  `stale:web
+    =/  entry  (named-chart bowl name.hold)
+    ?~  entry  `(deleted-reply:web name.hold)
+    ?:  (gte rev.hold rev.u.entry)  ~
+    `(chart-reply:web name.hold u.entry theme.hold)
+  ==
+::
+++  settle
+  ::  answer every hold that has an answer now
+  ::
+  |=  [=bowl:gall bench=workbench:plot]
+  ^-  [(list card) workbench:plot]
+  =/  ready=(list [id=@ta body=json])
+    %+  murn  ~(tap by holds.bench)
+    |=  [id=@ta =hold:plot]
+    ^-  (unit [id=@ta body=json])
+    (bind (hold-reply bowl bench hold) |=(j=json [id j]))
+  :-  (zing (turn ready |=([id=@ta j=json] (answer id 200 j))))
+  %=  bench
+    holds  (roll ready |=([[id=@ta *] h=_holds.bench] (~(del by h) id)))
+  ==
+::
+++  stale-charts
+  ::  answer every open chart hold stale
+  ::
+  |=  bench=workbench:plot
+  ^-  [(list card) workbench:plot]
+  =/  open=(list @ta)
+    %+  murn  ~(tap by holds.bench)
+    |=([id=@ta =hold:plot] ?.(?=(%chart -.hold) ~ `id))
+  :-  (zing (turn open |=(id=@ta (answer id 200 stale:web))))
+  bench(holds (roll open |=([id=@ta h=_holds.bench] (~(del by h) id))))
+::
 ++  finish
   ::  answer run uid with its result, if it is still open: stale unless
   ::  its tab is the one shown. A good figure is kept for the tab.
@@ -161,9 +234,15 @@
     default  ~(. (default-agent this %n) bowl)
 ::
 ++  on-init
+  ::  bind, cache the assets, and follow %plot's named charts
+  ::
   ^-  (quip card _this)
+  =/  follow=(list card)
+    ?:  (~(has by wex.bowl) [/named our.bowl %plot])  ~
+    ~[[%pass /named %agent [our.bowl %plot] %watch /charts]]
   :_  this
-  [[%pass /eyre/connect %arvo %e %connect `/apps/plot dap.bowl] cache]
+  :-  [%pass /eyre/connect %arvo %e %connect `/apps/plot dap.bowl]
+  (weld cache follow)
 ::
 ++  on-save  !>(~)
 ::
@@ -204,6 +283,8 @@
     %'/cancel'    (cancel-run eyre-id u.body)
     %'/figure'    (show-figure eyre-id u.body)
     %'/settings'  (save-settings eyre-id u.body)
+    %'/named'     (hold-named eyre-id u.body)
+    %'/watch'     (hold-chart eyre-id u.body)
   ==
   ::
   ++  get
@@ -240,8 +321,9 @@
     =^  old  runs.bench  (close our.bowl runs.bench same stale:web)
     =.  runs.bench  (~(put by runs.bench) uid [eyre-id tab theme])
     =.  active.bench  `tab
+    =^  stale  bench  (settle bowl bench)
     :_  this
-    %+  weld  old
+    %+  weld  (weld old stale)
     ^-  (list card)
     :~  [%pass /run/[uid] %agent [our.bowl %plot] %watch /result/[uid]]
         (plot-command /start/[uid] our.bowl [%run uid path text])
@@ -264,8 +346,39 @@
     =/  got  (parse-figure:web body)
     ?~  got  [(refuse eyre-id 'bad figure request') this]
     =.  active.bench  `tab.u.got
+    =^  stale  bench  (settle bowl bench)
     :_  this
-    (answer eyre-id 200 (figure-reply:web shown.bench u.got))
+    (weld stale (answer eyre-id 200 (figure-reply:web shown.bench u.got)))
+  ::
+  ++  hold-named
+    |=  [eyre-id=@ta body=json]
+    ^-  (quip card _this)
+    =/  since  (parse-named:web body)
+    ?~  since  [(refuse eyre-id 'bad listing request') this]
+    (open-hold eyre-id [%list u.since])
+  ::
+  ++  hold-chart
+    ::  the chart now shown; a newer watch answers older ones stale
+    ::
+    |=  [eyre-id=@ta body=json]
+    ^-  (quip card _this)
+    =/  got  (parse-watch:web body)
+    ?~  got  [(refuse eyre-id 'bad watch request') this]
+    =/  [name=@ta rev=@ud =theme:plot]  u.got
+    =^  stale  bench  (stale-charts bench)
+    =.  active.bench  `(cat 3 'named:' name)
+    =/  [cards=(list card) next=_this]
+      (open-hold eyre-id [%chart name rev theme])
+    [(weld stale cards) next]
+  ::
+  ++  open-hold
+    |=  [eyre-id=@ta =hold:plot]
+    ^-  (quip card _this)
+    =/  now  (hold-reply bowl bench hold)
+    ?^  now  [(answer eyre-id 200 u.now) this]
+    =.  holds.bench  (~(put by holds.bench) eyre-id hold)
+    :_  this
+    ~[[%pass /hold/[eyre-id] %arvo %b %wait (add now.bowl hold-time)]]
   ::
   ++  save-settings
     |=  [eyre-id=@ta body=json]
@@ -293,12 +406,34 @@
   =/  gone  |=(r=run-request:plot =(i.t.path eyre-id.r))
   =/  body  stale:web
   =^  cards  runs.bench  (close our.bowl runs.bench gone body)
+  =.  holds.bench  (~(del by holds.bench) i.t.path)
   [cards this]
 ::
 ++  on-agent
   |=  [=wire =sign:agent:gall]
   ^-  (quip card _this)
   ?+    wire  (on-agent:default wire sign)
+      [%named ~]
+    ?+    -.sign  `this
+        %kick
+      :_  this
+      ~[[%pass /named %agent [our.bowl %plot] %watch /charts]]
+    ::
+        %watch-ack
+      ?~  p.sign  `this
+      ((slog leaf+"plot-web: cannot follow named charts" u.p.sign) `this)
+    ::
+        %fact
+      ::  never crash here: a failed fact closes the subscription, and
+      ::  its kick would subscribe again into the same failure
+      =.  changes.bench  +(changes.bench)
+      =/  got  (mule |.((settle bowl bench)))
+      ?:  ?=(%| -.got)
+        ((slog leaf+"plot-web: a named-chart update failed" ~) `this)
+      =/  [cards=(list card) next=workbench:plot]  p.got
+      [cards this(bench next)]
+    ==
+  ::
       [%run @ ~]
     =/  uid  i.t.wire
     =/  out=(unit (each json (list located:plot)))
@@ -336,6 +471,11 @@
 ++  on-arvo
   |=  [=wire =sign-arvo]
   ^-  (quip card _this)
+  ?:  ?=([%hold @ ~] wire)
+    =/  id  i.t.wire
+    ?.  (~(has by holds.bench) id)  `this
+    =.  holds.bench  (~(del by holds.bench) id)
+    [(answer id 200 (message:web 'idle' '')) this]
   ?:  ?=([%timeout @ ~] wire)
     =/  uid  i.t.wire
     ?.  (~(has by runs.bench) uid)  `this

@@ -144,7 +144,9 @@
     "workbench",
     "bin-spec",
     "box-stat",
-    "argb"
+    "argb",
+    "chart-summary",
+    "hold"
   ],
   "keyTags": {
     "uid": "uid"

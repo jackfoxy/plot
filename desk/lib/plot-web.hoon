@@ -10,7 +10,7 @@
 /-  urui, plot
 /+  shell=urui-shell, ucss=urui-css, ujs=urui-js, ufiles=urui-files
 /+  ucfg=urui-config, uace=urui-ace, pj=plot-json, pt=plot-theme
-/+  job=plot-job, pjs=plot-web-js
+/+  job=plot-job, pjs=plot-web-js, stats=plot-stats
 |%
 +|  %config
 ::
@@ -146,7 +146,7 @@
       :~  %+  pinned  %tabs
           :-  %tabs
           :~  :*  %view  'Plot explorer'  %views  ~
-                  ~[[%chart-files 'Charts']]
+                  ~[[%chart-files 'Charts'] [%named 'Named charts']]
                   ~  |  &
               ==
           ==
@@ -310,6 +310,13 @@
       #plot-preview { flex: 1 1 auto; min-height: 12rem; }
       #plot-error { color: var(--danger); white-space: pre-wrap;
         font-size: .85rem; margin: 0 0 .5rem; }
+      .named-list { list-style: none; margin: 0; padding: 0; }
+      .named-chart { width: 100%; text-align: left; border: 0;
+        background: transparent; color: var(--accent); font: inherit;
+        padding: .2rem .5rem; cursor: pointer; }
+      .named-chart:hover { background: var(--background); }
+      .named-chart span { color: var(--muted); font-size: .8rem; }
+      .named-empty { color: var(--muted); padding: .5rem; margin: 0; }
       '''
       (compose:ucss ~[%responsive])
   ==
@@ -366,6 +373,32 @@
   %-  mole  |.
   %.  body
   (ot:de ~[tab+so:de theme+(su:de (perk %light %dark ~))])
+::
+++  parse-named
+  ::  POST named: the change the browser last saw, null for none
+  ::
+  |=  body=json
+  ^-  (unit (unit @ud))
+  =*  de  dejs:format
+  (mole |.(((ot:de ~[since+(mu:de ni:de)]) body)))
+::
+++  parse-watch
+  ::  POST watch: a named chart, the revision the browser has, theme
+  ::
+  |=  body=json
+  ^-  (unit [name=@ta rev=@ud =theme:plot])
+  =*  de  dejs:format
+  =/  got
+    %-  mole  |.
+    %.  body
+    %-  ot:de
+    :~  name+so:de
+        rev+ni:de
+        theme+(su:de (perk %light %dark ~))
+    ==
+  ?~  got  ~
+  ?.  ((sane %ta) -.u.got)  ~
+  got
 ::
 ++  parse-settings
   ::  POST settings; the CPU limit in whole seconds
@@ -450,6 +483,64 @@
   %-  pairs:enjs:format
   ?~  hit  ~[figure+~ message+s+'No chart']
   ~[figure+(themed figure.i.hit theme) message+s+'Ready']
+::
+++  list-reply
+  ::  the named-chart listing, as Sail, and the change it reflects
+  ::
+  |=  [changes=@ud charts=(list chart-summary:plot)]
+  ^-  json
+  %-  pairs:enjs:format
+  :~  status+s+'ok'
+      since+(numb:enjs:format changes)
+      html+s+(crip (en-xml:html (named-list charts)))
+  ==
+::
+++  named-list
+  |=  charts=(list chart-summary:plot)
+  ^-  manx
+  ?~  charts
+    ;p.named-empty: No named charts. Local agents publish them to %plot.
+  ;ul.named-list
+    ;*  %+  turn  `(list chart-summary:plot)`charts
+        |=  c=chart-summary:plot
+        =/  name=tape  (trip name.c)
+        =/  rev=tape  (a-co:co rev.c)
+        ;li
+          ;button.named-chart(type "button", data-name "{name}")
+            ; {name}
+            ;span:  rev {rev}
+          ==
+        ==
+  ==
+::
+++  chart-reply
+  ::  a named chart, completed and themed for the preview
+  ::
+  |=  [name=@ta entry=chart-entry:plot =theme:plot]
+  ^-  json
+  =/  rev=@t  (crip (a-co:co rev.entry))
+  %-  pairs:enjs:format
+  :~  status+s+'ok'
+      rev+(numb:enjs:format rev.entry)
+      message+s+(rap 3 ~[name ', revision ' rev ', live'])
+      figure+(themed (completed figure.entry) theme)
+  ==
+::
+++  deleted-reply
+  |=  name=@ta
+  ^-  json
+  (message 'deleted' (cat 3 name ' was deleted'))
+::
+++  completed
+  ::  a stored figure with plot-stats' precomputations, as plotly
+  ::  would draw it; the stored one if it does not decode
+  ::
+  |=  figure=json
+  ^-  json
+  =/  got  (de-chart:pj figure)
+  ?:  ?=(%| -.got)  figure
+  =/  done  (mule |.((en-chart:pj (complete:stats p.got))))
+  ?:(?=(%& -.done) p.done figure)
 ::
 ++  remember
   ::  keep a tab's last good figure, newest first, at most +shown-max

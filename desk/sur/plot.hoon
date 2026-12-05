@@ -181,6 +181,11 @@
   ::
   [figure=json rev=@ud created=@da updated=@da]
 ::
++$  chart-summary
+  ::  a named chart in a listing
+  ::
+  [name=@ta rev=@ud created=@da updated=@da]
+::
 +$  settings
   ::  limit: CPU limit on one evaluation; remote-*: map network opt-ins
   ::
@@ -194,7 +199,11 @@
 +|  %api
 ::
 +$  command
-  ::  %plot-command pokes, local ship only
+  ::  %plot-command pokes, local ship only. %put stores or replaces a
+  ::  named chart; %patch merges a figure fragment (JSON merge patch:
+  ::  objects merge, null removes, anything else replaces) and
+  ::  %add-traces appends traces, both only at the chart's current rev;
+  ::  each change adds one to rev
   ::
   $%  [%run uid=@ta =source]
       [%cancel uid=@ta]
@@ -215,7 +224,7 @@
   ::  /charts and /chart/[name]
   ::
   $%  [%result uid=@ta result=(each json (list located))]
-      [%charts names=(list @ta)]
+      [%charts charts=(list chart-summary)]
       [%chart name=@ta entry=chart-entry]
       [%deleted name=@ta]
   ==
@@ -324,14 +333,27 @@
   ::
   [eyre-id=@ta tab=@t =theme]
 ::
++$  hold
+  ::  an open long-poll request, answered at the next change or a
+  ::  timeout: the named-chart listing after change `since` (~ for now),
+  ::  or a named chart after revision `rev`
+  ::
+  $%  [%list since=(unit @ud)]
+      [%chart name=@ta rev=@ud =theme]
+  ==
+::
 +$  workbench
   ::  %plot-web's transient state, never saved. runs: open run requests
-  ::  by uid; active: the tab the browser last showed; shown: each tab's
-  ::  last good figure, unthemed, newest first
+  ::  by uid; active: the tab the browser last showed, or named:<name>
+  ::  for a named chart; shown: each tab's last good figure, unthemed,
+  ::  newest first; holds: open long-polls by Eyre request; changes:
+  ::  named-chart changes seen since load
   ::
   $:  runs=(map @ta run-request)
       active=(unit @t)
       shown=(list [tab=@t figure=json])
+      holds=(map @ta hold)
+      changes=@ud
   ==
 ::
 ::  ---- translated: everything below is written by bin/schema/translate.mjs

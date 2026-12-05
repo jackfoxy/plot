@@ -3,8 +3,9 @@
 `%plot` evaluates chart documents through `%run`, cancels jobs through
 `%cancel`, and accepts `%settings`. Results arrive on `/result/[uid]`;
 `/x/settings` returns saved settings. `%plot-web` provides the workbench
-HTTP API. Named-chart storage, chart-list subscriptions, and chart scries
-remain pending.
+HTTP API. Local agents can also publish persistent named figures with
+`%put`, `%patch`, `%add-traces`, and `%delete`, read them through scries,
+and watch changes. The workbench previews these charts live and read-only.
 
 ## Contents
 
@@ -15,7 +16,9 @@ remain pending.
 - [Workbench HTTP API](#workbench-http-api)
 - [Queue and cancellation](#queue-and-cancellation)
 - [Errors](#errors)
-- [Pending named-chart API](#pending-named-chart-api)
+- [Named-chart storage](#named-chart-storage)
+- [Named-chart reads and subscriptions](#named-chart-reads-and-subscriptions)
+- [Update JSON](#update-json)
 
 ## Current interface
 
@@ -27,14 +30,14 @@ hash. Its Gall poke is `%handle-http-request`, dispatching the HTTP routes
 below. The `/http-response/...` watch belongs to HTTP integration, not to
 chart result delivery.
 
-`%plot` binds no HTTP routes. Its commands and result subscriptions accept
+`%plot` binds no HTTP routes. Its commands and subscriptions accept
 only callers on the local ship. Pokes use `%plot-command`; `%noun` is also
-accepted when its payload fits `command:plot`. Both `%plot-command` and
-`%plot-update` marks exist, with noun conversion only; JSON conversion is
-not implemented. The web routes use their own JSON request/reply shapes;
-they do not add JSON conversion to these Gall marks.
+accepted when its payload fits `command:plot`. `%plot-command` remains a
+noun-only mark. `%plot-update` supports noun output and JSON output for
+facts and chart scries; it does not accept JSON input. The web routes use
+their own JSON request/reply shapes, separate from the update mark.
 
-Saved state is an empty named-chart map and settings. It is unversioned:
+Saved state contains the named-chart map and settings. It is unversioned:
 loading retains a saved value when it fits the current mold, otherwise
 starts with defaults. Active and queued jobs are not saved or resumed.
 
@@ -47,6 +50,10 @@ Payloads use `command:plot` from `sur/plot.hoon`:
 | `[%run uid source]` | Queue document evaluation |
 | `[%cancel uid]` | Cancel an active or queued request if found |
 | `[%settings settings]` | Replace settings after validating the CPU limit |
+| `[%put name figure]` | Create or replace a named figure |
+| `[%patch name rev patch]` | Apply a JSON merge patch at the current revision |
+| `[%add-traces name rev traces]` | Append JSON traces at the current revision |
+| `[%delete name]` | Delete an existing named figure |
 
 `uid` is `@ta`. Use a fresh identifier for each request so results and
 cancellation remain unambiguous. `source:plot` is `[path=path text=@t]`:
@@ -104,7 +111,7 @@ It is not a total wall-clock deadline for queueing and import reads.
 
 ## Workbench HTTP API
 
-All five routes are POSTs under `/apps/plot`, served by `%plot-web` with an
+All seven routes are POSTs under `/apps/plot`, served by `%plot-web` with an
 authenticated local ship session. Send JSON with
 `Content-Type: application/json`. These routes support the browser workflow;
 the noun Gall protocol above remains available to other local agents.
@@ -116,6 +123,8 @@ the noun Gall protocol above remains available to other local agents.
 | `/cancel` | `tab` | Close outstanding runs for that tab and send `%cancel` to `%plot` |
 | `/figure` | `tab`, `theme` | Mark the tab shown and return its last good figure, themed, or null |
 | `/settings` | `autoRun`, `limit`, `remoteTiles`, `remoteSymbols` | Save settings; respond after `%plot` acknowledges the poke |
+| `/named` | `since` | Return the named-chart listing as Sail-generated HTML, waiting if unchanged |
+| `/watch` | `name`, `rev`, `theme` | Show a named chart and return its completed, themed figure, waiting for a newer revision |
 
 `tab` is the document tab identifier, and `theme` is `"light"` or `"dark"`.
 For `/run`, `text` is the full source string and `path` is either null for
@@ -180,7 +189,41 @@ Saved Hoon source is stored as a cord in Clay.
 The file service validates paths and checks saved content after Clay writes.
 Existing-file and changed-file conflicts use HTTP 409 and are handled by
 urui's save/overwrite dialogs. File persistence is separate from the web
-agent's transient figure cache and the pending named-chart API.
+agent's transient figure cache and the persistent named-chart map.
+
+### Named-chart long-polls
+
+POST `/named` with `{"since":null}` for the initial listing. The response
+is `{"status":"ok","since":N,"html":"..."}`: ship-rendered listing
+markup and a change counter. Poll again with the returned `since`; the
+request waits while the counter is unchanged. This counter belongs to the
+web agent's transient state, not to a chart revision. Start with null after
+reconnecting or reloading the page.
+
+POST `/watch` with a chart name, the revision already displayed, and a theme:
+
+```json
+{"name":"sales","rev":0,"theme":"light"}
+```
+
+Revision 0 requests the current figure. A successful response contains
+`status: "ok"`, `rev`, `message`, and `figure`. Repeat with the returned
+revision to wait for updates. A missing or deleted chart returns
+`status: "deleted"` and a message. A newer `/watch`, a document shown through
+`/figure`, or a document run makes an older chart watch `stale`.
+
+Both routes return `status: "idle"` after 25 seconds without an answer;
+repeat the poll with the same counter/revision. Stop applying responses
+when `stale` is received. A client disconnect removes its held request.
+These HTTP long-polls differ from the persistent Gall subscriptions below.
+
+For `/watch`, `%plot-web` decodes the stored figure, runs supported
+statistical completion, re-encodes it, and applies the workbench theme.
+This does not alter the stored figure or its revision. If decoding or the
+guarded completion fails, the original stored figure is used for theming.
+The document runner's configurable CPU limit is not applied by this preview
+path. Stored JSON, Gall updates, and scries therefore need not match the
+completed figure shown in Preview.
 
 ## Queue and cancellation
 
@@ -211,19 +254,104 @@ and evaluation failures. Runtime aborts distinguish an exceeded CPU limit
 from an out-of-memory or interrupted evaluation. Error text is descriptive;
 there is no separate stable error-code enum. See [Documents](documents.md).
 
-## Pending named-chart API
+## Named-chart storage
 
-The following command variants exist in `command:plot` but are not handled:
+`name` is a nonempty URL-safe `@ta` of at most 64 bytes. `figure` and
+`patch` are `json` nouns, not JSON text; `traces` is `(list json)`.
+The store accepts at most 100 named charts, each with at most 8 MiB of
+encoded JSON text. New or changed figures must decode through
+`de-chart:plot-json`. This checks readable chart structure, not every
+renderer constraint or relationship between data arrays.
 
-| Action | Intended effect |
+Figures are stored as supplied: publishing does not run source, complete
+statistics, attach a theme, or normalize the stored JSON. The named-chart
+map is saved with `%plot` state. It is separate from Clay source documents
+and from the web agent's transient document-preview cache.
+
+A `chart-entry:plot` is `[figure=json rev=@ud created=@da updated=@da]`.
+
+| Command | Revision and timestamp behavior |
 |---|---|
-| `%put` | Store a named chart |
-| `%patch` | Change a named chart |
-| `%add-traces` | Append traces to a named chart |
-| `%delete` | Remove a named chart |
+| `%put` for a new name | Revision 1; created and updated set to now |
+| `%put` for an existing name | Replace without a revision precondition; increment rev, preserve created, update updated |
+| `%patch` or `%add-traces` | Require the supplied current rev; increment rev and update updated on success |
+| `%delete` | Remove an existing entry; no revision precondition |
 
-`/x/charts` and `/x/chart/[name]` scries and `/charts` and `/chart/[name]`
-subscriptions are also pending. Their molds do not make those endpoints
-callable. The current agent rejects unsupported commands and paths.
+Deleting and recreating a name starts again at revision 1 with a new creation
+time. Even an accepted patch that leaves the figure unchanged increments
+its revision. A refused change leaves the stored entry unchanged.
+
+`%patch` uses JSON merge patch semantics: object fields merge recursively,
+null removes an object key, and arrays/scalars replace whole values. It is
+not an indexed JSON Patch operation list. To change the title and remove
+an explicit width, supply this JSON value as the patch:
+
+```json
+{"layout":{"title":{"text":"Updated sales"},"width":null}}
+```
+
+`[%patch ~.sales 1 patch]` applies it only if `sales` is still at revision 1.
+`data` arrays replace as a whole; use `%add-traces` to append instead.
+`%add-traces` treats absent `data` as an empty array and validates the
+resulting figure. A patch that removes required structure or replaces the
+figure with an unreadable value is refused.
+
+Use `[%put ~.sales figure]` to publish a parsed figure, then inspect its
+revision through a watch or scry before patching. Refusals arrive as failed
+poke acknowledgements with text, for example
+`revision conflict: sales is at rev 2`, `no chart named sales`, a name/size
+limit, or a figure decode failure. Read the current entry and recompute the
+patch after a conflict. A missing `%delete` also fails; it is not a no-op.
+
+Named-chart commands have no `/result/[uid]` result. A successful poke
+acknowledges the change, and `%plot-update` facts notify subscribers.
+
+## Named-chart reads and subscriptions
+
+| Path | Initial or read value |
+|---|---|
+| Watch `/charts` | `[%charts summaries]`, sorted by name |
+| Watch `/chart/[name]` | `[%chart name entry]` if present; no initial fact if absent |
+| Scry `/x/charts` | `[%charts summaries]` |
+| Scry `/x/chart/[name]` | `[%chart name entry]`, or `[%deleted name]` when absent |
+
+A summary is `chart-summary:plot`:
+`[name=@ta rev=@ud created=@da updated=@da]`. Listings contain summaries,
+not just names and not full figures.
+
+After each successful put, patch, or append, **both** `/charts` and
+`/chart/[name]` receive `[%chart name entry]`. Deletion sends
+`[%deleted name]` to both paths. The list watch's later facts are individual
+changes, not repeated full snapshots. These watches stay open after facts;
+they are not kicked after each change like document result subscriptions.
+An absent-chart watch can receive a later creation. Pokes and watches from
+foreign ships are refused.
+
+Chart scries return `%plot-update` cages. Gall can convert them to noun or
+JSON output using the corresponding mark suffix (`/noun` or `/json`) in
+the scry path. A missing chart returns a deletion value rather than a failed
+scry. `/x/settings` continues to return a `%noun` settings cage.
+
+## Update JSON
+
+`%plot-update` grows the following JSON objects. These shapes apply to
+converted Gall updates and chart scries, not workbench HTTP replies.
+
+| `type` | Additional fields |
+|---|---|
+| `result` with `ok: true` | `uid`, `figure` |
+| `result` with `ok: false` | `uid`, `errors` |
+| `charts` | `charts`: array of `{name, rev, created, updated}` summaries |
+| `chart` | `name`, `rev`, `created`, `updated`, `figure` |
+| `deleted` | `name` |
+
+`created` and `updated` are Unix timestamps in milliseconds. Result errors
+are objects with `path` (a string), `row`, `column`, and `text`. For a chart
+update, entry fields are flattened into the JSON object rather than nested
+under `entry`. For example, a missing-chart scry converts to:
+
+```json
+{"type":"deleted","name":"sales"}
+```
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

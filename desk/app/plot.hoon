@@ -9,8 +9,16 @@
 ::    to /result/[uid] as one %plot-update fact, then a kick: watch
 ::    before poking. Jobs are never saved.
 ::
+::    Named charts are figures local agents publish with %put, %patch,
+::    %add-traces and %delete (lib/plot-named.hoon); a refused change
+::    is a nack with its reason. Each change is a %plot-update fact on
+::    /charts and /chart/[name]; a new watcher of /charts gets the
+::    listing first, of /chart/[name] the chart. Scry /x/charts and
+::    /x/chart/[name] with the noun or json mark; a missing chart is
+::    %deleted. Pokes, watches and scries are our ship's only.
+::
 /-  plot
-/+  default-agent, dbug, build=plot-build, job=plot-job
+/+  default-agent, dbug, build=plot-build, job=plot-job, named=plot-named
 |%
 +$  card  card:agent:gall
 ::
@@ -21,6 +29,11 @@
   :~  [%give %fact ~[path] %plot-update !>(`update:plot`[%result uid out])]
       [%give %kick ~[path] ~]
   ==
+::
+++  give-update
+  |=  [paths=(list path) =update:plot]
+  ^-  card
+  [%give %fact paths %plot-update !>(update)]
 ::
 ++  refused
   |=  [uid=@ta text=@t]
@@ -140,7 +153,7 @@
       %plot-command  !<(command:plot vase)
       %noun          ;;(command:plot q.vase)
     ==
-  ?+    -.cmd  ~|(plot-not-yet+-.cmd !!)
+  ?-    -.cmd
       %run
     =/  new=job:plot  [uid.cmd source.cmd now.bowl]
     =/  got  (submit:job run new)
@@ -160,14 +173,36 @@
       %settings
     ?>  (valid-settings:job settings.cmd)
     `this(settings.saved settings.cmd)
+  ::
+      ?(%put %patch %add-traces %delete)
+    =/  got  (apply:named now.bowl charts.saved cmd)
+    ?:  ?=(%| -.got)  ~|(p.got !!)
+    =/  [charts=(map @ta chart-entry:plot) =update:plot]  p.got
+    =/  name=@ta
+      ?+  -.update  !!
+        %chart    name.update
+        %deleted  name.update
+      ==
+    :_  this(charts.saved charts)
+    ~[(give-update ~[/charts /chart/[name]] update)]
   ==
 ::
 ++  on-watch
   |=  =path
   ^-  (quip card _this)
   ?>  =(src.bowl our.bowl)
-  ?+  path  (on-watch:default path)
-    [%result @ ~]  `this
+  ?+    path  (on-watch:default path)
+      [%result @ ~]  `this
+  ::
+      [%charts ~]
+    :_  this
+    ~[(give-update ~ [%charts (summaries:named charts.saved)])]
+  ::
+      [%chart @ ~]
+    =/  entry  (~(get by charts.saved) i.t.path)
+    :_  this
+    ?~  entry  ~
+    ~[(give-update ~ [%chart i.t.path u.entry])]
   ==
 ::
 ++  on-arvo
@@ -206,8 +241,19 @@
 ++  on-peek
   |=  =path
   ^-  (unit (unit cage))
-  ?+  path  (on-peek:default path)
-    [%x %settings ~]  ``noun+!>(settings.saved)
+  ?+    path  (on-peek:default path)
+      [%x %settings ~]  ``noun+!>(settings.saved)
+  ::
+      [%x %charts ~]
+    =/  =update:plot  [%charts (summaries:named charts.saved)]
+    ``plot-update+!>(update)
+  ::
+      [%x %chart @ ~]
+    ::  a missing chart is %deleted, so a scry of it never fails
+    =/  name  i.t.t.path
+    =/  entry  (~(get by charts.saved) name)
+    =/  =update:plot  ?~(entry [%deleted name] [%chart name u.entry])
+    ``plot-update+!>(update)
   ==
 ::
 ++  on-leave  on-leave:default

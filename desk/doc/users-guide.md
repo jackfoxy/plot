@@ -2,12 +2,13 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 9, 42 Plotly.NET constructors plus `quiver` cover 2D, matrix,
+Through Unit 10, 42 Plotly.NET constructors plus `quiver` cover 2D, matrix,
 image, financial, derived, and domain charts. The workbench opens, edits,
 runs, saves, and previews Hoon documents; the runner computes supported
 histogram, contour, box, violin, and category-order calculations on the ship.
-Further constructors, dedicated chart downloads, named-chart storage, and
-chart scries remain pending.
+Local agents can publish persistent named charts, which the workbench
+previews live and read-only. Further constructors and dedicated chart
+downloads remain pending.
 
 ## Contents
 
@@ -18,6 +19,7 @@ chart scries remain pending.
 - [Styling and comparing series](#styling-and-comparing-series)
 - [Encoding a figure](#encoding-a-figure)
 - [Pokes and scries](#pokes-and-scries)
+- [Named charts](#named-charts)
 - [Displaying and saving](#displaying-and-saving)
 - [Troubleshooting](#troubleshooting)
 - [Further reading](#further-reading)
@@ -180,9 +182,31 @@ for the same document path. `%cancel` removes a matching job when the agent
 processes the command; jobs do not survive an agent reload.
 
 Imports come from the `%plot` desk at a pinned revision. Documents cannot
-scry ship data. Named-chart storage and chart scries remain pending. See
+scry ship data. Local agents can separately publish named charts with
+`%put`, `%patch`, `%add-traces`, and `%delete`, watch `/charts` or
+`/chart/[name]`, and scry `/x/charts` or `/x/chart/[name]`. See
 [Documents](reference/documents.md) and [Gall API](reference/gall-api.md)
 for payloads, settings, queue behavior, and errors.
+
+## Named charts
+
+Open **Named charts** in the **Plot explorer** to see figures published by
+local agents. Select a chart to preview it; its name and revision appear
+in the status, and updates arrive live. This view is read-only: it does
+not load editable Hoon source. Select a document tab or use **Run** to
+return Preview to the document workflow.
+
+The publishing agent stores figure JSON with `%put`. `%patch` and
+`%add-traces` require the current revision; a conflicting update is refused
+so the caller can read the latest entry and retry. Named figures persist
+in `%plot` state, separately from `.hoon` files and cached previews.
+The store holds up to 100 charts, with names of at most 64 bytes and figures
+of at most 8 MiB. A document run does not publish a named chart automatically.
+
+The browser receives a statistically completed and themed view of the stored
+figure. The stored JSON and its revision are unchanged by previewing.
+See [Gall API](reference/gall-api.md#named-chart-storage) for publishing,
+revision rules, and JSON update formats.
 
 ## Displaying and saving
 
@@ -198,8 +222,9 @@ document templates take precedence over the workbench theme.
 Tab switches, theme changes, and page reloads can redraw the last good
 figure without rerunning. The agent keeps one figure per tab for up to 16
 tabs; this cache is lost on agent reload. Save the document source for
-lasting edits. Named-chart storage and dedicated JSON, standalone HTML,
-PNG, and SVG download controls remain pending. See [Output](reference/output.md)
+lasting edits. Named charts instead retain the publisher's figure JSON
+in `%plot` state. Dedicated JSON, standalone HTML, PNG, and SVG download
+controls remain pending. See [Output](reference/output.md)
 and [Image export](reference/image-export.md).
 
 ## Troubleshooting
@@ -221,7 +246,10 @@ and [Image export](reference/image-export.md).
 | Document cannot read ship data | Scries are blocked; supply data in the source. |
 | Run stops at its CPU limit | Reduce the work or set an appropriate limit within 1–60 seconds; statistics also run under this limit. |
 | Histogram result contains bar traces | The runner precomputes supported bins and sends bars for rendering. |
-| Named-chart poke or scry fails | Named-chart commands and scry paths remain pending. |
+| Named-chart patch reports a revision conflict | Read the latest entry, recompute the change, and submit its current revision. |
+| Named-chart publish fails | Check local-ship access, the name and figure size limits, and that Plot can decode the figure. |
+| Named charts is empty | A local agent must publish a figure with `%put`; saving or running a source document does not publish it. |
+| Named chart reports deleted | Its publisher removed it; select another chart or return to a document. |
 | A large type error is slow to print outside the runner | Check smaller trace or style objects; the runner suppresses full expected/actual type renderings. |
 
 ## Further reading

@@ -38,13 +38,24 @@ runner pins imports to one `%plot` revision, blocks document scries, and
 bounds its parse and compile/evaluate/encode steps, including statistical
 completion, with the CPU limit.
 `/x/settings` scries the saved settings. `%plot-web` handles authenticated
-POST `/files`, `/run`, `/cancel`, `/figure`, and `/settings` routes under
-`/apps/plot`. The urui `chart` store reads and writes `.hoon` documents under
+POST `/files`, `/run`, `/cancel`, `/figure`, `/settings`, `/named`, and
+`/watch` routes under `/apps/plot`. The urui `chart` store reads and writes
+`.hoon` documents under
 `/charts` in the `%plot` desk. The workbench edits, runs, saves, and previews
 charts with `Plotly.react`; themes and diagnostics are prepared on the ship.
 Superseded or inactive-tab results are answered `stale` by `%plot-web`.
-Named-chart actions and chart scries remain pending. Unknown HTTP routes
-are rejected; the page, API, and assets require an authenticated ship session.
+`lib/plot-named.hoon` owns named-chart validation, revision checks, JSON
+merge patches, and update JSON. `%plot` stores figures as supplied and
+handles `%put`, `%patch`, `%add-traces`, and `%delete`. Watch `/charts` or
+`/chart/[name]`; scry `/x/charts` or `/x/chart/[name]`. Chart scries use
+`%plot-update`, which grows noun and JSON output; `%plot-command` stays noun.
+
+`%plot-web` follows `/charts` and serves the Named charts explorer view.
+`/named` holds a listing request until its change counter advances; `/watch`
+holds a named figure request until a newer revision is available. Both
+expire idle after 25 seconds. The web agent completes and themes named
+figures for read-only preview without changing stored JSON. Unknown HTTP
+routes are rejected; the page, API, and assets require authentication.
 
 Agent state is unversioned: `on-load` keeps saved charts and settings when
 they fit the mold, otherwise starts with defaults. Active and queued jobs

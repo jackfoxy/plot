@@ -1,4 +1,4 @@
-::  plot-command: pokes to %plot; nouns only until the API adds JSON
+::  plot-command: pokes to %plot, as nouns (local agents only)
 ::
 /-  plot
 |_  =command:plot

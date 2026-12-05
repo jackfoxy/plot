@@ -1,9 +1,10 @@
 # Preliminaries
 
-Units 1–9 are complete: the chart data model, serializer, core library,
+Units 1–10 are complete: the chart data model, serializer, core library,
 document runner, workbench, 42 Plotly.NET constructors plus `quiver`, and
-supported ship-side statistics are available. Further constructors, named-chart storage, data
-import, and dedicated chart downloads remain pending.
+supported ship-side statistics are available. Named figures can be stored,
+updated, watched, and previewed live. Further constructors, data import,
+and dedicated chart downloads remain pending.
 
 ## Contents
 
@@ -24,9 +25,9 @@ import, and dedicated chart downloads remain pending.
 | Histogram, contour-level, box, violin, and category-order precomputations | Implemented for supported cases in `lib/plot-stats.hoon`; called by the runner before encoding |
 | Document evaluation, queue, cancellation, CPU limits, diagnostics | Implemented in `lib/plot-build.hoon` and `lib/plot-job.hoon` |
 | `%run`, `%cancel`, `%settings`, `/result/[uid]`, `/x/settings` | Implemented in `%plot`; noun command/update marks and settings scry |
-| Named-chart commands, scries, and subscriptions | Pending |
-| Workbench editor, document file API, Run/Cancel, preview, settings | Implemented through `%plot-web` and urui |
-| Dedicated chart downloads, named-chart storage, data import | Pending |
+| Named-chart commands, scries, and subscriptions | Implemented with revisions and caps; `%plot-update` grows JSON |
+| Workbench editor, document file API, Run/Cancel, preview, settings | Implemented through `%plot-web` and urui; Named charts view previews published figures live and read-only |
+| Dedicated chart downloads and data import | Pending |
 | Browser page and Help documentation integration | Implemented; page built per GET with current settings |
 
 The schema baseline is plotly.js 4.3.1. The schema and source material used
@@ -62,9 +63,10 @@ is supported by a particular trace. Chart validation is still pending.
 It bypasses the typed attribute cases; it does not add renderer support.
 
 The application is in development with unversioned saved state: a chart
-map and settings. Named-chart storage remains pending; settings can be
-changed through `%settings`. Evaluation jobs are transient and cleared on
-agent reload. Saved document source lives in Clay; the browser can redraw
+map and settings. Named-chart commands update the saved map; settings can
+be changed through `%settings`. Chart revisions count edits, not schema
+versions. Evaluation jobs are transient and cleared on agent reload. Saved
+document source lives in Clay; the browser can redraw
 cached figures after a page reload while `%plot-web` remains running.
 There is no chart migration or upgrade-compatibility contract. The
 `%plot-web` agent serves the browser page; `%plot` holds state and serves

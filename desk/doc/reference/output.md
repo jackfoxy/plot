@@ -114,9 +114,15 @@ See [Display options](display-options.md) and [Image export](image-export.md).
 Keep chart source for future edits and to preserve display options. Figure
 JSON is renderer interchange data; images do not preserve chart data or
 interaction. Save document source as `.hoon` files under `/charts` in the
-`%plot` desk. Named-chart storage remains pending; the transient preview
-cache is not a substitute for saving source.
-See [Gall API](gall-api.md) for submitting source and receiving a figure.
-Named-chart storage and retrieval endpoints remain pending.
+`%plot` desk. The transient document-preview cache is not a substitute for
+saving source. Named charts persist a publisher's figure JSON in `%plot`
+state, without saving Hoon source or display options.
+
+`%put`, `%patch`, and `%add-traces` validate figures but store the supplied
+JSON without statistical completion or theming. Chart scries and Gall
+updates return that stored form. The named-chart workbench preview completes
+supported statistics and applies a theme on the ship without changing the
+stored entry. See [Gall API](gall-api.md) for publishing, reading, and watching
+named charts, or for submitting a source document and receiving a figure.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

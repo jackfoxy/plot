@@ -107,8 +107,14 @@ already supplies a template.
 The web agent retains one last good figure for each of up to 16 tabs. Tab
 switches, theme changes, and page reloads can redraw those figures without
 rerunning. This is transient preview state, cleared on agent reload;
-keep source files for persistence. See [Gall API](gall-api.md) for the
-workbench HTTP routes.
+keep source files for persistence.
+
+The separate **Named charts** view of the **Plot explorer** lists figures
+published by local agents. Selecting one previews it live and read-only;
+it does not replace the current document's source or create a Clay file.
+Run or select a document tab to return Preview to that document. Document
+runs do not publish named charts automatically. See [Gall API](gall-api.md)
+for named-chart publishing and the workbench HTTP routes.
 
 ## Checking chart input
 
