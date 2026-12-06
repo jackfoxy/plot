@@ -2,7 +2,7 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 17, all 86 Plotly.NET constructors plus `quiver` cover 2D, matrix,
+Through Unit 18, all 86 Plotly.NET constructors plus `quiver` cover 2D, matrix,
 image, financial, derived, domain, 3D, polar, Smith, ternary, carpet,
 geographic/map charts, and set comparisons. The workbench opens, edits,
 runs, saves, and previews Hoon documents; the runner computes supported
@@ -10,8 +10,8 @@ histogram, contour, box, violin, and category-order calculations on the ship.
 Local agents can publish persistent named charts, which the workbench
 previews live and read-only. JSON, standalone HTML, PNG, and SVG downloads
 are available from Preview. Frame helpers and playback controls are available;
-CSV upload, table previews, and declared CSV sources are available; database
-sources remain pending.
+CSV upload, table previews, declared CSV sources, and local Obelisk
+relation sources are available.
 
 ## Contents
 
@@ -22,6 +22,7 @@ sources remain pending.
 - [Animation](#animation)
 - [Preparing data](#preparing-data)
 - [CSV files](#csv-files)
+- [Obelisk relations](#obelisk-relations)
 - [Styling and comparing series](#styling-and-comparing-series)
 - [Encoding a figure](#encoding-a-figure)
 - [Pokes and scries](#pokes-and-scries)
@@ -232,6 +233,30 @@ its charts. Numeric columns become numeric arrays; empty cells remain
 null, and a nonnumeric value makes that column text. Header names match
 exactly, including case and spaces.
 
+## Obelisk relations
+
+With `%obelisk` installed and running on the same ship, a Hoon document
+can chart a saved database relation. Add a `relations` arm returning
+`(list obelisk-source:plot)`. Each entry is
+`[name database namespace relation]`; for example,
+`~[[%orders %shop %dbo %orders]]` reads `shop.dbo.orders` as `%orders`.
+That relation must already exist in Obelisk.
+
+The document's `chart` gate receives the same `(map @tas csv-table:plot)`
+used for CSV sources. Retrieve the table by alias, then use `column:csv`
+with a column-name cord. CSV files and multiple relations can share one
+document; give each relation a unique alias. See
+[Obelisk data sources](reference/obelisk-data.md#chart-a-relation) for a
+complete chart example and the supported numeric, text, date, and boolean
+column types.
+
+Run the document again after database changes. Relation reads happen once
+per run, so cached previews do not refresh automatically. Plot reads whole
+relations; it does not accept arbitrary urQL query text. Plain charts and
+CSV-only documents continue to work without Obelisk. Missing or stopped
+Obelisk, unavailable relations, and unsupported column types produce
+document diagnostics.
+
 ## Styling and comparing series
 
 Use `%name` on a trace and `with-title:lib`, `with-x-axis:lib`, and
@@ -284,8 +309,9 @@ for the same document path. `%cancel` removes a matching job when the agent
 processes the command; jobs do not survive an agent reload.
 
 Imports come from the `%plot` desk at a pinned revision. Documents cannot
-scry ship data themselves, but may declare CSV files for the agent to read.
-Those files share a revision selected after import loading. A `%run` path
+scry ship data themselves, but may declare CSV files and local Obelisk
+relations for the agent to read. CSV files share a revision selected after
+import loading; relation reads are independent of that revision. A `%run` path
 ending in `csv` previews the supplied text as a table; its byte limits
 differ from Hoon evaluation. See [CSV data sources](reference/csv-data.md).
 Local agents can separately publish named charts with
@@ -384,11 +410,16 @@ and [Image export](reference/image-export.md).
 | `%box` does not fit `trace:plot` | The Plot tag is `%box-plot`; renderer type names can differ. |
 | Run poke acknowledged, but no figure arrives | Watch `/result/[uid]` before poking; results arrive as facts, not poke acknowledgements. |
 | Document fails to compile or evaluate | Read the returned path, row, column, and text; row 1, column 1 can be a fallback. |
-| Document cannot read ship data | Scries are blocked; supply inline data or declare saved CSV sources. |
+| Document cannot read ship data | Scries are blocked; supply inline data or declare saved CSV files and local Obelisk relations. |
 | CSV-backed chart uses old values | Save the CSV, then rerun the Hoon document; unsaved edits and cached previews are not refreshed automatically. |
 | CSV reports a repeated header or wrong field count | Give columns distinct names and keep each row the same width as the header. |
 | CSV column lookup fails | Retrieve one table by its source alias, then call `column:csv` with the exact header cord, such as `'sales'`. |
 | Uploaded CSV is not listed | Return from the text response and reload the workbench to refresh Charts. |
+| Obelisk is not installed or not running | Start it locally for relation-backed charts; other documents do not require it. |
+| Obelisk cannot read a relation | Check its database, namespace, relation name, and access. |
+| Obelisk rejects a column type | Every column must have a supported aura, even columns the chart does not use. |
+| Relation-backed chart uses old values | Run the Hoon document again after changing database data. |
+| Source is declared twice | Give each relation an alias distinct from all other relations and CSV sources. |
 | Run stops at its CPU limit | Reduce the work or set an appropriate limit within 1–60 seconds; statistics also run under this limit. |
 | Histogram result contains bar traces | The runner precomputes supported bins and sends bars for rendering. |
 | Named-chart patch reports a revision conflict | Read the latest entry, recompute the change, and submit its current revision. |

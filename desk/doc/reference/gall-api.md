@@ -64,9 +64,20 @@ it does not read that document from the path or save it to Clay.
 A source path ending in `%csv` selects CSV-table preview instead of Hoon
 compilation. It parses the submitted text and returns a table figure in
 header order with empty display options. Hoon sources may return a chart
-or a core with `sources` and `chart` arms; declared CSV files are read from
-the local `%plot` desk and passed as typed tables. The poke and result
-shapes are unchanged. See [CSV data sources](csv-data.md).
+or a core with optional `sources` and `relations` arms and a `chart` gate.
+Declared CSV files are read from the local `%plot` desk; declared Obelisk
+relations are read from the local `%obelisk` agent. Both supply typed
+tables to that gate. The poke and result shapes are unchanged. See
+[CSV data sources](csv-data.md) and [Obelisk data sources](obelisk-data.md).
+
+`relations` returns `(list obelisk-source:plot)`, with entries
+`[name=@tas database=@tas namespace=@tas relation=@tas]`. Plot checks
+`%obelisk` liveness with `%gu`, then watches
+`/obelisk/<database>/<namespace>/<relation>` once per declaration. Each
+watch expects one relation fact followed by a kick. Replies are matched
+by job token and declaration index; all tables must arrive before chart
+evaluation. There is no `/server` subscription or arbitrary urQL request.
+The client still watches only Plot's `/result/[uid]`.
 
 For example, with `source-text` bound to the document's `@t` text, the
 payload is `[%run ~.temperature-1 [/charts/temperature/hoon source-text]]`.
@@ -122,8 +133,10 @@ limits fail the poke. Settings changes use the poke acknowledgement and
 have no result subscription. The limit separately applies to Hoon
 preparation, declaration evaluation, and chart evaluation/encoding,
 including statistical completion, or to direct CSV preview. Declared CSV
-reads and parsing are outside these guards. It is not a total wall-clock
-deadline for queueing and file reads.
+reads and parsing, Obelisk reply waits, and relation conversion are outside
+these guards. Chart evaluation resumes under the limit after all tables
+arrive. It is not a total wall-clock deadline for queueing or source reads;
+there is no runner timeout for a relation watch.
 
 The map settings apply during document evaluation and again when serving
 cached figures, named previews, and exports. Missing map styles and
@@ -358,8 +371,10 @@ errors without a more precise location use row 1, column 1. Queue refusal,
 replacement, and cancellation currently use path `/`, row 1, column 1.
 
 Diagnostics include syntax and import failures, unknown tags or enum values,
-a product that is not a chart or supported core, invalid CSV declarations,
-unreadable CSV sources, CSV parsing/column errors, blocked scries, source/figure size limits,
+a product that is not a chart or supported core, invalid source declarations,
+unreadable CSV sources, CSV parsing/column errors, unavailable Obelisk or
+relations, unsupported relation shapes or column auras, duplicate relation
+aliases, blocked scries, source/figure size limits,
 and evaluation failures. Runtime aborts distinguish an exceeded CPU limit
 from an out-of-memory or interrupted evaluation. Error text is descriptive;
 there is no separate stable error-code enum. See [Documents](documents.md).

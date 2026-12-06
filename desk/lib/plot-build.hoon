@@ -191,11 +191,12 @@
   [%& !<(vase [-:!>(*vase) product.ton])]
 ::
 ++  declared
-  ::  the CSV sources a document declares in its `sources` arm: none
-  ::  for a chart document or a core without one
+  ::  the tables a document declares: CSV files from its `sources` arm,
+  ::  %obelisk relations from its `relations` arm; none for a chart
+  ::  document or a core without them
   ::
   |=  [doc=prepared:plot imports=(list vase)]
-  ^-  (each (list csv-source:plot) (list located:plot))
+  ^-  (each [(list csv-source:plot) (list obelisk-source:plot)] (list located:plot))
   =/  =path  path.source.doc
   =/  sub  (subject doc imports)
   =/  ton=tone  (mink [|.((slap sub code.doc)) %9 2 %0 1] refuse)
@@ -203,12 +204,22 @@
     [%| (fail path [1 1] 'documents cannot read ship data (scry)')]
   ?:  ?=(%2 -.ton)  [%| (failed doc sub trace.ton)]
   =/  product=vase  !<(vase [-:!>(*vase) product.ton])
-  ?:  (~(nest ut -:!>(*chart:plot)) | p.product)  [%& ~]
+  ?:  (~(nest ut -:!>(*chart:plot)) | p.product)  [%& ~ ~]
   =/  srcs=(unit vase)  (mole |.((slap product [%wing ~[%sources]])))
-  ?~  srcs  [%& ~]
-  =/  got  (mole |.(;;((list csv-source:plot) q.u.srcs)))
-  ?~  got  [%| (fail path [1 1] 'sources must be a list of [name path]')]
-  [%& u.got]
+  =/  rels=(unit vase)  (mole |.((slap product [%wing ~[%relations]])))
+  =/  files=(each (list csv-source:plot) (list located:plot))
+    ?~  srcs  [%& ~]
+    =/  got  (mole |.(;;((list csv-source:plot) q.u.srcs)))
+    ?~  got  [%| (fail path [1 1] 'sources must be a list of [name path]')]
+    [%& u.got]
+  ?:  ?=(%| -.files)  files
+  =/  relations=(each (list obelisk-source:plot) (list located:plot))
+    ?~  rels  [%& ~]
+    =/  got  (mole |.(;;((list obelisk-source:plot) q.u.rels)))
+    ?~  got  [%| (fail path [1 1] 'relations must be a list of [name database namespace relation]')]
+    [%& u.got]
+  ?:  ?=(%| -.relations)  relations
+  [%& p.files p.relations]
 ::
 +|  %csv
 ::
@@ -229,6 +240,23 @@
   ?:  ?=(%| -.got)
     [%| (fail path [1 1] (rap 3 ~['csv ' what ': ' p.got]))]
   $(texts t.texts, out (~(put by out) name.src.i.texts p.got))
+::
+++  merge
+  ::  every declared table by name: the CSV files, then the relations
+  ::  (each read by the caller); a name declared twice fails the document
+  ::
+  |=  $:  doc=prepared:plot
+          files=(map @tas csv-table:plot)
+          rels=(list [src=obelisk-source:plot table=csv-table:plot])
+      ==
+  ^-  (each (map @tas csv-table:plot) (list located:plot))
+  =/  =path  path.source.doc
+  =/  out=(map @tas csv-table:plot)  files
+  |-  ^-  (each (map @tas csv-table:plot) (list located:plot))
+  ?~  rels  [%& out]
+  ?:  (~(has by out) name.src.i.rels)
+    [%| (fail path [1 1] (rap 3 ~['source ' name.src.i.rels ' is declared twice']))]
+  $(rels t.rels, out (~(put by out) name.src.i.rels table.i.rels))
 +|  %csv-files
 ::
 ++  csv-path

@@ -3,7 +3,8 @@
 ::    %run queues a chart document. A Behn tick does one step of the
 ::    active job: parse it, then read its imports from Clay at one
 ::    pinned revision, then compile and evaluate it, both steps under
-::    the %jinx CPU limit. A tick the runtime aborts (the limit, memory
+::    the %jinx CPU limit. A document's %obelisk relations are watched
+::    first (lib/plot-obelisk.hoon); their replies arrive on %on-agent. A tick the runtime aborts (the limit, memory
 ::    exhaustion, Ctrl-C) comes back as an error wake; the next wake
 ::    reports the job as stopped and never retries it. Each result goes
 ::    to /result/[uid] as one %plot-update fact, then a kick: watch
@@ -18,7 +19,8 @@
 ::    %deleted. Pokes, watches and scries are our ship's only.
 ::
 /-  plot
-/+  default-agent, dbug, build=plot-build, job=plot-job, named=plot-named
+/+  default-agent, dbug, build=plot-build, job=plot-job, named=plot-named,
+  obelisk=plot-obelisk
 |%
 +$  card  card:agent:gall
 ::
@@ -89,19 +91,47 @@
     =/  net  [remote-tiles remote-symbols]:settings
     =/  decl  ~>(%jinx.limit (declared:build doc.work imports.work))
     ?:  ?=(%| -.decl)  [(result uid.job [%| p.decl]) run(active ~)]
+    =/  files=(list csv-source:plot)  -.p.decl
+    =/  rels=(list obelisk-source:plot)  +.p.decl
     ::  each declared file, read at the pinned revision, as a table
     =/  rev  ud:.^(cass:clay %cw /(scot %p our.bowl)/plot/(scot %da now.bowl))
     =/  texts=(list [src=csv-source:plot text=(unit @t)])
-      %+  turn  p.decl
+      %+  turn  files
       |=  src=csv-source:plot
       ^-  [src=csv-source:plot text=(unit @t)]
+      =/  file=path  (welp /(scot %p our.bowl)/plot/(scot %ud rev) path.src)
+      ::  a missing file is no text: reading it would abort the event
+      ::
       :-  src
-      %-  mole
-      |.(.^(@t %cx (welp /(scot %p our.bowl)/plot/(scot %ud rev) path.src)))
+      ?.  .^(? %cu file)  ~
+      `.^(@t %cx file)
     =/  tabs  (csv-tables:build doc.work texts)
     ?:  ?=(%| -.tabs)  [(result uid.job [%| p.tabs]) run(active ~)]
-    =/  out  ~>(%jinx.limit (run:build doc.work imports.work net p.tabs))
+    ?:  =(~ rels)
+      =/  out  ~>(%jinx.limit (run:build doc.work imports.work net p.tabs))
+      [(result uid.job out) run(active ~)]
+    ::  each relation, subscribed to; its fact is its table, then a kick
+    ?.  (live:obelisk our.bowl now.bowl)
+      [(result uid.job [%| ~[[path.source.job 1 1 absent:obelisk]]]) run(active ~)]
+    =/  token  next-token.run
+    =/  cards=(list card)
+      %+  turn  (gulf 0 (dec (lent rels)))
+      |=  i=@ud
+      ^-  card
+      :*  %pass  /relation/(scot %ud token)/(scot %ud i)  %agent
+          [our.bowl %obelisk]  [%watch (path-of:obelisk (snag i rels))]
+      ==
+    :-  cards
+    run(next-token +(token), active `[job %relations doc.work imports.work p.tabs rels token ~])
+  ::
+      %tabled
+    =/  net  [remote-tiles remote-symbols]:settings
+    =/  out  ~>(%jinx.limit (run:build doc.work imports.work net tables.work))
     [(result uid.job out) run(active ~)]
+  ::
+      %relations
+    ::  awaiting %obelisk; its replies come in on %on-agent
+    [~ run]
   ==
 ::
 ++  take-read
@@ -124,6 +154,47 @@
     [~ run(active `[job.u.active work])]
   =/  imports  (turn (gulf 0 (dec count)) ~(got by got.work))
   [~ run(active `[job.u.active %ready doc.work imports])]
+::
+++  take-relation
+  ::  one %obelisk reply: a fact is the relation's table, a kick after
+  ::  it ends the subscription; a nack or an unexpected kick is an error.
+  ::  The document itself runs in a tick, under the CPU limit.
+  ::
+  |=  [token=@ud i=@ud =sign:agent:gall run=jobs:plot]
+  ^-  [(list card) jobs:plot]
+  =/  active  active.run
+  ?~  active  [~ run]
+  =/  work  work.u.active
+  ?.  ?=(%relations -.work)  [~ run]
+  ?.  =(token token.work)  [~ run]
+  =/  uid  uid.job.u.active
+  =/  where  path.source.job.u.active
+  =/  src=obelisk-source:plot  (snag i rels.work)
+  ?-    -.sign
+      %watch-ack
+    ?~  p.sign  [~ run]
+    [(result uid [%| ~[[where 1 1 (refused:obelisk src)]]]) run(active ~)]
+  ::
+      %fact
+    =/  got=(each csv-table:plot @t)  (table:obelisk src q.q.cage.sign)
+    ?:  ?=(%| -.got)  [(result uid [%| ~[[where 1 1 p.got]]]) run(active ~)]
+    =/  gots=(map @ud csv-table:plot)  (~(put by got.work) i p.got)
+    ?:  =((lent rels.work) ~(wyt by gots))
+      =/  rels-tables=(list [src=obelisk-source:plot table=csv-table:plot])
+        %+  turn  (gulf 0 (dec (lent rels.work)))
+        |=  n=@ud
+        [(snag n rels.work) (~(got by gots) n)]
+      =/  merged  (merge:build doc.work files.work rels-tables)
+      ?:  ?=(%| -.merged)  [(result uid [%| p.merged]) run(active ~)]
+      [~ run(active `[job.u.active %tabled doc.work imports.work p.merged])]
+    [~ run(active `[job.u.active work(got gots)])]
+  ::
+      %kick
+    ?:  (~(has by got.work) i)  [~ run]
+    [(result uid [%| ~[[where 1 1 (refused:obelisk src)]]]) run(active ~)]
+  ::
+      %poke-ack  [~ run]
+  ==
 ::
 ++  judge
   ::  report the job an aborted tick ran: past the CPU limit when the
@@ -275,6 +346,18 @@
   ==
 ::
 ++  on-leave  on-leave:default
-++  on-agent  on-agent:default
+++  on-agent
+  ::  %obelisk's replies to the relation subscriptions of a job
+  ::
+  |=  [=wire =sign:agent:gall]
+  ^-  (quip card _this)
+  ?+    wire  (on-agent:default wire sign)
+      [%relation @ @ ~]
+    =/  token  (slav %ud i.t.wire)
+    =/  i  (slav %ud i.t.t.wire)
+    =/  [done=(list card) next=jobs:plot]  (take-relation token i sign run)
+    =/  [more=(list card) last=jobs:plot]  (wake now.bowl next)
+    [(weld done more) this(run last)]
+  ==
 ++  on-fail   on-fail:default
 --

@@ -44,6 +44,11 @@ cells. `csv-table:plot` maps header cords to `data:plot`; `column:csv`
 retrieves one column. Dates and booleans are not inferred automatically.
 See [CSV data sources](csv-data.md) for declarations, parsing, and examples.
 
+[Obelisk sources](obelisk-data.md#column-types) use the same table mold but
+convert declared auras: `%ud`/`%sd`/`%rd` become `%rd`, text auras become
+`%t`, and dates and flags become `%da` and `%f`. Columns with missing cells
+become `%val`; unsupported auras are refused by name.
+
 ## Scalar and missing values
 
 | Form of `val:plot` | Payload |

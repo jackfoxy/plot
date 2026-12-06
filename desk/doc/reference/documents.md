@@ -9,6 +9,7 @@ Run/Cancel controls and editor diagnostics.
 
 - [Chart source](#chart-source)
 - [CSV-backed documents](#csv-backed-documents)
+- [Obelisk-backed documents](#obelisk-backed-documents)
 - [Running a document](#running-a-document)
 - [Limits and jobs](#limits-and-jobs)
 - [Workbench](#workbench)
@@ -61,6 +62,21 @@ the alias `%sales`. A `csv-table:plot` is `(map @t data:plot)`; use
 column. Ordinary chart-valued documents are unchanged. See
 [CSV data sources](csv-data.md#chart-a-saved-csv) for a complete core document.
 
+## Obelisk-backed documents
+
+A core document can also declare a `relations` arm supplying
+`(list obelisk-source:plot)`: each entry is
+`[name=@tas database=@tas namespace=@tas relation=@tas]`. For example,
+`~[[%orders %shop %dbo %orders]]` requests the local Obelisk relation
+`shop.dbo.orders` under the alias `%orders`.
+
+The agent reads relations by subscription, converts columns by aura, and
+combines them with CSV tables before calling the same `chart` gate.
+Either declaration arm may be omitted. Relation aliases must be distinct
+from other relation aliases and CSV aliases. `%obelisk` is only required
+when relations are declared. See [Obelisk data sources](obelisk-data.md)
+for an example, supported types, and diagnostics.
+
 ## Running a document
 
 In the workbench, select **Run** or press **Ctrl-Enter** to evaluate the
@@ -77,7 +93,8 @@ automatically. Imports come from the `%plot` desk at one pinned Clay
 revision for the run, so they cannot mix revisions during evaluation.
 
 Documents cannot scry ship data. There is no supplied ship clock, entropy,
-or arbitrary data-source access. Use inline data or declared CSV files.
+or arbitrary data-source access. Use inline data, declared CSV files, or
+local Obelisk relations. Arbitrary urQL queries are not supported.
 A Hoon document must produce `chart:plot` or a core whose `chart` gate
 returns it, not an HTML page, figure JSON, or a standalone gate waiting
 for arguments. The 86 Plotly.NET constructors plus
@@ -101,12 +118,18 @@ and chart evaluation/encoding, including statistics. A direct CSV preview
 also runs under this limit. It is not a total wall-clock deadline; declared
 CSV reads and parsing are outside those guards. Declared CSV files have no
 explicit size cap, and direct CSV previews bypass the Hoon source/figure
-byte caps.
+byte caps. Waiting for Obelisk replies and converting their columns are
+also outside those CPU guards. After all tables arrive, chart evaluation
+resumes on a separate tick under the limit. Relation reads have no runner
+timeout or explicit input-size cap; Cancel can stop a waiting run.
 
 CSV declarations use saved Clay contents, not unsaved editor text. Their
 files share a revision selected after imports load; this may differ from
 the revision pinned earlier for imports. Save the CSV, then rerun its
 consumer to use the new values. See [CSV data sources](csv-data.md).
+Obelisk reads are independent of Clay revisions and do not establish a
+shared snapshot across relations. Rerun after database changes; the
+relation subscriptions do not update previews continuously.
 See [Statistics](statistics.md) for which computations run on the ship.
 A newer run replaces queued runs with the same source path; an active run
 continues unless cancelled or stopped.
@@ -179,6 +202,9 @@ Declared-source failures include unreadable file paths, repeated CSV
 headers, and ragged rows. They are attached to the Hoon document at 1:1;
 the message identifies the CSV path and, where applicable, parsed row.
 Missing column lookups fail with `csv: no such column`.
+Obelisk declaration, availability, reply-shape, unsupported-aura, and
+duplicate-alias errors also point to the document at 1:1. A missing CSV
+file is checked before reading and reports `cannot read <path>`.
 
 A successful product check does not validate paired coordinate lengths,
 numeric ranges, or every style's suitability for a trace. Check those

@@ -91,14 +91,47 @@ encoding separately with the CPU limit, including statistical completion.
 
 `sur/plot.hoon` adds `csv-source` (`[name=@tas path=path]`) and `csv-table`
 (`(map @t data)`), avoiding collisions with document `source` and trace
-`table`. `declared:plot-build` evaluates the body and reads its `sources`
-arm; chart-valued documents declare nothing. After imports have loaded,
+`table`. `obelisk-source` adds `[name database namespace relation]`, all
+`@tas`. `declared:plot-build` evaluates the body and reads its optional
+`sources` and `relations` arms, returning the pair of declaration lists;
+chart-valued documents declare nothing. After imports have loaded,
 `%plot` chooses a Clay revision for all declared CSV scries, parses the
-files with `csv-tables`, and calls `run` with the resulting table map.
+files with `csv-tables`, and obtains any declared relations before calling
+`run` with the resulting table map.
 This revision is selected separately from the earlier import revision.
+File reads check existence with `%cu` before `%cx`; a missing CSV becomes
+`cannot read <path>` instead of aborting the event without reporting a result.
 The body is evaluated again in `run`; a core's `chart` gate receives
 `(map @tas csv-table)` under the same virtualized evaluation mechanism.
 Declared CSV reads and parsing are outside the explicit `%jinx` guards.
+
+`lib/plot-obelisk.hoon` checks local `%obelisk` liveness via `%gu`; documents
+without `relations` skip that dependency. The agent watches
+`/obelisk/<database>/<namespace>/<relation>` on one
+`/relation/<token>/<index>` wire per declaration. Obelisk's read path
+returns one relation fact and a kick. Use this path rather than its shared
+`/server` command replies; Plot submits no urQL text. This avoids the
+cross-agent `%gx` scry that failed to answer inside the Plot agent event.
+
+The `%relations` work state keeps CSV tables, declarations, imports, and
+replies indexed by declaration. `take-relation` ignores stale job tokens,
+reports nacks and kicks before a fact, and converts successful replies.
+`merge:plot-build` adds relation tables after CSV tables, rejecting any
+relation alias already present. Repeated CSV aliases still use the last
+file. Once all replies arrive, `%tabled` schedules `run` on a Behn tick
+under `%jinx`. Relation conversion in `on-agent` is outside that guard;
+waiting has no runner timeout. Relations have no shared snapshot timestamp
+or explicit size cap. Cancellation clears the active job, and later
+replies cannot complete it.
+
+The adapter checks a local subset of Obelisk's relation mold in
+`sur/plot.hoon`: one column set and indexed rows. Numeric auras `%ud`,
+`%sd`, and `%rd` convert to `%rd`; `%t`, `%ta`, and `%tas` to `%t`; `%da`
+and `%f` retain date/boolean arrays. A cell missing from a reply produces
+`%val` with nulls; Obelisk returns defaults for columns added later. Every
+column is converted; unsupported auras fail by column name.
+The result is `csv-table`, so documents read it with `column:csv` from their
+own `/+  csv=plot-csv` import. See the [Obelisk reference](../desk/doc/reference/obelisk-data.md).
 
 `lib/plot-csv.hoon` owns quoting, row-width/header checks, column inference,
 and accessors. It emits `%rd` or `%t`, using `%val` when cells are missing;

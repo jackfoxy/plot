@@ -265,6 +265,29 @@
   ::
   (map @t data)
 ::
++$  obelisk-source
+  ::  a relation of %obelisk on this ship, read as a table passed to the
+  ::  `chart` arm under `name`: FROM database.namespace.relation
+  ::  in the `relations` arm of a document
+  ::
+  [name=@tas database=@tas namespace=@tas relation=@tas]
+::
++$  obelisk-relation
+  ::  the parts of an %obelisk relation a table reads, from its scry
+  ::  (obelisk sur/obelisk-ast.hoon); the other fields are any noun
+  ::
+  $:  %relation
+      *
+      columns=(list (list obelisk-column))
+      *
+      *
+      *
+      data-rows=(list [columns-index=@ud data-row=obelisk-row])
+  ==
+::
++$  obelisk-column  [%column name=@tas type=@ta addr=@]
++$  obelisk-row  [%indexed-row key=* data=(map @tas @)]
+::
 +$  prepared
   ::  a parsed document: its imports and its body, ready to compile
   ::
@@ -276,6 +299,17 @@
   $%  [%start ~]
       [%reading doc=prepared token=@ud got=(map @ud vase)]
       [%ready doc=prepared imports=(list vase)]
+      ::  the CSV tables, and the %obelisk relations still awaited
+      ::
+      $:  %relations
+          doc=prepared
+          imports=(list vase)
+          files=(map @tas csv-table)
+          rels=(list obelisk-source)
+          token=@ud
+          got=(map @ud csv-table)
+      ==
+      [%tabled doc=prepared imports=(list vase) tables=(map @tas csv-table)]
   ==
 ::
 +$  jobs

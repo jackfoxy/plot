@@ -79,8 +79,10 @@ to retrieve columns. `column:csv` takes a single table, not the map of all
 declared tables. Keep this distinction when adapting the example.
 
 Ordinary documents that directly return `chart:plot` still work. A core
-without a readable `sources` arm receives an empty table map. An invalid
-sources value fails with `sources must be a list of [name path]`.
+without a readable `sources` arm declares no CSV files; it can still
+declare [Obelisk relations](obelisk-data.md) in a `relations` arm. Both
+source kinds feed the same table map. An invalid sources value fails with
+`sources must be a list of [name path]`.
 
 ## Source and table molds
 
@@ -97,8 +99,10 @@ Declared reads are from the local `%plot` desk. The file browser and upload
 route operate under `/charts`; declarations are not limited to that folder.
 
 Use distinct aliases for separate sources. If an alias occurs more than
-once, the later table replaces the earlier one in the input map. Header
-names are retained as cords; spelling, case, and spaces matter. The table
+once in the CSV list, the later CSV replaces the earlier one in the input
+map. A relation alias that matches a CSV alias or another relation alias
+is an error. Header names are retained as cords; spelling, case, and
+spaces matter. The table
 map does not retain header order; the CSV preview reads that order from the
 source header. `source:plot` remains the document's `[path text]` payload,
 and `table:plot` remains the table-trace mold.
@@ -158,8 +162,10 @@ loading. The implementation selects these revisions separately, so a desk
 commit during import loading can make the CSV revision newer than the
 import revision.
 
-Missing sources and CSV parse failures are located at row 1, column 1 of
-the Hoon document, with the source path in the message. A width error such
+The agent checks file existence before reading; a missing file reports
+`cannot read <path>`. Missing sources and CSV parse failures are located at
+row 1, column 1 of the Hoon document, with the source path in the message.
+A width error such
 as `row 2 has 3 fields, not 2` identifies a parsed row; skipped blank lines
 and quoted multiline fields mean this need not be the physical file line.
 For a CSV tab, parse errors point to its own path at row 1, column 1.

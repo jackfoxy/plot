@@ -51,13 +51,13 @@
 ::
 ++  busy
   ::  whether a tick has work: a judgement, a queued job, or an active
-  ::  job not waiting on Clay
+  ::  job not waiting on Clay or %obelisk
   ::
   |=  j=jobs:plot
   ^-  ?
   ?|  ?=(^ aborted.j)
       ?=(^ queue.j)
-      ?&(?=(^ active.j) !?=(%reading -.work.u.active.j))
+      ?&(?=(^ active.j) !?=(?(%reading %relations) -.work.u.active.j))
   ==
 ::
 ++  valid-settings

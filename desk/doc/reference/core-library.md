@@ -15,6 +15,9 @@ CSV helpers are a separate import, `/+  csv=plot-csv`: `parse` reads CSV
 text and `column` retrieves a named column from one `csv-table:plot`.
 They are not the chart constructor `column:lib`. See
 [CSV data sources](csv-data.md) for the core-document source protocol.
+`column:csv` also reads columns from [Obelisk tables](obelisk-data.md).
+Documents declare relations without importing `plot-obelisk`; that adapter
+is used by the agent to read and convert relation replies.
 
 ## Contents
 
