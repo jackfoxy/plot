@@ -2,14 +2,14 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 14, 84 Plotly.NET constructors plus `quiver` cover 2D, matrix,
+Through Unit 15, all 86 Plotly.NET constructors plus `quiver` cover 2D, matrix,
 image, financial, derived, domain, 3D, polar, Smith, ternary, carpet,
-and geographic/map charts. The workbench opens, edits, runs, saves, and
-previews Hoon documents; the runner computes supported
+geographic/map charts, and set comparisons. The workbench opens, edits,
+runs, saves, and previews Hoon documents; the runner computes supported
 histogram, contour, box, violin, and category-order calculations on the ship.
 Local agents can publish persistent named charts, which the workbench
 previews live and read-only. JSON, standalone HTML, PNG, and SVG downloads
-are available from Preview. Further constructors remain pending.
+are available from Preview. Animation helpers and data import remain pending.
 
 ## Contents
 
@@ -117,9 +117,12 @@ See [Documents](reference/documents.md).
 | Where does a scalar field reach a value? | `volume:lib` or `iso-surface:lib` | Grid coordinates and scalar values |
 | Where are locations on a geographic projection? | `point-geo:lib`, `line-geo:lib`, or `choropleth:lib` | Longitude/latitude or location IDs and values |
 | How can I show locations on a tile map? | `point-map:lib`, `choropleth-map:lib`, or `density-map:lib` | Longitude/latitude or GeoJSON features and values |
+| How do two or three sets overlap? | `venn:lib` | Lists of element identifiers, one label per set, and text options |
+| Which set combinations contain the most elements? | `upset:lib` | Lists of element identifiers, labels, and a minimum region size |
 
-Constructors take data first and an attribute list last; `~` means no extra
-options. Use `bubble:lib` for sized markers, `range:lib` for bounds around
+Most constructors take data first and an attribute list last; `~` means
+no extra options. UpSet takes a minimum region size instead. Use `bubble:lib`
+for sized markers, `range:lib` for bounds around
 a middle series, or the area and stacked constructors for filled charts.
 `line:lib` builds a chart; `line:plot` is the line-style mold. Similarly,
 `column:lib` builds a vertical `%bar` trace; there is no `column:plot` mold.
@@ -136,6 +139,13 @@ indicator data, and [Bar and column charts](reference/bar-and-column-charts.md).
 3D panels. These charts render with WebGL and support the usual downloads.
 See [3D charts](reference/3d-charts.md) for complete source examples and
 data-shape guidance.
+
+Set comparisons take plain lists of cords as element identifiers and
+one label per set. Duplicate identifiers count once within each set.
+Venn shows fixed circles with counts; circle area does not encode set size.
+UpSet shows exact membership regions, filtered by a minimum count, with
+the full input-set sizes alongside. See [Set comparisons](reference/set-comparisons.md)
+for complete documents and how to read the counts.
 
 ## Maps
 
@@ -313,6 +323,9 @@ and [Image export](reference/image-export.md).
 | `with-title:plot` cannot be found | Import `/+  lib=plot` and call `with-title:lib`; `/-  plot` supplies molds. |
 | Earlier style settings disappear | A `set-` arm replaces its target; `with-` merges nested objects, but replaces arrays. |
 | Decoded chart differs from its input noun | Attributes are sorted, data forms are normalized, and display options are excluded from figure JSON. |
+| Venn fails on its inputs | Supply exactly two or three sets and the same number of labels. |
+| Venn label or count is absent | Empty regions have no text; a set label appears only in its nonempty exclusive region. |
+| UpSet reports no intersection reaches the minimum size | Lower the minimum or supply nonempty sets; counts are for exact membership regions. |
 | `%box` does not fit `trace:plot` | The Plot tag is `%box-plot`; renderer type names can differ. |
 | Run poke acknowledged, but no figure arrives | Watch `/result/[uid]` before poking; results arrive as facts, not poke acknowledgements. |
 | Document fails to compile or evaluate | Read the returned path, row, column, and text; row 1, column 1 can be a fallback. |

@@ -1,8 +1,9 @@
 # Core Library
 
 Import molds with `/-  plot` and the core library with `/+  lib=plot`.
-The public library exposes `lib/plot-map.hoon`, built on `lib/plot-polar.hoon`,
-then `lib/plot-3d.hoon`, `lib/plot-domain.hoon`, `lib/plot-2d.hoon`, and
+The public library exposes `lib/plot-composite.hoon`, built on
+`lib/plot-map.hoon`, then `lib/plot-polar.hoon`, `lib/plot-3d.hoon`,
+`lib/plot-domain.hoon`, `lib/plot-2d.hoon`, and
 `lib/plot-core.hoon`. All constructors, core transforms, and templates
 share the same `lib` import. Map preparation helpers are described in
 [Geo and map charts](geo-and-map-charts.md#library-preparation).
@@ -57,6 +58,9 @@ stated otherwise.
 | `invisible` | Chart with an empty scatter trace and hidden axes, for grid gaps |
 
 See [Composition](composition.md) for grid options, examples, and limits.
+Set comparisons use `venn`, `upset`, and the `membership` helper; see
+[Set comparisons](set-comparisons.md) for their argument types and counting
+rules. They compute counts during construction, not in the statistics pass.
 
 ## Layout transforms
 
@@ -193,10 +197,12 @@ are exposed through `templates:lib`; see [Styling](styling.md).
 lists serve as styles, so corresponding `*Style` members share the same
 Hoon arm. `saveHtml` corresponds to `page:plot-sail` and the HTML download;
 `show` is omitted because the Preview pane renders charts; `withMathTex`
-is omitted because MathJax is not
-vendored. Of the 86 Plotly.NET convenience constructors, 84 are
-implemented; Venn and UpSet remain pending. `quiver:lib` is an additional constructor
-for the plotly.js quiver trace, outside that parity count. Molds such as
+is omitted because MathJax is not vendored. All 86 Plotly.NET convenience
+constructors have corresponding
+arms. UpSet's optional `SetData` charts are not ported; see
+[Set comparisons](set-comparisons.md#upset-charts). `quiver:lib` is an
+additional constructor for the plotly.js quiver trace, outside that parity
+count. Molds such as
 `scatter:plot` describe trace attributes, while constructors return complete `chart:plot` values.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

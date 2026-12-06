@@ -64,9 +64,9 @@ revision for the run, so they cannot mix revisions during evaluation.
 Documents cannot scry ship data. There is no supplied ship clock, entropy,
 or arbitrary data-source access; put data in the source for now. A document
 must produce a value that fits `chart:plot`, not an HTML page, figure JSON,
-or a gate waiting for arguments. The 84 Plotly.NET constructors plus
-`quiver:lib` return charts and accept trace attribute lists for optional
-settings; see
+or a gate waiting for arguments. The 86 Plotly.NET constructors plus
+`quiver:lib` return charts. Most accept trace attribute lists for optional
+settings; UpSet instead takes a minimum region size. See
 [Data and chart types](data-and-chart-types.md). Raw trace construction
 remains available for all 47 families.
 

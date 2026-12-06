@@ -326,6 +326,20 @@
   ::
   [q1=@rd med=@rd q3=@rd lf=@rd uf=@rd mean=@rd sd=@rd ns=@rd]
 ::
++|  %sets
+::
++$  upset-attr
+  ::  options of Chart.UpSet (F# optional parameters)
+  ::
+  $%  [%min p=@ud]
+      [%marker-size p=@ud]
+      [%main-color p=color]
+      [%secondary-color p=color]
+      [%domain-set p=[p=@rd q=@rd]]
+      [%domain-intersection p=[p=@rd q=@rd]]
+  ==
++$  upset-opts  (list upset-attr)
+::
 +|  %web
 ::
 +$  theme

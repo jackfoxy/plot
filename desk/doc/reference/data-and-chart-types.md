@@ -1,6 +1,6 @@
 # Data and Chart Types
 
-Plot defines 47 trace variants and 85 constructors: 84 from Plotly.NET plus
+Plot defines 47 trace variants and 87 constructors: 86 from Plotly.NET plus
 `quiver`. Import
 `/-  plot` for molds and `/+  lib=plot` for constructors. The workbench
 previews their chart products; trace attributes remain available directly
@@ -46,8 +46,9 @@ A point plot uses `%scatter` with `[%mode ~[%markers]]`; a line plot uses
 Every call below returns `chart:plot`. Qualify arms with `:lib`; `x`, `y`,
 `values`, `samples`, `upper`, `lower`, `z`, `open`, `high`, `low`, `close`,
 `reference`, `u`, `v`, and `w` are `data:plot` (some constructors require narrower
-forms, described below). The final `opts`
-argument is the indicated trace attribute list, or `~` for no extra options.
+forms, described below). Where present, the final `opts` argument is the
+indicated trace attribute list, or `~` for no extra options. UpSet instead
+ends with a minimum region size and has no trace-options argument.
 
 | Call | `opts` mold | Initial behavior |
 |---|---|---|
@@ -136,6 +137,8 @@ argument is the indicated trace attribute list, or `~` for no extra options.
 | `(bubble-map lon lat sizes opts)` | `scatter-map:plot` | Tile-map markers sized by `(list @rd)` |
 | `(choropleth-map locations z geojson opts)` | `choropleth-map:plot` | Values by GeoJSON feature on a tile map |
 | `(density-map lon lat opts)` | `density-map:plot` | Density from positions; weights and radius in options |
+| `(venn sets labels opts)` | `scatter:plot` | Fixed two/three-set circles with exact region counts; options style the text trace |
+| `(upset sets labels min)` | None | Exact regions of at least `min` elements, with a membership matrix and size bars |
 
 `orientation` is `%v` or `%h`; `mode` is `(list mode:sp:plot)`. A scatterplot
 matrix dimension supplies its `%values` and optionally a `%label`.
@@ -161,6 +164,13 @@ corresponds to `ChoroplethMapbox`. Its `geojson` argument is a `json` noun.
 See [Geo and map charts](geo-and-map-charts.md) for examples, map network
 settings, local text glyphs, and export limits.
 
+Set-comparison `sets` is `(list (list @t))`, and its `labels` is
+`(list @t)`, with one label per set. Duplicate elements count once per set.
+Venn requires two or three sets; UpSet takes an unsigned minimum size and
+fails if no nonempty region meets it. Counts represent exact membership,
+not inclusive intersections. See [Set comparisons](set-comparisons.md)
+for examples and layout limits.
+
 Options merge into the constructor's attributes: nested objects merge;
 scalars and arrays replace. For example, a `%line` color retains a spline's
 shape, while a supplied `%mode` replaces the initial mode. Use
@@ -182,8 +192,8 @@ Constructors return chart nouns; derived constructors also prepare their
 series and layout. The separate histogram, contour-level, box, violin, and
 category-order completion pass happens when running a document or through
 an explicit `complete:plot-stats` call. See [Statistics](statistics.md).
-Only the Venn and UpSet Plotly.NET constructors remain pending.
-`quiver` is additional to the 84 implemented Plotly.NET constructors.
+All 86 Plotly.NET constructors are implemented; `quiver` is additional.
+UpSet does not include Plotly.NET's optional `SetData` charts.
 Domain and 3D constructors add no new statistical completion step.
 
 ## Trace families

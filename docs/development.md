@@ -16,10 +16,10 @@ rendering, resize, and control wiring. Chart transforms, serialization,
 document compilation, and queue operations live in separate libraries;
 `sur/plot.hoon` owns their domain molds.
 
-`lib/plot.hoon` exposes `plot-map`, built on `plot-polar`, `plot-3d`,
-`plot-domain`, `plot-2d`, and `plot-core`: 84 Plotly.NET constructors plus
-`quiver`, and the existing
-transforms and templates. All are reached through `/+  lib=plot`.
+`lib/plot.hoon` exposes `plot-composite`, built on `plot-map`, `plot-polar`,
+`plot-3d`, `plot-domain`, `plot-2d`, and `plot-core`: all 86 Plotly.NET
+constructors plus `quiver`, and the existing transforms and templates.
+All are reached through `/+  lib=plot`.
 `plot-domain` adds 11 domain constructors with no new statistical
 completion pass; plotly.js renders their supplied data and layout.
 `plot-3d` adds ten constructors, each with scene 1 and a perspective camera.
@@ -30,7 +30,14 @@ calculations. The typed data and options are passed through to plotly.js.
 `plot-map` adds 11 geo/tile-map constructors. `contour-carpet` uses the
 existing contour-level completion. Map constructors leave the basemap
 style to `offline:plot-map` rather than choosing remote OpenStreetMap tiles.
-Constructor options merge into defaults as typed trace attributes.
+`plot-composite` adds Venn and UpSet. Its `membership` helper deduplicates
+each cord list and counts exact membership regions across the union.
+Venn uses fixed circle shapes and a text scatter trace; UpSet sorts and
+filters regions by count, then builds bars and a dot matrix on fixed axis
+domains. These calculations run in the constructor, before encoding or
+the separate statistics pass. UpSet has no trace options or optional
+Plotly.NET `SetData` charts. Venn's options style its text trace.
+Where supplied, constructor options merge into defaults as typed trace attributes.
 `plot-build` calls
 `complete:plot-stats` after its chart product check and before JSON encoding,
 under the evaluation CPU limit. Supported histogram, contour-level, box,

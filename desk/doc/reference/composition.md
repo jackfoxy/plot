@@ -117,6 +117,10 @@ The helper relocates a cell's first subplot settings and is not a general
 nested-grid merger. Build each input chart around a single subplot; use
 explicit layout attributes for more complex arrangements.
 
+UpSet already uses multiple axes and fixed domains for its matrix and two
+bar panels. Treat it as a complete figure rather than assuming `grid:lib`
+can relocate its internal arrangement. See [Set comparisons](set-comparisons.md).
+
 ## Grid settings
 
 Layout `[%grid attrs]` takes `layout-grid:plot`. Available tags include

@@ -150,7 +150,9 @@
     "argb",
     "chart-summary",
     "hold",
-    "output"
+    "output",
+    "upset-attr",
+    "upset-opts"
   ],
   "keyTags": {
     "uid": "uid"

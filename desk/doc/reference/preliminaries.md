@@ -1,10 +1,10 @@
 # Preliminaries
 
-Units 1–14 are complete: the chart data model, serializer, core library,
-document runner, workbench, 84 Plotly.NET constructors plus `quiver`, and
+Units 1–15 are complete: the chart data model, serializer, core library,
+document runner, workbench, all 86 Plotly.NET constructors plus `quiver`, and
 supported ship-side statistics are available. Named figures can be stored,
 updated, watched, and previewed live. JSON, HTML, PNG, and SVG downloads
-and Sail HTML builders are available. Further constructors and data import
+and Sail HTML builders are available. Animation helpers and data import
 remain pending.
 
 ## Contents
@@ -22,7 +22,7 @@ remain pending.
 | Attribute-to-renderer mapping table | Implemented in `lib/plot-table.hoon` |
 | Core transforms, composition, and templates | Implemented in `lib/plot-core.hoon` and `lib/plot-theme.hoon`; imported through `lib/plot.hoon` |
 | Chart JSON encoder and decoder | Implemented in `lib/plot-json.hoon` |
-| Chart constructors | 84 of 86 Plotly.NET constructors plus `quiver`, exposed by `lib/plot.hoon`; Venn and UpSet remain pending |
+| Chart constructors | All 86 Plotly.NET constructors plus `quiver`, exposed by `lib/plot.hoon`; includes Venn and UpSet set comparisons |
 | Histogram, contour-level, box, violin, and category-order precomputations | Implemented for supported cases in `lib/plot-stats.hoon`; called by the runner before encoding |
 | Document evaluation, queue, cancellation, CPU limits, diagnostics | Implemented in `lib/plot-build.hoon` and `lib/plot-job.hoon` |
 | `%run`, `%cancel`, `%settings`, `/result/[uid]`, `/x/settings` | Implemented in `%plot`; noun command/update marks and settings scry |

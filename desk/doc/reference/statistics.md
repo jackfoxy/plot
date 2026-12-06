@@ -38,6 +38,10 @@ Some constructors also derive data while building the chart: `pareto:lib`
 sorts values and calculates cumulative percentages; `residual:lib` builds
 observation/reference triplets; `annotated-heatmap:lib` creates annotations.
 Those operations already occur before the separate completion pass.
+`venn:lib` and `upset:lib` also count unique elements by exact set membership
+during construction and build their layout on the ship. Their counts are
+already present when encoding directly; no additional completion pass is
+needed. See [Set comparisons](set-comparisons.md).
 `point-density:lib` builds density and point traces, then relies on the
 completion pass for supported binning and contour levels.
 
