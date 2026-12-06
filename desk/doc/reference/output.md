@@ -36,6 +36,8 @@ the remote tile/symbol settings. Plain encoders leave map styles and URLs
 as supplied. See [Geo and map charts](geo-and-map-charts.md#library-preparation).
 
 Both produce `data`, `layout`, and `config`, plus `frames` when nonempty.
+Frames retain their supplied trace data; the statistics pass processes the
+base chart only. Playback menus and sliders are encoded in `layout`.
 The chart's `display` field is excluded. The table-driven encoder maps
 trace tags, attribute names, enums, flag lists, colors, scales, and subplot
 references to their renderer representations. Axis 1 becomes `x`/`xaxis`;
@@ -119,6 +121,9 @@ current named chart, with the requested theme. They do not run edited
 source. Named-chart exports complete statistics without changing the stored
 entry; use a chart scry to retrieve the original stored JSON. HTML preserves
 a document's display options; named charts use the default page options.
+JSON and HTML preserve stored frame definitions and controls, not the
+browser's current playback position. HTML can play those frames using
+the chart's menu or slider. See [Frames and animation](animation.md).
 Both export routes recheck current map settings and prepare blank map
 styles before theming. A refusal returns HTTP 409 with a text reason.
 

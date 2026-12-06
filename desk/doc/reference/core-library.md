@@ -1,9 +1,9 @@
 # Core Library
 
 Import molds with `/-  plot` and the core library with `/+  lib=plot`.
-The public library exposes `lib/plot-composite.hoon`, built on
-`lib/plot-map.hoon`, then `lib/plot-polar.hoon`, `lib/plot-3d.hoon`,
-`lib/plot-domain.hoon`, `lib/plot-2d.hoon`, and
+The public library exposes `lib/plot-animate.hoon`, built on
+`lib/plot-composite.hoon`, `lib/plot-map.hoon`, then `lib/plot-polar.hoon`,
+`lib/plot-3d.hoon`, `lib/plot-domain.hoon`, `lib/plot-2d.hoon`, and
 `lib/plot-core.hoon`. All constructors, core transforms, and templates
 share the same `lib` import. Map preparation helpers are described in
 [Geo and map charts](geo-and-map-charts.md#library-preparation).
@@ -15,6 +15,7 @@ See [Data and chart types](data-and-chart-types.md) for constructor signatures. 
 
 - [Transforms and merging](#transforms-and-merging)
 - [Chart operations](#chart-operations)
+- [Animation helpers](#animation-helpers)
 - [Layout transforms](#layout-transforms)
 - [Subplot transforms](#subplot-transforms)
 - [Trace transforms](#trace-transforms)
@@ -61,6 +62,22 @@ See [Composition](composition.md) for grid options, examples, and limits.
 Set comparisons use `venn`, `upset`, and the `membership` helper; see
 [Set comparisons](set-comparisons.md) for their argument types and counting
 rules. They compute counts during construction, not in the statistics pass.
+
+## Animation helpers
+
+| Call | Product |
+|---|---|
+| `(frame-of name traces)` | Named `frame:plot` from `@t` and `(list trace:plot)` |
+| `(with-frames frames)` | Transform appending frames after existing frames |
+| `(animation duration easing)` | JSON animate options; `duration=@ud` in milliseconds and `easing=@t` |
+| `(play-button names duration)` | `update-menu:plot` with Play/Pause labels |
+| `(frame-slider names duration)` | `slider:plot` with one step per frame name |
+| `(frame-names names)` | JSON array from `(list @t)` |
+
+Attach controls with `with-update-menu` and `with-slider`; they are not
+chart transforms themselves. The frame helper needs a chart's `traces`
+field, not a chart noun. See [Frames and animation](animation.md) for
+examples, append behavior, and the current Pause-button limitation.
 
 ## Layout transforms
 

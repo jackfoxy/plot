@@ -2,14 +2,15 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 15, all 86 Plotly.NET constructors plus `quiver` cover 2D, matrix,
+Through Unit 16, all 86 Plotly.NET constructors plus `quiver` cover 2D, matrix,
 image, financial, derived, domain, 3D, polar, Smith, ternary, carpet,
 geographic/map charts, and set comparisons. The workbench opens, edits,
 runs, saves, and previews Hoon documents; the runner computes supported
 histogram, contour, box, violin, and category-order calculations on the ship.
 Local agents can publish persistent named charts, which the workbench
 previews live and read-only. JSON, standalone HTML, PNG, and SVG downloads
-are available from Preview. Animation helpers and data import remain pending.
+are available from Preview. Frame helpers and playback controls are available;
+data import remains pending.
 
 ## Contents
 
@@ -17,6 +18,7 @@ are available from Preview. Animation helpers and data import remain pending.
 - [Your first chart](#your-first-chart)
 - [Choosing a chart](#choosing-a-chart)
 - [Maps](#maps)
+- [Animation](#animation)
 - [Preparing data](#preparing-data)
 - [Styling and comparing series](#styling-and-comparing-series)
 - [Encoding a figure](#encoding-a-figure)
@@ -167,6 +169,23 @@ Inline HTML exports embed geo assets. Map text glyphs remain ship-hosted,
 so labels that work in Preview may be absent from HTML opened from disk.
 Only the bundled glyph ranges are available locally. See
 [Geo and map charts](reference/geo-and-map-charts.md) for examples and limits.
+
+## Animation
+
+Build named frames with `frame-of:lib`, passing the traces from each chart,
+and append them with `with-frames:lib`. Add `play-button:lib` through
+`with-update-menu:lib` and `frame-slider:lib` through `with-slider:lib`.
+Use the same frame names in the controls; durations are milliseconds.
+See [Frames and animation](reference/animation.md#animated-scatter-example)
+for a complete animated scatter document.
+
+After **Run**, use **Play** inside the chart or choose a slider step.
+Playback happens in the browser without another run. HTML retains the
+interactive frames and controls; PNG and SVG remain static images.
+The current **Pause** button runs through registered frames at zero duration
+instead of freezing the current frame; use the slider to select a frame.
+The ship does not complete statistics inside frames, so prepare their data
+consistently with the base chart.
 
 ## Preparing data
 
@@ -326,6 +345,9 @@ and [Image export](reference/image-export.md).
 | Venn fails on its inputs | Supply exactly two or three sets and the same number of labels. |
 | Venn label or count is absent | Empty regions have no text; a set label appears only in its nonempty exclusive region. |
 | UpSet reports no intersection reaches the minimum size | Lower the minimum or supply nonempty sets; counts are for exact membership regions. |
+| `frame-of:lib` rejects a chart value | Pass `traces.chart`, not the complete chart or a list of charts. |
+| Frames are present but no controls appear | Attach the menu and slider helpers; `with-frames` only adds frame definitions. |
+| Pause jumps through frames | This is the current helper's null-frame behavior; select the desired slider step. |
 | `%box` does not fit `trace:plot` | The Plot tag is `%box-plot`; renderer type names can differ. |
 | Run poke acknowledged, but no figure arrives | Watch `/result/[uid]` before poking; results arrive as facts, not poke acknowledgements. |
 | Document fails to compile or evaluate | Read the returned path, row, column, and text; row 1, column 1 can be a fallback. |

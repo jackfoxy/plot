@@ -9,6 +9,7 @@
   /3d-charts/md              3D Charts
   /geo-and-map-charts/md     Geo and Map Charts
   /set-comparisons/md        Set Comparisons
+  /animation/md             Frames and Animation
   /statistics/md            Statistics
   /bar-and-column-charts/md  Bar and Column Charts
   /styling/md                Styling

@@ -16,10 +16,23 @@ rendering, resize, and control wiring. Chart transforms, serialization,
 document compilation, and queue operations live in separate libraries;
 `sur/plot.hoon` owns their domain molds.
 
-`lib/plot.hoon` exposes `plot-composite`, built on `plot-map`, `plot-polar`,
-`plot-3d`, `plot-domain`, `plot-2d`, and `plot-core`: all 86 Plotly.NET
+`lib/plot.hoon` exposes `plot-animate`, built on `plot-composite`, `plot-map`,
+`plot-polar`, `plot-3d`, `plot-domain`, `plot-2d`, and `plot-core`: all 86 Plotly.NET
 constructors plus `quiver`, and the existing transforms and templates.
 All are reached through `/+  lib=plot`.
+`plot-animate` adds `frame-of`, `with-frames`, `animation`, `play-button`,
+and `frame-slider`, plus JSON name-array helper `frame-names`. Frames take
+trace lists, not charts; `with-frames` appends after existing frames.
+Controls are typed layout values attached with the existing menu/slider
+transforms. Their durations are milliseconds; animation options use equal
+frame/transition durations, redraw enabled, and immediate mode. Built-in
+controls use linear easing and do not set `sliders[].transition`.
+The renderer plays the encoded frames in Preview and HTML without another
+ship request. Statistics completion, map network preparation, and geo-asset
+detection do not traverse frame contents; bundle selection does.
+The current Pause helper emits `[null, options]` with duration 0. The
+vendored renderer interprets null as all registered frames, so this does
+not freeze playback. Keep that limitation visible in the animation docs.
 `plot-domain` adds 11 domain constructors with no new statistical
 completion pass; plotly.js renders their supplied data and layout.
 `plot-3d` adds ten constructors, each with scene 1 and a perspective camera.

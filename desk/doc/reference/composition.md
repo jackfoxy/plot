@@ -21,6 +21,10 @@ frames in order. Layout, config, and display settings merge from left to
 right: nested layout/config objects merge, arrays and scalar conflicts use
 the later value, and display options replace by tag.
 
+Frame concatenation does not rename frames or adjust their target trace
+indices. After combining animated charts, ensure names remain unique and
+frame targets match the combined trace order. See [Frames and animation](animation.md).
+
 `(add-trace:lib trace)` returns a transform that appends one trace.
 `(map-traces:lib gate)` applies a trace-to-trace gate to every trace.
 Combining charts does not assign them new axes; use a grid for that.

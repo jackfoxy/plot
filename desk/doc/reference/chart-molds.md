@@ -92,14 +92,19 @@ A `frame:plot` is an attribute list:
 |---|---|---|
 | `%name` | `@t` | Frame identifier |
 | `%group` | `@t` | Frame group |
-| `%traces` | `(list @ud)` | Target trace indices |
+| `%traces` | `(list @ud)` | Zero-based target trace indices |
 | `%baseframe` | `@t` | Base frame name |
 | `%data` | `(list trace:plot)` | Trace updates |
 | `%layout` | `layout:plot` | Layout updates |
 | `%raw` | `key=@t val=json` | Explicit JSON attribute |
 
 The chart holds frames in its `frames` list. The serializer encodes and
-decodes them, and `combine:lib` concatenates them in chart order. Frame
-constructors, playback controls, and frame validation remain pending.
+decodes them, and `combine:lib` concatenates them in chart order.
+`(frame-of:lib name traces)` creates a named frame with trace data;
+`with-frames:lib` appends frames to a chart. `play-button:lib` and
+`frame-slider:lib` build controls for Preview and HTML playback.
+Frame names, trace targets, and compatibility are not validated, and the
+statistics pass does not complete frame traces. See
+[Frames and animation](animation.md) for a complete example and control limits.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

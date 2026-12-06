@@ -20,6 +20,11 @@ completion pass runs under the evaluation CPU
 limit and applies to manually assembled traces as well as constructors.
 The resulting figure can contain different trace types from the source.
 
+Completion does not traverse `frames`. Frame traces keep their supplied
+forms even if the base chart's traces are rewritten. For consistent
+animation, prepare each frame's source chart explicitly before extracting
+its traces when completion is needed. See [Frames and animation](animation.md).
+
 Constructors and `en-chart`/`en-chart-decimal` do not call this pass. For
 explicit library use, import `/+  stats=plot-stats` and call
 `(complete:stats chart)`, which returns a `chart:plot`. Encode that product

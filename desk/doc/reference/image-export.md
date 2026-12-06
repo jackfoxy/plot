@@ -23,6 +23,10 @@ source chart separately for editing and future rendering. For an interactive
 copy, use **HTML** instead. The image buttons use the filenames `chart.png`
 and `chart.svg`, including for named charts.
 
+For animated charts, PNG and SVG capture the drawn chart as a static image;
+they do not export a sequence or playback controls. HTML preserves the
+frame definitions and interactive controls. See [Frames and animation](animation.md).
+
 ## Image settings
 
 `config:plot` accepts `%to-image-button-options` with a

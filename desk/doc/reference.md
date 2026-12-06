@@ -1,12 +1,12 @@
 # Plot Reference
 
-Through Unit 15, Plot provides 47 typed trace families, all 86 Plotly.NET
+Through Unit 16, Plot provides 47 typed trace families, all 86 Plotly.NET
 constructors plus `quiver`, transforms, composition, templates, JSON encoding
 and decoding, and a workbench for editing, running, saving, and previewing documents.
 The runner completes supported statistics on the ship. Local agents can
 publish persistent named figures for live, read-only preview. JSON, HTML,
-PNG, and SVG downloads are available; animation helpers and data import
-remain pending. Start
+PNG, SVG, and interactive animated HTML downloads are available. Frame
+helpers and playback controls are implemented; data import remains pending. Start
 with the [Users Guide](users-guide.md) for a chart-source example.
 
 ## Contents
@@ -20,6 +20,7 @@ with the [Users Guide](users-guide.md) for a chart-source example.
 - [3D charts](reference/3d-charts.md): points, paths, surfaces, meshes, vector/scalar fields, and scene cameras.
 - [Geo and map charts](reference/geo-and-map-charts.md): geographic projections, tile maps, GeoJSON, network settings, and local glyphs.
 - [Set comparisons](reference/set-comparisons.md): Venn and UpSet inputs, exact membership counts, thresholds, and layouts.
+- [Frames and animation](reference/animation.md): frame construction, playback controls, timing, and export behavior.
 - [Statistics](reference/statistics.md): ship-side precomputations, renderer fallbacks, and direct-library use.
 - [Bar and column charts](reference/bar-and-column-charts.md): orientation, grouping, and stacking.
 - [Styling](reference/styling.md): title, axis, marker, line, and template transforms.
