@@ -1,12 +1,13 @@
 # Plot Reference
 
-Through Unit 16, Plot provides 47 typed trace families, all 86 Plotly.NET
+Through Unit 17, Plot provides 47 typed trace families, all 86 Plotly.NET
 constructors plus `quiver`, transforms, composition, templates, JSON encoding
 and decoding, and a workbench for editing, running, saving, and previewing documents.
 The runner completes supported statistics on the ship. Local agents can
 publish persistent named figures for live, read-only preview. JSON, HTML,
 PNG, SVG, and interactive animated HTML downloads are available. Frame
-helpers and playback controls are implemented; data import remains pending. Start
+helpers, playback controls, and CSV data sources are implemented; database
+sources remain pending. Start
 with the [Users Guide](users-guide.md) for a chart-source example.
 
 ## Contents
@@ -15,6 +16,7 @@ with the [Users Guide](users-guide.md) for a chart-source example.
 - [Chart molds](reference/chart-molds.md): exact chart fields, traces, templates, and frames.
 - [Core library](reference/core-library.md): imports, transforms, merge rules, and callable arms.
 - [Values and data](reference/values-and-data.md): arrays, missing values, colors, and axis references.
+- [CSV data sources](reference/csv-data.md): upload, table previews, declared sources, parsing, and column access.
 - [Data and chart types](reference/data-and-chart-types.md): 87 constructor signatures, all 47 trace tags, and chart choices.
 - [Domain charts](reference/domain-charts.md): pies, hierarchies, parallel dimensions, Sankey, tables, and indicators.
 - [3D charts](reference/3d-charts.md): points, paths, surfaces, meshes, vector/scalar fields, and scene cameras.

@@ -39,6 +39,11 @@ The decoder reads supported `f8` and `i4` forms back into lists; other
 dtypes remain `%bdata`. It does not provide general validation of arbitrary
 typed-array payloads. See [Output](output.md).
 
+CSV parsing produces `%rd`, `%t`, or `%val` columns, with nulls for missing
+cells. `csv-table:plot` maps header cords to `data:plot`; `column:csv`
+retrieves one column. Dates and booleans are not inferred automatically.
+See [CSV data sources](csv-data.md) for declarations, parsing, and examples.
+
 ## Scalar and missing values
 
 | Form of `val:plot` | Payload |

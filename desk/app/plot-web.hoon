@@ -40,6 +40,7 @@
 ::
 /-  plot
 /+  default-agent, dbug, server, sail=plot-sail, maps=plot-map
+/+  multipart
 /+  web=plot-web, ace-hoon=plot-ace-hoon, uhttp=urui-http, ufiles=urui-files
 /*  ace-core    %js   /web/ace/ace/js
 /*  ace-light   %js   /web/ace/theme-github/js
@@ -372,6 +373,8 @@
     =^  cards  files
       (handle:ufiles file-policy:web bowl eyre-id req files)
     [cards this]
+  ?:  =('/upload' route)
+    [(upload eyre-id req) this]
   =/  body=(unit json)
     (biff body.request.req |=(=octs (de:json:html q.octs)))
   ?~  body  [(refuse eyre-id 'expected a JSON body') this]
@@ -383,6 +386,35 @@
     %'/named'     (hold-named eyre-id u.body)
     %'/watch'     (hold-chart eyre-id u.body)
   ==
+  ::
+  ++  upload
+    ::  a CSV file posted from the explorer, written to file-root as its
+    ::  name without .csv, then /csv: the desk commits it atomically
+    ::
+    |=  [eyre-id=@ta req=inbound-request:eyre]
+    ^-  (list card)
+    =/  parts  (de-request:multipart header-list.request.req body.request.req)
+    ?~  parts  (respond eyre-id 400 'expected a multipart/form-data upload')
+    =/  arm=(map @t part:multipart)
+      (~(gas by *(map @t part:multipart)) u.parts)
+    ?~  fil=(~(get by arm) 'file')
+      (respond eyre-id 400 'no file was submitted')
+    ?~  file.u.fil  (respond eyre-id 400 'the upload had no filename')
+    =/  nom=tape  (trip u.file.u.fil)
+    ?.  &((gte (lent nom) 5) =(".csv" (slag (sub (lent nom) 4) nom)))
+      (respond eyre-id 400 'the file must end in .csv')
+    ?:  (gth size.u.fil 262.144)
+      (respond eyre-id 400 'the file is larger than 256 KiB')
+    =/  stem=@tas  (crip (scag (sub (lent nom) 4) nom))
+    ?.  ((sane %tas) stem)
+      (respond eyre-id 400 'name: lower-case letters, digits, hyphens')
+    =/  rel=path  (weld file-root:web `path`~[stem %csv])
+    =/  full=path  (weld /(scot %p our.bowl)/plot/(scot %da now.bowl) rel)
+    =/  miso  (feel:space:userlib full [%csv !>(body.u.fil)])
+    =/  msg=@t  (rap 3 ~['uploaded ' stem '.csv to ' (crip (spud rel))])
+    =/  pass=card
+      [%pass /upload %arvo %c %info %plot [%& ~[[rel miso]]]]
+    [pass (respond eyre-id 200 msg)]
   ::
   ++  get
     |=  [eyre-id=@ta url=@t args=(list [key=@t value=@t])]

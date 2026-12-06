@@ -252,6 +252,19 @@
   ::
   [face=(unit term) =path at=hair]
 ::
++$  csv-source
+  ::  a CSV file a document declares in its `sources` arm: the table is
+  ::  passed to its `chart` arm under `name`; `path` is the file's path
+  ::  in the %plot desk, as /data/sales.csv is /data/sales/csv
+  ::
+  [name=@tas path=path]
+::
++$  csv-table
+  ::  a CSV file read as columns, by header name; a missing value is
+  ::  [%null ~] in a %val column, and a column with none is typed
+  ::
+  (map @t data)
+::
 +$  prepared
   ::  a parsed document: its imports and its body, ready to compile
   ::

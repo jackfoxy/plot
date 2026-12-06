@@ -152,7 +152,9 @@
     "hold",
     "output",
     "upset-attr",
-    "upset-opts"
+    "upset-opts",
+    "csv-source",
+    "csv-table"
   ],
   "keyTags": {
     "uid": "uid"

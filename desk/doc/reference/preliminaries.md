@@ -1,11 +1,12 @@
 # Preliminaries
 
-Units 1–16 are complete: the chart data model, serializer, core library,
+Units 1–17 are complete: the chart data model, serializer, core library,
 document runner, workbench, all 86 Plotly.NET constructors plus `quiver`, and
 supported ship-side statistics are available. Named figures can be stored,
 updated, watched, and previewed live. JSON, HTML, PNG, and SVG downloads
 and Sail HTML builders are available. Frame helpers, playback menus, and
-frame sliders are implemented. Data import remains pending.
+frame sliders are implemented. CSV upload, table previews, and declared CSV
+sources are available; database sources remain pending.
 
 ## Contents
 
@@ -32,7 +33,8 @@ frame sliders are implemented. Data import remains pending.
 | JSON and HTML downloads | Ship-built GET routes; `lib/plot-sail.hoon` builds fragments/pages and selects a covering renderer bundle |
 | PNG and SVG downloads | Preview buttons export the rendered chart in the browser |
 | Geo and tile maps | Constructors, bundled geo assets, blank map styles, local glyphs, and active remote tile/symbol settings |
-| Data import | Pending |
+| CSV data | Upload/edit/preview in the chart store; core documents receive declared CSV files as typed tables |
+| Database sources | Pending |
 | Browser page and Help documentation integration | Implemented; page built per GET with current settings |
 
 The schema baseline is plotly.js 4.3.1. The schema and source material used

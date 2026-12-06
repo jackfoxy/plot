@@ -24,7 +24,7 @@
 ::    named from lib/plot-table.hoon instead.
 ::
 /-  plot
-/+  pj=plot-json, stats=plot-stats, maps=plot-map
+/+  pj=plot-json, stats=plot-stats, maps=plot-map, csv=plot-csv, lib=plot
 |%
 +|  %limits
 ::
@@ -116,7 +116,11 @@
   ::  compile and evaluate; the figure JSON with the chart's display
   ::  options, or located errors
   ::
-  |=  [doc=prepared:plot imports=(list vase) net=[tiles=? symbols=?]]
+  |=  $:  doc=prepared:plot
+          imports=(list vase)
+          net=[tiles=? symbols=?]
+          tables=(map @tas csv-table:plot)
+      ==
   ^-  (each output:plot (list located:plot))
   =/  =path  path.source.doc
   =/  sub  (subject doc imports)
@@ -128,6 +132,14 @@
   ::  a vase, by construction; no runtime check of its (large) type
   ::
   =/  product=vase  !<(vase [-:!>(*vase) product.ton])
+  ::  a core document: its chart arm is given the declared tables
+  ::
+  =/  built=(each vase (list located:plot))
+    ?:  (~(nest ut -:!>(*chart:plot)) | p.product)  [%& product]
+    ?~  (mole |.((slap product [%wing ~[%chart]])))  [%& product]
+    (fed doc sub product tables)
+  ?:  ?=(%| -.built)  [%| p.built]
+  =/  product=vase  p.built
   =/  chart=(unit chart:plot)
     ?:  (~(nest ut -:!>(*chart:plot)) | p.product)
       `!<(chart:plot product)
@@ -160,6 +172,86 @@
   =?  p.dep  ?=(^ face.i.deps)  [%face u.face.i.deps p.dep]
   $(deps t.deps, imports t.imports, sub (slop dep sub))
 ::
+++  fed
+  ::  a core document's chart arm, given the tables
+  ::
+  |=  $:  doc=prepared:plot
+          sub=vase
+          product=vase
+          tables=(map @tas csv-table:plot)
+      ==
+  ^-  (each vase (list located:plot))
+  =/  =path  path.source.doc
+  =/  tab=vase  !>(tables)
+  =/  ton=tone
+    (mink [|.((slam (slap product [%wing ~[%chart]]) tab)) %9 2 %0 1] refuse)
+  ?:  ?=(%1 -.ton)
+    [%| (fail path [1 1] 'documents cannot read ship data (scry)')]
+  ?:  ?=(%2 -.ton)  [%| (failed doc sub trace.ton)]
+  [%& !<(vase [-:!>(*vase) product.ton])]
+::
+++  declared
+  ::  the CSV sources a document declares in its `sources` arm: none
+  ::  for a chart document or a core without one
+  ::
+  |=  [doc=prepared:plot imports=(list vase)]
+  ^-  (each (list csv-source:plot) (list located:plot))
+  =/  =path  path.source.doc
+  =/  sub  (subject doc imports)
+  =/  ton=tone  (mink [|.((slap sub code.doc)) %9 2 %0 1] refuse)
+  ?:  ?=(%1 -.ton)
+    [%| (fail path [1 1] 'documents cannot read ship data (scry)')]
+  ?:  ?=(%2 -.ton)  [%| (failed doc sub trace.ton)]
+  =/  product=vase  !<(vase [-:!>(*vase) product.ton])
+  ?:  (~(nest ut -:!>(*chart:plot)) | p.product)  [%& ~]
+  =/  srcs=(unit vase)  (mole |.((slap product [%wing ~[%sources]])))
+  ?~  srcs  [%& ~]
+  =/  got  (mole |.(;;((list csv-source:plot) q.u.srcs)))
+  ?~  got  [%| (fail path [1 1] 'sources must be a list of [name path]')]
+  [%& u.got]
+::
++|  %csv
+::
+++  csv-tables
+  ::  the declared files, read as tables by name; a file that is missing
+  ::  or not a CSV table fails the document, located at its prelude
+  ::
+  |=  [doc=prepared:plot texts=(list [src=csv-source:plot text=(unit @t)])]
+  ^-  (each (map @tas csv-table:plot) (list located:plot))
+  =/  =path  path.source.doc
+  =|  out=(map @tas csv-table:plot)
+  |-  ^-  (each (map @tas csv-table:plot) (list located:plot))
+  ?~  texts  [%& out]
+  =/  what=@t  (crip (spud path.src.i.texts))
+  ?~  text.i.texts
+    [%| (fail path [1 1] (rap 3 ~['cannot read ' what]))]
+  =/  got  (parse:csv u.text.i.texts)
+  ?:  ?=(%| -.got)
+    [%| (fail path [1 1] (rap 3 ~['csv ' what ': ' p.got]))]
+  $(texts t.texts, out (~(put by out) name.src.i.texts p.got))
++|  %csv-files
+::
+++  csv-path
+  ::  whether a source is a CSV file rather than a chart document
+  ::
+  |=  =path
+  ^-  ?
+  ?~  path  |
+  =(%csv (rear path))
+::
+++  csv-run
+  ::  a CSV file, shown as a table: its columns in header order
+  ::
+  |=  =source:plot
+  ^-  (each output:plot (list located:plot))
+  =/  parsed  (parse:csv text.source)
+  ?:  ?=(%| -.parsed)  [%| (fail path.source [1 1] p.parsed)]
+  =/  names=(list @t)  (names:csv text.source)
+  =/  cols=(list (list val:plot))
+    (turn names |=(n=@t (as-vals:csv (~(got by p.parsed) n))))
+  =/  chart=chart:plot
+    (table:lib ~[[%values [%t names]]] ~[[%values [%val2 cols]]] ~)
+  [%& (en-chart:pj chart) ~]
 +|  %errors
 ::
 ++  refuse

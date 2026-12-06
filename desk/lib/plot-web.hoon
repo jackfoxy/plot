@@ -43,7 +43,8 @@
   ==
 ::
 ++  chart-files
-  ::  one store, Chart: Hoon documents anywhere under +file-root
+  ::  one store, Chart: Hoon documents and CSV tables anywhere under
+  ::  +file-root; a CSV file shows as a table, its text in the editor
   ::
   ^-  files:urui
   :*  '/apps/plot/files'
@@ -51,13 +52,13 @@
               noun='Chart'
               untitled='untitled'
               starter=starter
-              roots=~[[~ ~[%hoon] ~ &]]
+              roots=~[[~ ~[%hoon %csv] ~ &]]
               preview=~
               actions=~[%open %save %save-as %copy]
               refs=|
               share=~
               kinds=~
-              modes=~
+              modes=~[[%csv 'ace/mode/text']]
               live=|
           ==
       ==
@@ -92,7 +93,9 @@
   ::
   ^-  policy:ufiles
   =/  policy  (make-policy:ufiles chart-files file-root &)
-  policy(codecs [[%hoon %cord] codecs.policy])
+  ::  CSV files are stored as their text (mar/csv: a cord noun)
+  ::
+  policy(codecs [[%csv %cord] [%hoon %cord] codecs.policy])
 ::
 ++  slots
   ^-  (list slot:urui)
@@ -150,7 +153,19 @@
                   ~  |  &
               ==
           ==
-          (pinned %body [%panel 'explorer-body' ~ ~])
+          (pinned %body [%panel 'explorer-body' ~ upload-form])
+      ==
+  ==
+::
+++  upload-form
+  ::  the explorer's CSV upload: a file into file-root, as a table
+  ::
+  ^-  marl
+  =/  enc=tape  "multipart/form-data"
+  :~  ;form#plot-upload(method "post", action "/apps/plot/upload", enctype enc)
+        ;label(for "plot-upload-file"): Upload a CSV table
+        ;input#plot-upload-file(type "file", name "file", accept ".csv");
+        ;button(type "submit"): Upload
       ==
   ==
 ::
@@ -365,7 +380,12 @@
   ?~  rel  `[tab /draft/[tab]/hoon text theme]
   =/  segments=(list @t)  u.rel
   ?.  (levy segments (sane %tas))  ~
-  ?.  &((gte (lent segments) 2) =('hoon' (rear segments)))  ~
+  ?.  ?&  (gte (lent segments) 2)
+          ?|  =('hoon' (rear segments))
+              =('csv' (rear segments))
+          ==
+      ==
+    ~
   `[tab (weld file-root `path`segments) text theme]
 ::
 ++  parse-tab

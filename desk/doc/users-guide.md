@@ -2,7 +2,7 @@
 
 Plot provides typed chart data for all 47 trace families, chart transforms,
 subplot composition, templates, and figure JSON encoding and decoding.
-Through Unit 16, all 86 Plotly.NET constructors plus `quiver` cover 2D, matrix,
+Through Unit 17, all 86 Plotly.NET constructors plus `quiver` cover 2D, matrix,
 image, financial, derived, domain, 3D, polar, Smith, ternary, carpet,
 geographic/map charts, and set comparisons. The workbench opens, edits,
 runs, saves, and previews Hoon documents; the runner computes supported
@@ -10,7 +10,8 @@ histogram, contour, box, violin, and category-order calculations on the ship.
 Local agents can publish persistent named charts, which the workbench
 previews live and read-only. JSON, standalone HTML, PNG, and SVG downloads
 are available from Preview. Frame helpers and playback controls are available;
-data import remains pending.
+CSV upload, table previews, and declared CSV sources are available; database
+sources remain pending.
 
 ## Contents
 
@@ -20,6 +21,7 @@ data import remains pending.
 - [Maps](#maps)
 - [Animation](#animation)
 - [Preparing data](#preparing-data)
+- [CSV files](#csv-files)
 - [Styling and comparing series](#styling-and-comparing-series)
 - [Encoding a figure](#encoding-a-figure)
 - [Pokes and scries](#pokes-and-scries)
@@ -203,6 +205,33 @@ receive summary statistics, and violins receive bandwidth and span. Cases outsid
 remain renderer calculations; missing values are not silently made zero.
 See [Statistics](reference/statistics.md) for coverage and fallbacks.
 
+## CSV files
+
+Use **Upload a CSV table** in the **Plot explorer** to add a local `.csv`
+file of at most 256 KiB. Use a lower-case filename such as `sales.csv`;
+its stem must be a valid Hoon term using letters, digits, and hyphens.
+The file is saved under `/charts`. Uploading a name already present can
+replace that file without an overwrite dialog.
+
+Upload opens a plain-text response. Return to the workbench and reload to
+refresh the **Charts** tab. CSV files open in the existing Chart editor
+as plain text. **Run** displays the current text as a table; **Save** keeps
+the edited CSV. The bundled `sales.csv` demonstrates numeric columns,
+missing values, and quoted text.
+
+To chart a saved CSV, use a Hoon core document with `sources` declarations
+and a `chart` gate. The agent reads the declared files and passes a map of
+tables to that gate. Import `/+  csv=plot-csv` and use `column:csv` with
+one table and a header string to get chart data. See
+[CSV data sources](reference/csv-data.md#chart-a-saved-csv) for a complete
+example using `/charts/sales/csv`.
+
+Save CSV edits before running the consuming Hoon document. Unsaved text
+in another tab is not read, and saving a CSV does not automatically rerun
+its charts. Numeric columns become numeric arrays; empty cells remain
+null, and a nonnumeric value makes that column text. Header names match
+exactly, including case and spaces.
+
 ## Styling and comparing series
 
 Use `%name` on a trace and `with-title:lib`, `with-x-axis:lib`, and
@@ -248,14 +277,18 @@ noun `%plot-command` pokes. To run a document:
    the subscription then closes with a kick.
 
 The path identifies the document; submitting text does not save a file.
-Use a new identifier for each run. The runner accepts up to 256 KiB of
+Use a new identifier for each run. Hoon evaluation accepts up to 256 KiB of
 source and 8 MiB of figure JSON. Its CPU limit defaults to five seconds and
 can be set from one second to one minute. A newer run replaces queued runs
 for the same document path. `%cancel` removes a matching job when the agent
 processes the command; jobs do not survive an agent reload.
 
 Imports come from the `%plot` desk at a pinned revision. Documents cannot
-scry ship data. Local agents can separately publish named charts with
+scry ship data themselves, but may declare CSV files for the agent to read.
+Those files share a revision selected after import loading. A `%run` path
+ending in `csv` previews the supplied text as a table; its byte limits
+differ from Hoon evaluation. See [CSV data sources](reference/csv-data.md).
+Local agents can separately publish named charts with
 `%put`, `%patch`, `%add-traces`, and `%delete`, watch `/charts` or
 `/chart/[name]`, and scry `/x/charts` or `/x/chart/[name]`. See
 [Documents](reference/documents.md) and [Gall API](reference/gall-api.md)
@@ -351,7 +384,11 @@ and [Image export](reference/image-export.md).
 | `%box` does not fit `trace:plot` | The Plot tag is `%box-plot`; renderer type names can differ. |
 | Run poke acknowledged, but no figure arrives | Watch `/result/[uid]` before poking; results arrive as facts, not poke acknowledgements. |
 | Document fails to compile or evaluate | Read the returned path, row, column, and text; row 1, column 1 can be a fallback. |
-| Document cannot read ship data | Scries are blocked; supply data in the source. |
+| Document cannot read ship data | Scries are blocked; supply inline data or declare saved CSV sources. |
+| CSV-backed chart uses old values | Save the CSV, then rerun the Hoon document; unsaved edits and cached previews are not refreshed automatically. |
+| CSV reports a repeated header or wrong field count | Give columns distinct names and keep each row the same width as the header. |
+| CSV column lookup fails | Retrieve one table by its source alias, then call `column:csv` with the exact header cord, such as `'sales'`. |
+| Uploaded CSV is not listed | Return from the text response and reload the workbench to refresh Charts. |
 | Run stops at its CPU limit | Reduce the work or set an appropriate limit within 1–60 seconds; statistics also run under this limit. |
 | Histogram result contains bar traces | The runner precomputes supported bins and sends bars for rendering. |
 | Named-chart patch reports a revision conflict | Read the latest entry, recompute the change, and submit its current revision. |

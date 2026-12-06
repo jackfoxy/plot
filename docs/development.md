@@ -86,15 +86,47 @@ connected canvases are left intact.
 `%plot` handles local `%run`, `%cancel`, and `%settings` commands and sends
 noun `%plot-update` results on `/result/[uid]`. Watch before poking. The
 runner pins imports to one `%plot` revision, blocks document scries, and
-bounds its parse and compile/evaluate/encode steps, including statistical
-completion, with the CPU limit.
+bounds Hoon preparation, declaration evaluation, and chart evaluation/
+encoding separately with the CPU limit, including statistical completion.
+
+`sur/plot.hoon` adds `csv-source` (`[name=@tas path=path]`) and `csv-table`
+(`(map @t data)`), avoiding collisions with document `source` and trace
+`table`. `declared:plot-build` evaluates the body and reads its `sources`
+arm; chart-valued documents declare nothing. After imports have loaded,
+`%plot` chooses a Clay revision for all declared CSV scries, parses the
+files with `csv-tables`, and calls `run` with the resulting table map.
+This revision is selected separately from the earlier import revision.
+The body is evaluated again in `run`; a core's `chart` gate receives
+`(map @tas csv-table)` under the same virtualized evaluation mechanism.
+Declared CSV reads and parsing are outside the explicit `%jinx` guards.
+
+`lib/plot-csv.hoon` owns quoting, row-width/header checks, column inference,
+and accessors. It emits `%rd` or `%t`, using `%val` when cells are missing;
+all nonempty cells must parse numerically for a numeric column. Headers
+are exact cords. `mar/csv.hoon` stores CSV as a cord and converts text/MIME.
+The current sample is `desk/charts/sales.csv`. A source path ending in
+`csv` takes the CPU-limited `csv-run` shortcut at job start: parse the
+submitted text and construct a table trace in header order. It does not
+apply the Hoon source/figure byte caps or read the file from that path.
+
 `/x/settings` scries the saved settings. `%plot-web` handles authenticated
 POST `/files`, `/run`, `/cancel`, `/figure`, `/settings`, `/named`, and
-`/watch` routes under `/apps/plot`. The urui `chart` store reads and writes
-`.hoon` documents under
+`/watch` as JSON, plus multipart POST `/upload`, under `/apps/plot`.
+The urui `chart` store reads and writes `.hoon` and `.csv` files under
 `/charts` in the `%plot` desk. The workbench edits, runs, saves, and previews
 charts with `Plotly.react`; themes and diagnostics are prepared on the ship.
 Superseded or inactive-tab results are answered `stale` by `%plot-web`.
+
+CSV uses the existing document store/editor, a `%cord` codec, and
+`ace/mode/text`. `upload-form` posts a `file` part to `/upload`;
+`lib/multipart.hoon` decodes it. The route validates a `.csv` filename,
+`@tas` stem, and 256 KiB file limit, then uses `feel:space:userlib` and a
+Clay `%info` card to write `/charts/<stem>/csv`. It can replace an existing
+file and does not parse CSV or use the urui save-conflict protocol. HTTP 200
+is plain text sent with the write card, without waiting for a Clay ack.
+The form navigates to that response; the user reloads the workbench to
+refresh the tree.
+
 `lib/plot-named.hoon` owns named-chart validation, revision checks, JSON
 merge patches, and update JSON. `%plot` stores figures as supplied and
 handles `%put`, `%patch`, `%add-traces`, and `%delete`. Watch `/charts` or

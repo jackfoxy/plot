@@ -4,6 +4,7 @@
   /chart-molds/md            Chart Molds
   /core-library/md           Core Library
   /values-and-data/md        Values and Data
+  /csv-data/md               CSV Data Sources
   /data-and-chart-types/md   Data and Chart Types
   /domain-charts/md          Domain Charts
   /3d-charts/md              3D Charts

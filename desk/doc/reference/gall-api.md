@@ -61,6 +61,13 @@ the text is the complete Hoon document, and the path identifies it for
 errors and queued-run replacement. `%run` evaluates the supplied text;
 it does not read that document from the path or save it to Clay.
 
+A source path ending in `%csv` selects CSV-table preview instead of Hoon
+compilation. It parses the submitted text and returns a table figure in
+header order with empty display options. Hoon sources may return a chart
+or a core with `sources` and `chart` arms; declared CSV files are read from
+the local `%plot` desk and passed as typed tables. The poke and result
+shapes are unchanged. See [CSV data sources](csv-data.md).
+
 For example, with `source-text` bound to the document's `@t` text, the
 payload is `[%run ~.temperature-1 [/charts/temperature/hoon source-text]]`.
 See [Documents](documents.md) for imports, product checks, and limits.
@@ -112,9 +119,11 @@ current settings when it is built. There is no settings-change subscription.
 For example, `[%settings [| ~s10 | |]]` sets a ten-second limit and leaves
 all flags off. The command replaces the whole settings value. Invalid
 limits fail the poke. Settings changes use the poke acknowledgement and
-have no result subscription. The limit applies to the runner's parse step
-and its compile/evaluate/encode step, including statistical completion.
-It is not a total wall-clock deadline for queueing and import reads.
+have no result subscription. The limit separately applies to Hoon
+preparation, declaration evaluation, and chart evaluation/encoding,
+including statistical completion, or to direct CSV preview. Declared CSV
+reads and parsing are outside these guards. It is not a total wall-clock
+deadline for queueing and file reads.
 
 The map settings apply during document evaluation and again when serving
 cached figures, named previews, and exports. Missing map styles and
@@ -124,16 +133,17 @@ See [Geo and map charts](geo-and-map-charts.md#network-settings) for scope.
 
 ## Workbench HTTP API
 
-The seven POST routes below, export GET routes, and glyph/asset GETs are under
+The seven JSON POST routes below, multipart POST `/upload`, export GET
+routes, and glyph/asset GETs are under
 `/apps/plot`, served by `%plot-web` with an authenticated local ship session.
-For POSTs, send JSON with `Content-Type: application/json`. These routes
+For the seven JSON POSTs, send `Content-Type: application/json`. These routes
 support the browser workflow; the noun Gall protocol above remains
 available to other local agents.
 
 | Route | Request fields | Effect |
 |---|---|---|
-| `/files` | urui file request: `op` and its operation fields | Browse, load, save, or delete `.hoon` documents under `/charts` in `%plot` |
-| `/run` | `tab`, `path`, `text`, `theme` | Evaluate editor text and hold the response until completion or closure |
+| `/files` | urui file request: `op` and its operation fields | Browse, load, save, or delete `.hoon` and `.csv` files under `/charts` in `%plot` |
+| `/run` | `tab`, `path`, `text`, `theme` | Evaluate Hoon or preview CSV editor text; hold the response until completion or closure |
 | `/cancel` | `tab` | Close outstanding runs for that tab and send `%cancel` to `%plot` |
 | `/figure` | `tab`, `theme` | Mark the tab shown and return its last good figure, themed, or null |
 | `/settings` | `autoRun`, `limit`, `remoteTiles`, `remoteSymbols` | Save settings; respond after `%plot` acknowledges the poke |
@@ -143,8 +153,9 @@ available to other local agents.
 `tab` is the document tab identifier, and `theme` is `"light"` or `"dark"`.
 For `/run`, `text` is the full source string and `path` is either null for
 a draft or an array of path segments relative to `/charts`, ending in
-`"hoon"`. For example, `["temperature", "hoon"]` identifies
-`/charts/temperature/hoon`. Drafts use `/draft/[tab]/hoon` for diagnostics
+`"hoon"` or `"csv"`. For example, `["temperature", "hoon"]` identifies
+`/charts/temperature/hoon`, and `["sales", "csv"]` identifies
+`/charts/sales/csv`. Drafts use `/draft/[tab]/hoon` for diagnostics
 and queue replacement. Running does not save the source.
 
 `/settings` takes three booleans and a whole-number `limit` in seconds,
@@ -257,12 +268,32 @@ Eyre asset cache.
 is the prior content hash string, or null/absent when none is supplied;
 `overwrite` is a boolean, default false. Paths are arrays relative to
 `/charts`, with the mark as the last segment; the root browse scope is `[]`.
-Saved Hoon source is stored as a cord in Clay.
+Both Hoon and CSV files are stored as cords in Clay. Saving a CSV does not
+parse it; validation happens on Run or when a document reads it.
 
 The file service validates paths and checks saved content after Clay writes.
 Existing-file and changed-file conflicts use HTTP 409 and are handled by
 urui's save/overwrite dialogs. File persistence is separate from the web
 agent's transient figure cache and the persistent named-chart map.
+
+### CSV uploads
+
+POST `/upload` uses `multipart/form-data` with its boundary and a file part
+named `file`; it does not accept the JSON file protocol. The uploaded
+filename must end in `.csv` and have a stem accepted as `@tas` (lower-case
+letters, digits, and hyphens). The file may contain at most 262,144 bytes.
+There is no destination field: `sales.csv` targets `/charts/sales/csv`.
+
+The route sends a Clay write and responds HTTP 200 with plain text such as
+`uploaded sales.csv to /charts/sales/csv`. This reply does not wait for a
+Clay acknowledgement or read back the file. Invalid multipart input,
+missing filename/file, invalid name/extension, or an oversized file returns
+HTTP 400 with a plain-text reason; unauthenticated requests return 403.
+CSV content is not parsed during upload.
+
+An existing same-name file can be replaced. This route has no `base` hash,
+overwrite confirmation, or HTTP 409 conflict flow. The workbench form
+navigates to the text response; reload the workbench to refresh the tree.
 
 ### Named-chart long-polls
 
@@ -327,7 +358,8 @@ errors without a more precise location use row 1, column 1. Queue refusal,
 replacement, and cancellation currently use path `/`, row 1, column 1.
 
 Diagnostics include syntax and import failures, unknown tags or enum values,
-a product that is not a chart, blocked scries, source/figure size limits,
+a product that is not a chart or supported core, invalid CSV declarations,
+unreadable CSV sources, CSV parsing/column errors, blocked scries, source/figure size limits,
 and evaluation failures. Runtime aborts distinguish an exceeded CPU limit
 from an out-of-memory or interrupted evaluation. Error text is descriptive;
 there is no separate stable error-code enum. See [Documents](documents.md).

@@ -8,6 +8,7 @@ Run/Cancel controls and editor diagnostics.
 ## Contents
 
 - [Chart source](#chart-source)
+- [CSV-backed documents](#csv-backed-documents)
 - [Running a document](#running-a-document)
 - [Limits and jobs](#limits-and-jobs)
 - [Workbench](#workbench)
@@ -46,6 +47,20 @@ Use `/+  lib=plot` for constructors and transforms and `/+  pj=plot-json` for en
 decoding. Molds remain in `/-  plot`; there is no `sur/plotly.hoon`. See
 [Core library](core-library.md) and [Output](output.md).
 
+## CSV-backed documents
+
+A Hoon document may return a core instead of a chart noun. Its `sources`
+arm supplies `(list csv-source:plot)`, with each source `[name=@tas path=path]`.
+Its `chart` arm is a gate from `(map @tas csv-table:plot)` to `chart:plot`.
+The agent reads the declared files, parses their columns, and supplies
+that map before checking and encoding the resulting chart.
+
+For example, `~[[%sales /charts/sales/csv]]` declares the bundled CSV under
+the alias `%sales`. A `csv-table:plot` is `(map @t data:plot)`; use
+`column:csv` with one table and an exact header cord to retrieve a
+column. Ordinary chart-valued documents are unchanged. See
+[CSV data sources](csv-data.md#chart-a-saved-csv) for a complete core document.
+
 ## Running a document
 
 In the workbench, select **Run** or press **Ctrl-Enter** to evaluate the
@@ -62,9 +77,10 @@ automatically. Imports come from the `%plot` desk at one pinned Clay
 revision for the run, so they cannot mix revisions during evaluation.
 
 Documents cannot scry ship data. There is no supplied ship clock, entropy,
-or arbitrary data-source access; put data in the source for now. A document
-must produce a value that fits `chart:plot`, not an HTML page, figure JSON,
-or a gate waiting for arguments. The 86 Plotly.NET constructors plus
+or arbitrary data-source access. Use inline data or declared CSV files.
+A Hoon document must produce `chart:plot` or a core whose `chart` gate
+returns it, not an HTML page, figure JSON, or a standalone gate waiting
+for arguments. The 86 Plotly.NET constructors plus
 `quiver:lib` return charts. Most accept trace attribute lists for optional
 settings; UpSet instead takes a minimum region size. See
 [Data and chart types](data-and-chart-types.md). Raw trace construction
@@ -74,13 +90,23 @@ remains available for all 47 families.
 
 | Limit | Value |
 |---|---|
-| Source text | At most 256 KiB |
-| Encoded figure JSON text | At most 8 MiB |
+| Hoon source text | At most 256 KiB |
+| Figure JSON from Hoon evaluation, before map preparation | At most 8 MiB |
+| Uploaded CSV | At most 256 KiB |
 | CPU limit | Default 5 seconds; configurable from 1 second to 1 minute |
 | Queue | At most 16 waiting jobs, with one active job |
 
-The CPU limit bounds the parse step and the compile/evaluate/encode step,
-including the statistics pass, not total queue and import-read time.
+The CPU limit separately bounds Hoon preparation, declaration evaluation,
+and chart evaluation/encoding, including statistics. A direct CSV preview
+also runs under this limit. It is not a total wall-clock deadline; declared
+CSV reads and parsing are outside those guards. Declared CSV files have no
+explicit size cap, and direct CSV previews bypass the Hoon source/figure
+byte caps.
+
+CSV declarations use saved Clay contents, not unsaved editor text. Their
+files share a revision selected after imports load; this may differ from
+the revision pinned earlier for imports. Save the CSV, then rerun its
+consumer to use the new values. See [CSV data sources](csv-data.md).
 See [Statistics](statistics.md) for which computations run on the ship.
 A newer run replaces queued runs with the same source path; an active run
 continues unless cancelled or stopped.
@@ -91,11 +117,18 @@ and do not resume after an agent reload.
 ## Workbench
 
 Open `/apps/plot`. The **Charts** tab of the **Plot explorer** lists `.hoon`
-files under `/charts` in the `%plot` desk. The Chart pane uses urui's
-`chart` document store and Hoon editor; new documents contain a starter temperature chart. Open, Save,
+and `.csv` files under `/charts` in the `%plot` desk. The Chart pane uses
+urui's `chart` document store, with Hoon mode for chart source and plain
+text mode for CSV. New documents contain a starter temperature chart. Open, Save,
 Save As, and Copy operate on source documents. Saving writes to Clay;
 running uses current editor text without saving it. File conflicts are
 reported through urui's dialogs.
+
+The explorer's **Upload a CSV table** form writes a named CSV into `/charts`.
+It returns a plain-text page; return to the workbench and reload to refresh
+the listing. Uploads do not use the editor's overwrite dialog.
+Run on a CSV tab parses its current text and previews a table in header
+order. It does not save the CSV or rerun Hoon documents that use it.
 
 Run sends the source for evaluation and displays the returned figure in
 Preview. Cancel stops the outstanding request when the agent can process
@@ -141,6 +174,11 @@ renderings. It retains compact messages and uses the schema table to name
 unknown trace kinds, attributes, or enum values. For example, a misspelled
 mode such as `%linez` can be identified without printing the chart mold.
 Errors are text diagnostics, not a stable set of error tags.
+
+Declared-source failures include unreadable file paths, repeated CSV
+headers, and ragged rows. They are attached to the Hoon document at 1:1;
+the message identifies the CSV path and, where applicable, parsed row.
+Missing column lookups fail with `csv: no such column`.
 
 A successful product check does not validate paired coordinate lengths,
 numeric ranges, or every style's suitability for a trace. Check those

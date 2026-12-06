@@ -66,6 +66,9 @@
       %reading  [~ run]
   ::
       %start
+    ?:  (csv-path:build path.source.job)
+      =/  out  ~>(%jinx.limit (csv-run:build source.job))
+      [(result uid.job out) run(active ~)]
     =/  got  ~>(%jinx.limit (prepare:build source.job))
     ?:  ?=(%| -.got)  [(result uid.job got) run(active ~)]
     =/  doc  p.got
@@ -84,7 +87,20 @@
   ::
       %ready
     =/  net  [remote-tiles remote-symbols]:settings
-    =/  out  ~>(%jinx.limit (run:build doc.work imports.work net))
+    =/  decl  ~>(%jinx.limit (declared:build doc.work imports.work))
+    ?:  ?=(%| -.decl)  [(result uid.job [%| p.decl]) run(active ~)]
+    ::  each declared file, read at the pinned revision, as a table
+    =/  rev  ud:.^(cass:clay %cw /(scot %p our.bowl)/plot/(scot %da now.bowl))
+    =/  texts=(list [src=csv-source:plot text=(unit @t)])
+      %+  turn  p.decl
+      |=  src=csv-source:plot
+      ^-  [src=csv-source:plot text=(unit @t)]
+      :-  src
+      %-  mole
+      |.(.^(@t %cx (welp /(scot %p our.bowl)/plot/(scot %ud rev) path.src)))
+    =/  tabs  (csv-tables:build doc.work texts)
+    ?:  ?=(%| -.tabs)  [(result uid.job [%| p.tabs]) run(active ~)]
+    =/  out  ~>(%jinx.limit (run:build doc.work imports.work net p.tabs))
     [(result uid.job out) run(active ~)]
   ==
 ::

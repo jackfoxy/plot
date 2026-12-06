@@ -11,6 +11,11 @@ See [Data and chart types](data-and-chart-types.md) for constructor signatures. 
 [serialization](output.md), and `/+  stats=plot-stats` for explicit
 [statistical completion](statistics.md) outside the document runner.
 
+CSV helpers are a separate import, `/+  csv=plot-csv`: `parse` reads CSV
+text and `column` retrieves a named column from one `csv-table:plot`.
+They are not the chart constructor `column:lib`. See
+[CSV data sources](csv-data.md) for the core-document source protocol.
+
 ## Contents
 
 - [Transforms and merging](#transforms-and-merging)
