@@ -311,7 +311,7 @@
           '/apps/plot/plotly.js'
           '/apps/plot/app.js'
       ==
-      ~
+      ~[;link(rel "icon", type "image/x-icon", href "/apps/plot/favicon.ico");]
       (settings-fields s)
   ==
 ::

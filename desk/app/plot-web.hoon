@@ -60,6 +60,8 @@
 /*  geo-assets  %js   /web/plotly/geo-assets/js
 /*  plotly-lic  %txt  /web/plotly/license/txt
 /*  docs-toc    %toc  /doc/toc
+/*  tile        %png  /plot/png
+/*  favicon     %ico  /favicon/ico
 |%
 +$  card  card:agent:gall
 ::
@@ -102,6 +104,8 @@
   ::
   ^-  (list [suffix=@t =asset:uhttp])
   =/  js=@t  'text/javascript; charset=utf-8'
+  :+  ['/plot.png' 'image/png' (as-octs:mimes:html tile)]
+    ['/favicon.ico' 'image/x-icon' favicon]
   %+  turn
     :~  ['/app.js' js javascript:web]
         ['/app.css' 'text/css; charset=utf-8' css:web]
