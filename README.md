@@ -36,8 +36,7 @@ desk/
   desk.bill             Agent installation list
   desk.docket-0         Grid metadata
   sys.kelvin            Supported kernel versions
-bin/assets.txt          Offline asset compilation manifest
-bin/schema/             Mold translator, coverage check and their inputs
+urui-assets.txt         Offline asset compilation manifest
 spikes/                 Throwaway measurement code, not part of the desk
 LICENSES/               Preserved third-party license notices
 ```
@@ -70,17 +69,11 @@ skeleton does not install a docs application.
 ## Chart molds
 
 The part of `desk/sur/plot.hoon` below its `::  ---- translated:` line,
-and all of `desk/lib/plot-table.hoon`, are written by the translator from
-the vendored Plotly.NET sources (`bin/schema/plotly-net/`), the pinned
-schema (`bin/schema/plot-schema.json`) and `bin/schema/names.json`. Edit
-those inputs, or the hand-written part above the marker, then run:
-
-```sh
-node bin/schema/translate.mjs
-node bin/schema/coverage.mjs
-```
-
-Both are deterministic and need no network. Coverage must report no gaps.
+and all of `desk/lib/plot-table.hoon`, were translated from the Plotly.NET
+6.0.0 F# sources and the plotly.js 4.3.1 schema. The translator is no longer
+part of this repository; maintain both sections by hand and keep them in
+step: every attribute tag in `sur/plot.hoon` needs its row in
+`plot-table.hoon`.
 
 ## Framework updates and checks
 
@@ -89,7 +82,7 @@ With the urui checkout beside this repository:
 ```sh
 ../urui/bin/sync.sh --dest .
 ../urui/bin/verify-sync.sh --dest . --strict
-VERE=/path/to/vere ../urui/bin/asset-digest.sh --consumer . --spec bin/assets.txt
+VERE=/path/to/vere ../urui/bin/asset-digest.sh --consumer . --spec urui-assets.txt
 ```
 
 On the development ship, run the synced library suites:

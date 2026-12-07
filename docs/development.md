@@ -2,8 +2,8 @@
 
 `sur/plot.hoon` owns every mold: application state and the hand-written
 value molds above its `::  ---- translated:` line, the translated chart
-molds below it. Never edit below the line; change `bin/schema/` inputs and
-rerun `bin/schema/translate.mjs`, then `bin/schema/coverage.mjs`. Import it
+molds below it. The translated part is now maintained by hand; keep it in
+step with `lib/plot-table.hoon`, which encodes each of its tags. Import it
 faced (`/-  plot`), never `*plot`: it defines thousands of names.
 
 `app/plot.hoon` owns chart state and the noun API; it binds no routes.
@@ -74,8 +74,8 @@ remote map style. These checks inspect top-level traces and map layout,
 not arbitrary embedded scripts or every browser request.
 
 `scatter-geo`, `choropleth`, and `choropleth-map` have `json` `%geo-json`
-attributes, generated from `bin/schema/names.json`, so callers can supply
-whole FeatureCollections. Keep those mappings in the schema inputs.
+attributes, so callers can supply whole FeatureCollections. Keep those
+`%json` rows in `lib/plot-table.hoon` when editing the molds.
 
 The browser draw helper records Preview's canvases before `Plotly.react`
 or `Plotly.purge`. After replacement or clearing, it releases detached

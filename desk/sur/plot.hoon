@@ -3,8 +3,8 @@
 ::    Above the translated marker, hand-written: value molds, chart,
 ::    template, frame, display options, the walker's kind, app state.
 ::
-::    Below it, written by bin/schema/translate.mjs: one mold per plot
-::    object, translated from the Plotly.NET 6.0.0 F# sources and
+::    Below it, maintained by hand: one mold per plot object,
+::    originally translated from the Plotly.NET 6.0.0 F# sources and
 ::    completed from the pinned plotly.js 4.3.1 schema. Every object is a
 ::    sparse list of tagged attributes, one case per F# optional
 ::    parameter; the last duplicate wins. Tags are the F# parameter names
@@ -424,9 +424,9 @@
       changes=@ud
   ==
 ::
-::  ---- translated: everything below is written by bin/schema/translate.mjs
-::  from the vendored F# sources, the pinned schema and names.json. Edit
-::  those and re-run it; do not edit below this line.
+::  ---- translated: everything below was translated from the Plotly.NET
+::  F# sources and the plotly.js 4.3.1 schema. Edit by hand; keep each
+::  tag in step with its row in lib/plot-table.hoon.
 ::
 +|  %traces
 ::

@@ -31,7 +31,7 @@ Units 1–18 are complete: the chart data model, serializer, core library, docum
 | Obelisk sources | Declared local relations, converted by aura and combined with CSV tables; no arbitrary urQL queries |
 | Browser page and Help documentation integration | Implemented; page built per GET with current settings |
 
-The schema baseline is plotly.js 4.3.1. The schema and source material used for translation are in `bin/schema/`. The plotly.js 4.3.1 runtime is served at `/apps/plot/plotly.js` and renders the Preview pane with `Plotly.react`. The mapping table does not itself encode or render charts; `lib/plot-json.hoon` uses it to encode and decode figures. The ship prepares the preview theme and diagnostics before sending them to the browser.
+The schema baseline is plotly.js 4.3.1. The plotly.js 4.3.1 runtime is served at `/apps/plot/plotly.js` and renders the Preview pane with `Plotly.react`. The mapping table does not itself encode or render charts; `lib/plot-json.hoon` uses it to encode and decode figures. The ship prepares the preview theme and diagnostics before sending them to the browser.
 
 ## Chart definitions
 

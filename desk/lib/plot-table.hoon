@@ -1,6 +1,6 @@
 ::  plot-table: how the walker encodes each plot attribute
 ::
-::    Written by bin/schema/translate.mjs with sur/plot.hoon. For each
+::    Translated with sur/plot.hoon; keep the two in step. For each
 ::    mold: tag, JSON key, kind. For each enumeration: term, JSON value.
 ::
 /-  plot
