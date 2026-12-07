@@ -1,14 +1,6 @@
 # Plot Reference
 
-Through Unit 18, Plot provides 47 typed trace families, all 86 Plotly.NET
-constructors plus `quiver`, transforms, composition, templates, JSON encoding
-and decoding, and a workbench for editing, running, saving, and previewing documents.
-The runner completes supported statistics on the ship. Local agents can
-publish persistent named figures for live, read-only preview. JSON, HTML,
-PNG, SVG, and interactive animated HTML downloads are available. Frame
-helpers, playback controls, CSV data sources, and local Obelisk relation
-sources are implemented. Arbitrary database queries are not supported. Start
-with the [Users Guide](users-guide.md) for a chart-source example.
+Through Unit 18, Plot provides 47 typed trace families, all 86 Plotly.NET constructors plus `quiver`, transforms, composition, templates, JSON encoding and decoding, and a workbench for editing, running, saving, and previewing documents. The runner completes supported statistics on the ship. Local agents can publish persistent named figures for live, read-only preview. JSON, HTML, PNG, SVG, and interactive animated HTML downloads are available. Frame helpers, playback controls, CSV data sources, and local Obelisk relation sources are implemented. Arbitrary database queries are not supported. Start with the [Users Guide](users-guide.md) for a chart-source example.
 
 ## Contents
 
@@ -36,6 +28,4 @@ with the [Users Guide](users-guide.md) for a chart-source example.
 
 ## Credits
 
-Plotly.NET inspires the chart model; the typed attributes target the plotly.js
-4.3.1 schema. See [About Plot](about.md) and the
-[original license](plotly-net-license.md).
+Plotly.NET inspires the chart model; the typed attributes target the plotly.js 4.3.1 schema. See [About Plot](about.md) and the [original license](plotly-net-license.md).

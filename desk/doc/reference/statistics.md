@@ -1,8 +1,6 @@
 # Statistics
 
-`lib/plot-stats.hoon` completes supported calculations on the ship before
-plotly.js renders a chart. It follows the pinned plotly.js 4.3.1 calculation
-behavior and leaves unsupported cases for the renderer.
+`lib/plot-stats.hoon` completes supported calculations on the ship before plotly.js renders a chart. It follows the pinned plotly.js 4.3.1 calculation behavior and leaves unsupported cases for the renderer.
 
 ## Contents
 
@@ -14,46 +12,17 @@ behavior and leaves unsupported cases for the renderer.
 
 ## When calculations run
 
-The document runner checks the chart product, calls `complete:plot-stats`,
-then encodes the completed chart and applies map network settings. This
-completion pass runs under the evaluation CPU
-limit and applies to manually assembled traces as well as constructors.
-The resulting figure can contain different trace types from the source.
+The document runner checks the chart product, calls `complete:plot-stats`, then encodes the completed chart and applies map network settings. This completion pass runs under the evaluation CPU limit and applies to manually assembled traces as well as constructors. The resulting figure can contain different trace types from the source.
 
-Completion does not traverse `frames`. Frame traces keep their supplied
-forms even if the base chart's traces are rewritten. For consistent
-animation, prepare each frame's source chart explicitly before extracting
-its traces when completion is needed. See [Frames and animation](animation.md).
+Completion does not traverse `frames`. Frame traces keep their supplied forms even if the base chart's traces are rewritten. For consistent animation, prepare each frame's source chart explicitly before extracting its traces when completion is needed. See [Frames and animation](animation.md).
 
-Constructors and `en-chart`/`en-chart-decimal` do not call this pass. For
-explicit library use, import `/+  stats=plot-stats` and call
-`(complete:stats chart)`, which returns a `chart:plot`. Encode that product
-with `en-chart:pj` after importing `/+  pj=plot-json`. Plain encoding remains
-useful when you want plotly.js to calculate the original trace itself.
+Constructors and `en-chart`/`en-chart-decimal` do not call this pass. For explicit library use, import `/+  stats=plot-stats` and call `(complete:stats chart)`, which returns a `chart:plot`. Encode that product with `en-chart:pj` after importing `/+  pj=plot-json`. Plain encoding remains useful when you want plotly.js to calculate the original trace itself.
 
-Named-chart publishing stores validated JSON as supplied. When a named chart
-is previewed, `%plot-web` separately decodes it, completes supported
-statistics, re-encodes it, applies map network settings, and then themes it.
-The stored figure and revision do not change. This preview path does not
-use the document runner's
-configurable CPU limit; a caught completion failure falls back to the stored
-figure. See [Gall API](gall-api.md#named-chart-long-polls).
+Named-chart publishing stores validated JSON as supplied. When a named chart is previewed, `%plot-web` separately decodes it, completes supported statistics, re-encodes it, applies map network settings, and then themes it. The stored figure and revision do not change. This preview path does not use the document runner's configurable CPU limit; a caught completion failure falls back to the stored figure. See [Gall API](gall-api.md#named-chart-long-polls).
 
-Some constructors also derive data while building the chart: `pareto:lib`
-sorts values and calculates cumulative percentages; `residual:lib` builds
-observation/reference triplets; `annotated-heatmap:lib` creates annotations.
-Those operations already occur before the separate completion pass.
-`venn:lib` and `upset:lib` also count unique elements by exact set membership
-during construction and build their layout on the ship. Their counts are
-already present when encoding directly; no additional completion pass is
-needed. See [Set comparisons](set-comparisons.md).
-`point-density:lib` builds density and point traces, then relies on the
-completion pass for supported binning and contour levels.
+Some constructors also derive data while building the chart: `pareto:lib` sorts values and calculates cumulative percentages; `residual:lib` builds observation/reference triplets; `annotated-heatmap:lib` creates annotations. Those operations already occur before the separate completion pass. `venn:lib` and `upset:lib` also count unique elements by exact set membership during construction and build their layout on the ship. Their counts are already present when encoding directly; no additional completion pass is needed. See [Set comparisons](set-comparisons.md). `point-density:lib` builds density and point traces, then relies on the completion pass for supported binning and contour levels.
 
-The Unit 9 domain constructors add no new precomputation pass. Pie,
-hierarchy, parallel-dimension, Sankey, table, and indicator charts supply
-renderer data and options directly. The existing completion pass still
-applies to supported statistical traces elsewhere in a combined chart.
+The Unit 9 domain constructors add no new precomputation pass. Pie, hierarchy, parallel-dimension, Sankey, table, and indicator charts supply renderer data and options directly. The existing completion pass still applies to supported statistical traces elsewhere in a combined chart.
 
 ## Completed forms
 
@@ -67,78 +36,35 @@ applies to supported statistical traces elsewhere in a combined chart.
 | `%violin` | Bandwidth and span set explicitly, with `%span-mode %manual`; the renderer still computes the density |
 | Axis category order by value | `%category-order %array` and an explicit `%category-array` |
 
-Box completion sets sample-data defaults for points, mean display, and
-notches explicitly because the renderer's precomputed-box defaults differ.
-The original chart source remains the editable description; keep it even
-when the returned JSON contains computed values.
+Box completion sets sample-data defaults for points, mean display, and notches explicitly because the renderer's precomputed-box defaults differ. The original chart source remains the editable description; keep it even when the returned JSON contains computed values.
 
 ## Supported settings
 
-The numeric calculation paths accept finite `%rd` and `%sd` sample data
-on supported linear axes. Histogram completion covers automatic bins and
-supported explicit bins, `%hist-func` aggregation, `%hist-norm`
-normalization, cumulative settings, and empty end-bin trimming. Histograms
-sharing a subplot and direction share bins under non-overlay bar modes
-when the group is supported; overlay histograms are binned individually.
+The numeric calculation paths accept finite `%rd` and `%sd` sample data on supported linear axes. Histogram completion covers automatic bins and supported explicit bins, `%hist-func` aggregation, `%hist-norm` normalization, cumulative settings, and empty end-bin trimming. Histograms sharing a subplot and direction share bins under non-overlay bar modes when the group is supported; overlay histograms are binned individually.
 
-Contour completion follows 2D histogram binning, so it also reaches
-contours generated by `histogram-2d-contour:lib` and `point-density:lib`.
-It accepts finite `%rd2` matrices. The level range comes from the matrix
-or `%z-min`/`%z-max` according to `%z-auto`; `%n-contours` guides spacing
-and defaults to 15 when absent or zero. It is not a guarantee of exactly
-that many drawn levels. The result has `%auto-contour |` and explicit
-`%contours` `%start`, `%end`, and `%size` values.
+Contour completion follows 2D histogram binning, so it also reaches contours generated by `histogram-2d-contour:lib` and `point-density:lib`. It accepts finite `%rd2` matrices. The level range comes from the matrix or `%z-min`/`%z-max` according to `%z-auto`; `%n-contours` guides spacing and defaults to 15 when absent or zero. It is not a guarantee of exactly that many drawn levels. The result has `%auto-contour |` and explicit `%contours` `%start`, `%end`, and `%size` values.
 
-The same level calculation applies to supported `%contour-carpet` traces.
-Geo and tile-map constructors add no statistical pass; map preparation
-after encoding supplies blank styles and checks network settings instead.
+The same level calculation applies to supported `%contour-carpet` traces. Geo and tile-map constructors add no statistical pass; map preparation after encoding supplies blank styles and checks network settings instead.
 
-Box calculations support the linear, inclusive, and exclusive quartile
-methods, fences, notch spans, mean, and standard deviation. Eligible
-numeric positions can form several boxes. Violin completion handles one
-position with at least three finite samples and nonzero spread. It uses
-the supplied bandwidth or the automatic bandwidth rule, and converts soft
-or hard span selection to an explicit span.
+Box calculations support the linear, inclusive, and exclusive quartile methods, fences, notch spans, mean, and standard deviation. Eligible numeric positions can form several boxes. Violin completion handles one position with at least three finite samples and nonzero spread. It uses the supplied bandwidth or the automatic bandwidth rule, and converts soft or hard span selection to an explicit span.
 
-Category ordering supports ascending or descending total/sum, minimum,
-maximum, mean, geometric mean, and median. Eligible axes use text categories
-with numeric values across scatter/bar traces. For example,
-`[%category-order %total-descending]` on a column chart's x axis sorts by
-aggregated category totals.
+Category ordering supports ascending or descending total/sum, minimum, maximum, mean, geometric mean, and median. Eligible axes use text categories with numeric values across scatter/bar traces. For example, `[%category-order %total-descending]` on a column chart's x axis sorts by aggregated category totals.
 
 ## Renderer fallbacks
 
-These are boundaries of ship-side completion, not a rejection of the
-original chart. Cases left to plotly.js include:
+These are boundaries of ship-side completion, not a rejection of the original chart. Cases left to plotly.js include:
 
-- Sample data outside finite `%rd`/`%sd`, and unsupported date, log, or
-  category bin/value axes.
-- Explicit histogram bin-group attributes; alignment groups in grouped
-  histograms; explicit start/end bounds across a shared histogram group;
-  overlay histograms with no spread and no explicit bin size.
-- Contours using `%coloring %heatmap` or `%type %constraint` in `%contours`,
-  non-finite or non-`%rd2` z data, or manual levels. `%auto-contour |` keeps
-  manual levels; supplied start and end also remain untouched unless
-  `%auto-contour &` explicitly requests automatic levels. Heatmap coloring
-  is excluded because precomputed levels can change its color range.
-- Boxes with `%box-points %false`, existing quartile statistics, selected
-  points, or per-point text/hover text.
-- Violins at multiple positions, manual span mode, fewer than three samples,
-  or zero sample spread.
-- Category ordering involving trace families other than scatter/bar, or
-  categories/data that do not meet the supported forms.
+- Sample data outside finite `%rd`/`%sd`, and unsupported date, log, or category bin/value axes.
+- Explicit histogram bin-group attributes; alignment groups in grouped histograms; explicit start/end bounds across a shared histogram group; overlay histograms with no spread and no explicit bin size.
+- Contours using `%coloring %heatmap` or `%type %constraint` in `%contours`, non-finite or non-`%rd2` z data, or manual levels. `%auto-contour |` keeps manual levels; supplied start and end also remain untouched unless `%auto-contour &` explicitly requests automatic levels. Heatmap coloring is excluded because precomputed levels can change its color range.
+- Boxes with `%box-points %false`, existing quartile statistics, selected points, or per-point text/hover text.
+- Violins at multiple positions, manual span mode, fewer than three samples, or zero sample spread.
+- Category ordering involving trace families other than scatter/bar, or categories/data that do not meet the supported forms.
 
-If a guarded calculation fails, the affected trace or histogram group is
-kept in its original form; a failed category-order calculation leaves the
-axis unchanged. This is not general chart validation: data lengths, units,
-and other relationships remain the caller's responsibility. CPU-limit
-aborts still stop the document run rather than falling back to the browser.
+If a guarded calculation fails, the affected trace or histogram group is kept in its original form; a failed category-order calculation leaves the axis unchanged. This is not general chart validation: data lengths, units, and other relationships remain the caller's responsibility. CPU-limit aborts still stop the document run rather than falling back to the browser.
 
 ## Numeric behavior
 
-Calculations use IEEE round-to-nearest to match JavaScript arithmetic.
-Selected logarithm thresholds and powers of ten follow V8's values;
-computed fractional powers can differ in the final floating-point digit.
-Do not assume bit-identical JSON between original and completed charts.
+Calculations use IEEE round-to-nearest to match JavaScript arithmetic. Selected logarithm thresholds and powers of ten follow V8's values; computed fractional powers can differ in the final floating-point digit. Do not assume bit-identical JSON between original and completed charts.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

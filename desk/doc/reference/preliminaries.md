@@ -1,13 +1,6 @@
 # Preliminaries
 
-Units 1–18 are complete: the chart data model, serializer, core library,
-document runner, workbench, all 86 Plotly.NET constructors plus `quiver`, and
-supported ship-side statistics are available. Named figures can be stored,
-updated, watched, and previewed live. JSON, HTML, PNG, and SVG downloads
-and Sail HTML builders are available. Frame helpers, playback menus, and
-frame sliders are implemented. CSV upload, table previews, and declared CSV
-sources are available, as are declared relations from the local `%obelisk`
-agent. Arbitrary urQL queries are not supported by the source protocol.
+Units 1–18 are complete: the chart data model, serializer, core library, document runner, workbench, all 86 Plotly.NET constructors plus `quiver`, and supported ship-side statistics are available. Named figures can be stored, updated, watched, and previewed live. JSON, HTML, PNG, and SVG downloads and Sail HTML builders are available. Frame helpers, playback menus, and frame sliders are implemented. CSV upload, table previews, and declared CSV sources are available, as are declared relations from the local `%obelisk` agent. Arbitrary urQL queries are not supported by the source protocol.
 
 ## Contents
 
@@ -38,46 +31,22 @@ agent. Arbitrary urQL queries are not supported by the source protocol.
 | Obelisk sources | Declared local relations, converted by aura and combined with CSV tables; no arbitrary urQL queries |
 | Browser page and Help documentation integration | Implemented; page built per GET with current settings |
 
-The schema baseline is plotly.js 4.3.1. The schema and source material used
-for translation are in `bin/schema/`. The plotly.js 4.3.1 runtime is served
-at `/apps/plot/plotly.js` and renders the Preview pane with `Plotly.react`.
-The mapping table does not itself encode or render charts;
-`lib/plot-json.hoon` uses it to encode and decode figures. The ship prepares
-the preview theme and diagnostics before sending them to the browser.
+The schema baseline is plotly.js 4.3.1. The schema and source material used for translation are in `bin/schema/`. The plotly.js 4.3.1 runtime is served at `/apps/plot/plotly.js` and renders the Preview pane with `Plotly.react`. The mapping table does not itself encode or render charts; `lib/plot-json.hoon` uses it to encode and decode figures. The ship prepares the preview theme and diagnostics before sending them to the browser.
 
 ## Chart definitions
 
-All chart molds are in `sur/plot.hoon`: `chart:plot`, `trace:plot`,
-`layout:plot`, `config:plot`, and `display-option:plot`. There is no separate
-`sur/plotly.hoon` import. Enumerations are grouped in `sp:plot`.
+All chart molds are in `sur/plot.hoon`: `chart:plot`, `trace:plot`, `layout:plot`, `config:plot`, and `display-option:plot`. There is no separate `sur/plotly.hoon` import. Enumerations are grouped in `sp:plot`.
 
-Each trace or style object is a sparse attribute list. Supply the settings
-you need; an omitted setting is not an explicit zero or false. When encoding
-an attribute list directly, the last duplicate JSON key wins. Core
-transforms additionally merge nested objects; arrays replace. See
-[Core library](core-library.md).
+Each trace or style object is a sparse attribute list. Supply the settings you need; an omitted setting is not an explicit zero or false. When encoding an attribute list directly, the last duplicate JSON key wins. Core transforms additionally merge nested objects; arrays replace. See [Core library](core-library.md).
 
-Chart fields have concrete names: `traces`, `layout`, `config`, `frames`, and
-`display`. Trace tags use Plot names, such as `%box-plot`, even when the
-renderer uses another spelling. See [Chart molds](chart-molds.md).
+Chart fields have concrete names: `traces`, `layout`, `config`, `frames`, and `display`. Trace tags use Plot names, such as `%box-plot`, even when the renderer uses another spelling. See [Chart molds](chart-molds.md).
 
 ## Current limits
 
-Molds check data shape and allowed alternatives. They do not check coordinate
-lengths, numeric ranges, matrix dimensions, or whether a shared style option
-is supported by a particular trace. Chart validation is still pending.
+Molds check data shape and allowed alternatives. They do not check coordinate lengths, numeric ranges, matrix dimensions, or whether a shared style option is supported by a particular trace. Chart validation is still pending.
 
-`[%raw key val]` admits an explicit JSON attribute on trace and style objects.
-It bypasses the typed attribute cases; it does not add renderer support.
+`[%raw key val]` admits an explicit JSON attribute on trace and style objects. It bypasses the typed attribute cases; it does not add renderer support.
 
-The application is in development with unversioned saved state: a chart
-map and settings. Named-chart commands update the saved map; settings can
-be changed through `%settings`. Chart revisions count edits, not schema
-versions. Evaluation jobs are transient and cleared on agent reload. Saved
-document source lives in Clay; the browser can redraw
-cached figures after a page reload while `%plot-web` remains running.
-There is no chart migration or upgrade-compatibility contract. The
-`%plot-web` agent serves the browser page; `%plot` holds state and serves
-nothing over HTTP.
+The application is in development with unversioned saved state: a chart map and settings. Named-chart commands update the saved map; settings can be changed through `%settings`. Chart revisions count edits, not schema versions. Evaluation jobs are transient and cleared on agent reload. Saved document source lives in Clay; the browser can redraw cached figures after a page reload while `%plot-web` remains running. There is no chart migration or upgrade-compatibility contract. The `%plot-web` agent serves the browser page; `%plot` holds state and serves nothing over HTTP.
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)

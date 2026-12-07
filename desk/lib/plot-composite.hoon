@@ -214,12 +214,14 @@
   ?:  =(~ inter)  ~|('upset: no intersection reaches the minimum size' !!)
   =/  d=@ud  (lent charts)
   =/  rows-n=@rd  (sun:rd (add d 2))
+  ::  round to nearest, as Plotly.NET's floats do; :rd truncates
+  =/  rn  ~(. rd %n)
   ::  rows, top to bottom: one per chart, then intersection sizes, then
   ::  the dot matrix and set sizes
   =/  row-top=$-(@ud @rd)
-    |=(r=@ud (sub:rd .~1 (div:rd (sun:rd r) rows-n)))
+    |=(r=@ud (sub:rn .~1 (div:rn (sun:rd r) rows-n)))
   =/  row-bot=$-(@ud @rd)
-    |=(r=@ud (sub:rd .~1 (div:rd (sun:rd +(r)) rows-n)))
+    |=(r=@ud (sub:rn .~1 (div:rn (sun:rd +(r)) rows-n)))
   =/  cols=(list @ud)  (gulf 0 (dec (lent inter)))
   =/  xs=(list @rd)  (turn cols |=(i=@ud (sun:rd i)))
   =/  ys=(list @rd)  (turn (gulf 0 (dec m)) |=(j=@ud (sun:rd j)))
@@ -270,7 +272,7 @@
             ~[[%x [%rd (turn present |=(j=@rd x))]] [%y [%rd present]]]
             :~  [%mode ~[%lines %markers]]
                 :-  %line
-                ~[[%color %one main] [%width %one (div:rd (sun:rd size) .~5)]]
+                ~[[%color %one main] [%width %one (div:rn (sun:rd size) .~5)]]
                 :-  %marker
                 ~[[%color %one main] [%size %one (sun:rd (div size 2))]]
                 [%x-axis 1]

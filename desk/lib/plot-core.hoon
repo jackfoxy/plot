@@ -227,14 +227,16 @@
           y-gap=@rd
       ==
   ^-  (list annotation:plot)
+  ::  round to nearest, as Plotly.NET's floats do; :rd truncates
+  =/  rn  ~(. rd %n)
   =/  spans
     |=  [gap=@rd len=@ud keep=?]
     ^-  (list [@rd @rd])
-    =/  step  (div:rd .~1 (sub:rd (sun:rd len) gap))
-    =/  size  (mul:rd step (sub:rd .~1 gap))
+    =/  step  (div:rn .~1 (sub:rn (sun:rn len) gap))
+    =/  size  (mul:rn step (sub:rn .~1 gap))
     =/  all
       %+  turn  (gulf 0 (dec len))
-      |=(i=@ud =/(s (mul:rd step (sun:rd i)) [s (add:rd s size)]))
+      |=(i=@ud =/(s (mul:rn step (sun:rn i)) [s (add:rn s size)]))
     ?:(keep all (flop all))
   =/  xs  (spans x-gap cols &)
   =/  ys  (spans y-gap rows =(%bottom-to-top order))
@@ -244,7 +246,7 @@
     |=  [* y-end=@rd]
     %+  turn  xs
     |=  [x0=@rd x1=@rd]
-    [(div:rd (add:rd x0 x1) .~2) (add:rd y-end title-offset.opts)]
+    [(div:rn (add:rn x0 x1) .~2) (add:rn y-end title-offset.opts)]
   =/  titles  titles.opts
   |-  ^-  (list annotation:plot)
   ?~  titles  ~
@@ -798,7 +800,7 @@
   ::
   |=  [a=@ud r=@ud g=@ud b=@ud]
   ^-  color:plot
-  [%rgba r g b (div:rd (sun:rd a) .~255)]
+  [%rgba r g b (~(div rd %n) (sun:rd a) .~255)]
 ::
 ++  from-string
   |=  t=@t

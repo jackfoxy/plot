@@ -1,10 +1,6 @@
 # Data and Chart Types
 
-Plot defines 47 trace variants and 87 constructors: 86 from Plotly.NET plus
-`quiver`. Import
-`/-  plot` for molds and `/+  lib=plot` for constructors. The workbench
-previews their chart products; trace attributes remain available directly
-for every family.
+Plot defines 47 trace variants and 87 constructors: 86 from Plotly.NET plus `quiver`. Import `/-  plot` for molds and `/+  lib=plot` for constructors. The workbench previews their chart products; trace attributes remain available directly for every family.
 
 ## Contents
 
@@ -35,20 +31,11 @@ for every family.
 | `cone:plot`, `stream-tube:plot` | Positions and u/v/w vector components | 3D vector fields |
 | `volume:plot`, `iso-surface:plot` | Flattened grid coordinates and scalar values | 3D scalar fields |
 
-A point plot uses `%scatter` with `[%mode ~[%markers]]`; a line plot uses
-`[%mode ~[%lines]]`. Bubble sizes belong in the scatter `%marker` settings.
-`point:lib`, `line:lib`, and `bubble:lib` construct these scatter charts.
-`line:plot` is a style object, while `line:lib` returns a chart. Likewise,
-`bar:plot` is the trace mold for both `bar:lib` and `column:lib`.
+A point plot uses `%scatter` with `[%mode ~[%markers]]`; a line plot uses `[%mode ~[%lines]]`. Bubble sizes belong in the scatter `%marker` settings. `point:lib`, `line:lib`, and `bubble:lib` construct these scatter charts. `line:plot` is a style object, while `line:lib` returns a chart. Likewise, `bar:plot` is the trace mold for both `bar:lib` and `column:lib`.
 
 ## Constructors
 
-Every call below returns `chart:plot`. Qualify arms with `:lib`; `x`, `y`,
-`values`, `samples`, `upper`, `lower`, `z`, `open`, `high`, `low`, `close`,
-`reference`, `u`, `v`, and `w` are `data:plot` (some constructors require narrower
-forms, described below). Where present, the final `opts` argument is the
-indicated trace attribute list, or `~` for no extra options. UpSet instead
-ends with a minimum region size and has no trace-options argument.
+Every call below returns `chart:plot`. Qualify arms with `:lib`; `x`, `y`, `values`, `samples`, `upper`, `lower`, `z`, `open`, `high`, `low`, `close`, `reference`, `u`, `v`, and `w` are `data:plot` (some constructors require narrower forms, described below). Where present, the final `opts` argument is the indicated trace attribute list, or `~` for no extra options. UpSet instead ends with a minimum region size and has no trace-options argument.
 
 | Call | `opts` mold | Initial behavior |
 |---|---|---|
@@ -140,67 +127,27 @@ ends with a minimum region size and has no trace-options argument.
 | `(venn sets labels opts)` | `scatter:plot` | Fixed two/three-set circles with exact region counts; options style the text trace |
 | `(upset sets labels min)` | None | Exact regions of at least `min` elements, with a membership matrix and size bars |
 
-`orientation` is `%v` or `%h`; `mode` is `(list mode:sp:plot)`. A scatterplot
-matrix dimension supplies its `%values` and optionally a `%label`.
-Hierarchy `labels` and `parents` are `data:plot`, normally `%t` lists.
-See [Domain charts](domain-charts.md) for examples, nested style options,
-and the data relationships required by the eleven domain constructors.
+`orientation` is `%v` or `%h`; `mode` is `(list mode:sp:plot)`. A scatterplot matrix dimension supplies its `%values` and optionally a `%label`. Hierarchy `labels` and `parents` are `data:plot`, normally `%t` lists. See [Domain charts](domain-charts.md) for examples, nested style options, and the data relationships required by the eleven domain constructors.
 
-All ten 3D constructors initialize scene 1 with a perspective camera.
-Their coordinate, vector, and scalar-value arguments use `data:plot`;
-the `value` argument of `indicator` remains a single `@rd`. Use
-`with-scene:lib` for scene axes and camera settings. See [3D charts](3d-charts.md)
-for matrix, mesh, and grid inputs, scene styling, and examples.
+All ten 3D constructors initialize scene 1 with a perspective camera. Their coordinate, vector, and scalar-value arguments use `data:plot`; the `value` argument of `indicator` remains a single `@rd`. Use `with-scene:lib` for scene axes and camera settings. See [3D charts](3d-charts.md) for matrix, mesh, and grid inputs, scene styling, and examples.
 
-Polar r/theta, Smith real/imaginary parts, ternary a/b/c, carpet coordinates,
-and geographic lon/lat/locations/z use `data:plot`. Carpet `id` is `@t`;
-combine the base carpet with traces referring to that same ID. Ternary
-totals use `%sum` in options. Polar, Smith, and ternary layout settings use
-their corresponding `with-` subplot transforms.
+Polar r/theta, Smith real/imaginary parts, ternary a/b/c, carpet coordinates, and geographic lon/lat/locations/z use `data:plot`. Carpet `id` is `@t`; combine the base carpet with traces referring to that same ID. Ternary totals use `%sum` in options. Polar, Smith, and ternary layout settings use their corresponding `with-` subplot transforms.
 
-Map coordinates are longitude first, then latitude. `choropleth` is the geo
-constructor corresponding to Plotly.NET's `ChoroplethMap`; `choropleth-map`
-corresponds to `ChoroplethMapbox`. Its `geojson` argument is a `json` noun.
-See [Geo and map charts](geo-and-map-charts.md) for examples, map network
-settings, local text glyphs, and export limits.
+Map coordinates are longitude first, then latitude. `choropleth` is the geo constructor corresponding to Plotly.NET's `ChoroplethMap`; `choropleth-map` corresponds to `ChoroplethMapbox`. Its `geojson` argument is a `json` noun. See [Geo and map charts](geo-and-map-charts.md) for examples, map network settings, local text glyphs, and export limits.
 
-Set-comparison `sets` is `(list (list @t))`, and its `labels` is
-`(list @t)`, with one label per set. Duplicate elements count once per set.
-Venn requires two or three sets; UpSet takes an unsigned minimum size and
-fails if no nonempty region meets it. Counts represent exact membership,
-not inclusive intersections. See [Set comparisons](set-comparisons.md)
-for examples and layout limits.
+Set-comparison `sets` is `(list (list @t))`, and its `labels` is `(list @t)`, with one label per set. Duplicate elements count once per set. Venn requires two or three sets; UpSet takes an unsigned minimum size and fails if no nonempty region meets it. Counts represent exact membership, not inclusive intersections. See [Set comparisons](set-comparisons.md) for examples and layout limits.
 
-Options merge into the constructor's attributes: nested objects merge;
-scalars and arrays replace. For example, a `%line` color retains a spline's
-shape, while a supplied `%mode` replaces the initial mode. Use
-`[%mode ~[%lines %markers]]` to add markers to a line. Optional marker and
-line settings use their nested trace attributes, not flattened F# parameter
-names.
+Options merge into the constructor's attributes: nested objects merge; scalars and arrays replace. For example, a `%line` color retains a spline's shape, while a supplied `%mode` replaces the initial mode. Use `[%mode ~[%lines %markers]]` to add markers to a line. Optional marker and line settings use their nested trace attributes, not flattened F# parameter names.
 
-Point, bubble, line, spline, and area helpers add `%text` to their initial
-mode when `%text-position` is supplied. Range also does this for `%text-font`.
-A later explicit `%mode` still takes precedence. Range returns three traces
-in lower, upper, middle order, initially in legend group `'Range'`; its
-options style the middle trace. Restyle bounds with trace transforms.
+Point, bubble, line, spline, and area helpers add `%text` to their initial mode when `%text-position` is supplied. Range also does this for `%text-font`. A later explicit `%mode` still takes precedence. Range returns three traces in lower, upper, middle order, initially in legend group `'Range'`; its options style the middle trace. Restyle bounds with trace transforms.
 
-Stacked constructors create one series per call. Combine their charts with
-`combine:lib` to form a stack. Apply `with-webgl:lib` for supported GL trace
-conversions; use templates or the workbench theme for defaults.
+Stacked constructors create one series per call. Combine their charts with `combine:lib` to form a stack. Apply `with-webgl:lib` for supported GL trace conversions; use templates or the workbench theme for defaults.
 
-Constructors return chart nouns; derived constructors also prepare their
-series and layout. The separate histogram, contour-level, box, violin, and
-category-order completion pass happens when running a document or through
-an explicit `complete:plot-stats` call. See [Statistics](statistics.md).
-All 86 Plotly.NET constructors are implemented; `quiver` is additional.
-UpSet does not include Plotly.NET's optional `SetData` charts.
-Domain and 3D constructors add no new statistical completion step.
+Constructors return chart nouns; derived constructors also prepare their series and layout. The separate histogram, contour-level, box, violin, and category-order completion pass happens when running a document or through an explicit `complete:plot-stats` call. See [Statistics](statistics.md). All 86 Plotly.NET constructors are implemented; `quiver` is additional. UpSet does not include Plotly.NET's optional `SetData` charts. Domain and 3D constructors add no new statistical completion step.
 
 ## Trace families
 
-Each tag below pairs with a mold of the same name: `[%scatter attrs]` uses
-`scatter:plot`, for example. Tags are Plot names, not necessarily renderer
-JSON type strings.
+Each tag below pairs with a mold of the same name: `[%scatter attrs]` uses `scatter:plot`, for example. Tags are Plot names, not necessarily renderer JSON type strings.
 
 | Family | Trace tags |
 |---|---|
@@ -218,36 +165,21 @@ JSON type strings.
 | Geographic projection | `%scatter-geo`, `%choropleth` |
 | Tile maps | `%scatter-map`, `%choropleth-map`, `%density-map` |
 
-The tile-map trace molds replace the older mapbox variants. Geo choropleths
-use `%choropleth`; tile-map choropleths use `%choropleth-map`. There are no
-`pointcloud` or `heatmapgl` trace variants in the current schema baseline.
+The tile-map trace molds replace the older mapbox variants. Geo choropleths use `%choropleth`; tile-map choropleths use `%choropleth-map`. There are no `pointcloud` or `heatmapgl` trace variants in the current schema baseline.
 
 ## Distributions
 
-Histogram samples use `%x` or `%y`. `%x-bins` and `%y-bins` accept `bins:plot`;
-`%n-bins-x` and `%n-bins-y` specify bin counts. `%hist-func` selects aggregation
-and `%hist-norm` selects normalization. Choose consistent settings when
-comparing groups, and label counts, proportions, or densities accurately.
+Histogram samples use `%x` or `%y`. `%x-bins` and `%y-bins` accept `bins:plot`; `%n-bins-x` and `%n-bins-y` specify bin counts. `%hist-func` selects aggregation and `%hist-norm` selects normalization. Choose consistent settings when comparing groups, and label counts, proportions, or densities accurately.
 
-`box-plot:lib` and `violin:lib` construct distribution charts from samples.
-The runner completes supported numeric histogram, box, and violin
-calculations before encoding. Unsupported cases are left to plotly.js;
-see [Statistics](statistics.md) for exact boundaries. Molds and constructors
-do not perform those calculations by themselves.
+`box-plot:lib` and `violin:lib` construct distribution charts from samples. The runner completes supported numeric histogram, box, and violin calculations before encoding. Unsupported cases are left to plotly.js; see [Statistics](statistics.md) for exact boundaries. Molds and constructors do not perform those calculations by themselves.
 
 ## Matrices
 
-A numeric matrix uses `%rd2` data. For example, a heatmap attribute can be
-`[%z %rd2 ~[~[.~1 .~2] ~[.~3 .~4]]]`. Use `%val2` when cells may be missing.
-Coordinate lengths and matrix dimensions must agree; the mold does not
-check their relationship.
+A numeric matrix uses `%rd2` data. For example, a heatmap attribute can be `[%z %rd2 ~[~[.~1 .~2] ~[.~3 .~4]]]`. Use `%val2` when cells may be missing. Coordinate lengths and matrix dimensions must agree; the mold does not check their relationship.
 
-Heatmap scale settings include `%color-scale`, `%z-min`, `%z-max`,
-`%reverse-scale`, and `%show-scale`. Keep the same scale across panels that
-should be compared. See [Values and data](values-and-data.md).
+Heatmap scale settings include `%color-scale`, `%z-min`, `%z-max`, `%reverse-scale`, and `%show-scale`. Keep the same scale across panels that should be compared. See [Values and data](values-and-data.md).
 
-`heatmap:lib` and `contour:lib` take z data followed by their trace options.
-`annotated-heatmap:lib` also takes a matrix of text:
+`heatmap:lib` and `contour:lib` take z data followed by their trace options. `annotated-heatmap:lib` also takes a matrix of text:
 
 ```hoon
 /-  plot
@@ -259,71 +191,35 @@ should be compared. See [Values and data](values-and-data.md).
 ~
 ```
 
-Annotated heatmaps require `%rd2` or `%val2` z data. Supply one text per
-cell. The current constructor checks the number of rows; callers must
-ensure each text row matches its data row. Annotations use zero-based
-column/row indices rather than supplied x/y coordinate values.
+Annotated heatmaps require `%rd2` or `%val2` z data. Supply one text per cell. The current constructor checks the number of rows; callers must ensure each text row matches its data row. Annotations use zero-based column/row indices rather than supplied x/y coordinate values.
 
-Contour lines start with width zero, matching Plotly.NET's default.
-To show them, supply `[%line ~[[%width %one .~1]]]`. The runner computes
-supported automatic contour levels, including contours produced by 2D
-histograms; see [Statistics](statistics.md). For reversed matrix y axes,
-apply `(with-y-axis:lib 1 ~[[%auto-range %reversed]])`.
+Contour lines start with width zero, matching Plotly.NET's default. To show them, supply `[%line ~[[%width %one .~1]]]`. The runner computes supported automatic contour levels, including contours produced by 2D histograms; see [Statistics](statistics.md). For reversed matrix y axes, apply `(with-y-axis:lib 1 ~[[%auto-range %reversed]])`.
 
 ## Images
 
-`image:lib` takes rows of `argb:plot` pixels and `image:plot` options.
-Each pixel is `[a r g b]` with unsigned channels intended to be 0–255.
-For example, `[255 255 0 0]` is opaque red. The constructor writes RGBA
-arrays into `%z` and sets `%color-model %rgba`.
+`image:lib` takes rows of `argb:plot` pixels and `image:plot` options. Each pixel is `[a r g b]` with unsigned channels intended to be 0–255. For example, `[255 255 0 0]` is opaque red. The constructor writes RGBA arrays into `%z` and sets `%color-model %rgba`.
 
 Alpha is passed through as 0–255 to match Plotly.NET; it is not divided by
-255. The renderer clips RGBA alpha above 1, so intermediate byte alpha
-values do not produce proportional transparency. See
-[Values and data](values-and-data.md#image-pixels) for the mold and alternatives.
+255. The renderer clips RGBA alpha above 1, so intermediate byte alpha values do not produce proportional transparency. See [Values and data](values-and-data.md#image-pixels) for the mold and alternatives.
 
 ## Finance and changes
 
-Keep open, high, low, close, and x series aligned. `ohlc:lib` takes four
-price series and gets x from its options; `candlestick:lib` takes x as the
-fifth data argument. Both accept typed trace options for styling.
+Keep open, high, low, close, and x series aligned. `ohlc:lib` takes four price series and gets x from its options; `candlestick:lib` takes x as the fifth data argument. Both accept typed trace options for styling.
 
-`funnel:lib` and `stacked-funnel:lib` take x, y, then options. Combine one
-stacked funnel chart per series with `combine:lib`; its layout sets
-`%funnel-mode %stack`. `waterfall:lib` takes x, y, then options, including
-`%measure` when you need relative, absolute, or total steps.
+`funnel:lib` and `stacked-funnel:lib` take x, y, then options. Combine one stacked funnel chart per series with `combine:lib`; its layout sets `%funnel-mode %stack`. `waterfall:lib` takes x, y, then options, including `%measure` when you need relative, absolute, or total steps.
 
 ## Derived charts and vectors
 
-`point-density:lib` returns a filled 2D contour histogram followed by scatter
-points at opacity 0.3. Its options apply to the density trace; the runner
-bins supported data and completes contour levels before encoding.
+`point-density:lib` returns a filled 2D contour histogram followed by scatter points at opacity 0.3. Its options apply to the density trace; the runner bins supported data and completes contour levels before encoding.
 
-`pareto:lib` sorts label/value pairs by descending value, creates columns,
-and calculates a running percentage line on y2 overlaying y. Its options
-style the columns. The first y range is 0 to 1.05 times the total, and y2
-is 0 to 105. Use positive contributions with a nonzero total for a meaningful
-cumulative percentage; the constructor does not validate that condition.
-Axis titles and grids can be changed with `with-y-axis:lib`.
+`pareto:lib` sorts label/value pairs by descending value, creates columns, and calculates a running percentage line on y2 overlaying y. Its options style the columns. The first y range is 0 to 1.05 times the total, and y2 is 0 to 105. Use positive contributions with a nonzero total for a meaningful cumulative percentage; the constructor does not validate that condition. Axis titles and grids can be changed with `with-y-axis:lib`.
 
-`residual:lib` requires `%rd` for y and reference data. Its x data must be
-a one-dimensional `%rd`, `%sd`, `%da`, `%t`, `%f`, or `%val` list. It constructs
-reference/observed/reference triplets with marker sizes 0/10/0, followed by
-a separate reference-line trace. Options style the first trace. Supply
-matching lengths: construction uses the shorter y/reference length and
-does not validate x alignment. This is a plot of observations connected to
-their reference values, not a scatter of pre-subtracted residuals around zero.
+`residual:lib` requires `%rd` for y and reference data. Its x data must be a one-dimensional `%rd`, `%sd`, `%da`, `%t`, `%f`, or `%val` list. It constructs reference/observed/reference triplets with marker sizes 0/10/0, followed by a separate reference-line trace. Options style the first trace. Supply matching lengths: construction uses the shorter y/reference length and does not validate x alignment. This is a plot of observations connected to their reference values, not a scatter of pre-subtracted residuals around zero.
 
-`quiver:lib` creates the native `%quiver` trace with x/y positions and u/v
-components. Keep all four series aligned. It is a Plot addition rather than
-a Plotly.NET constructor.
+`quiver:lib` creates the native `%quiver` trace with x/y positions and u/v components. Keep all four series aligned. It is a Plot addition rather than a Plotly.NET constructor.
 
 ## Trace names and renderer types
 
-`lib/plot-table.hoon` maps Plot tags and attributes to renderer names. For
-example, `%box-plot` maps to the renderer's `box`, `%scatter-3d` to
-`scatter3d`, and `%parallel-coord` to `parcoords`. Use the Plot tags when
-constructing a `trace:plot`. The serializer applies these mappings; see
-[Output](output.md).
+`lib/plot-table.hoon` maps Plot tags and attributes to renderer names. For example, `%box-plot` maps to the renderer's `box`, `%scatter-3d` to `scatter3d`, and `%parallel-coord` to `parcoords`. Use the Plot tags when constructing a `trace:plot`. The serializer applies these mappings; see [Output](output.md).
 
 [Reference](../reference.md) · [Users Guide](../users-guide.md)
